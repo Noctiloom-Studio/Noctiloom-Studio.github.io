@@ -213,7 +213,7 @@
           <button class="hero-nav hero-next" type="button" aria-label="Jeu suivant">›</button>
         </div>` : ''}
       </section>
-      ${multi ? `<ul class="fl" id="fl" aria-label="Jeux à la une">${hero.map((g, i) => `<li><button type="button" data-n="${i}" aria-current="${i === 0}" style="${themeVars(g)}">
+      ${multi ? `<ul class="fl${hero.length > 3 ? ' dense' : ''}" id="fl" aria-label="Jeux à la une">${hero.map((g, i) => `<li><button type="button" data-n="${i}" aria-current="${i === 0}" style="${themeVars(g)}">
           <img src="${esc(g.banner)}" alt="" loading="lazy" style="object-position:${esc(g.focus || '50% 50%')}">
           <span class="nm"><b>${esc(g.name)}</b><small>${esc(g.subtitle || '')}</small></span><span class="prix">Gratuit</span></button></li>`).join('')}</ul>` : ''}
       </div>` : '<div></div>'}

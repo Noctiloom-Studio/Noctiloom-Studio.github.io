@@ -76,7 +76,7 @@ main{min-height:0;height:100%;outline:none}
 
 /* ---- Vitrine : jeu à la une et liste à droite ---- */
 .vitrine{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.vitrine.multi{grid-template-columns:minmax(0,1fr) clamp(220px,24vw,300px)}
+.vitrine.multi{grid-template-columns:minmax(0,1fr) clamp(250px,24vw,380px)}
 .hero{position:relative;min-height:0;border-radius:var(--radius);overflow:hidden;background:var(--panel);display:flex;align-items:flex-end;isolation:isolate;box-shadow:0 0 12px #000a}
 .hero>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .slide{position:absolute;inset:0;display:flex;align-items:flex-end;opacity:0;visibility:hidden}
@@ -98,7 +98,7 @@ main{min-height:0;height:100%;outline:none}
 .hero-nav:hover{background:#030a12f0}
 .fl{list-style:none;margin:0;padding:0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:4px}
 .fl li{min-height:0}
-.fl button{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:0;padding:0;border:0;border-radius:var(--radius);background:#00000040;text-align:left;cursor:pointer;overflow:hidden;position:relative}
+.fl button{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:0;padding:0;border:0;border-radius:var(--radius);background:#00000040;text-align:left;cursor:pointer;overflow:hidden;position:relative}
 .fl button:hover{background:#126c9066}
 .fl button[aria-current="true"]{background:linear-gradient(90deg,#126c90,#0a3a55)}
 .fl img{width:100%;height:100%;object-fit:cover;min-height:0}
@@ -323,4 +323,12 @@ dialog[open]{display:grid;place-items:center}
   .row[aria-current="true"]{background:#00000040}
   .bl{gap:6px}
   .row{height:64px;grid-template-columns:96px minmax(0,1fr)}
+}
+
+/* Vitrine : sur un grand écran, avec peu de jeux à la une, chaque jeu devient une vignette (image au-dessus, titre dessous). */
+@media (min-width:861px) and (min-height:820px){
+  .fl:not(.dense) button{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .fl:not(.dense) img{width:100%;height:100%}
+  .fl:not(.dense) .nm{padding:8px 10px}
+  .fl:not(.dense) .prix{top:8px;right:8px;bottom:auto}
 }
