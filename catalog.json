@@ -79,9 +79,34 @@
       "focus": "50% 50%",
       "poster": "",
       "screenshots": []
+    },
+    {
+      "id": "sunrain",
+      "repo": "SunRain",
+      "name": "SunRain",
+      "subtitle": "Restauration biologique et exploration scientifique",
+      "tagline": "Redonnez vie à la nature après une profonde transformation de la Terre.",
+      "description": "Jeu de restauration biologique et d'exploration scientifique, qui se déroule après une profonde transformation de la Terre. Pensé pour les smartphones en portrait, en pixel art HD. Le jeu est en cours de développement.",
+      "tags": ["Exploration", "Science", "Science-fiction", "Pixel art", "Mobile"],
+      "features": ["Pensé pour smartphone en portrait", "Pixel art HD", "Jouable hors connexion", "En cours de développement"],
+      "status": "Bientôt",
+      "soon": true,
+      "accent": "#3ed6a8",
+      "onAccent": "#052018",
+      "prix": "À préciser",
+      "banner": "covers/sunrain-banniere.svg",
+      "focus": "50% 50%",
+      "poster": "",
+      "screenshots": []
     }
   ],
   "news": [
+    {
+      "date": "2026-11-28",
+      "game": "sunrain",
+      "title": "Bientôt : SunRain",
+      "text": "Un jeu de restauration biologique et d'exploration scientifique, pensé pour les smartphones en portrait, rejoint la boutique. Il est encore en développement : vous pouvez déjà le suivre."
+    },
     {
       "date": "2026-11-28",
       "game": "dumpling-legends",

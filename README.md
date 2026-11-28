@@ -35,6 +35,10 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 
 ## Dernières nouveautés
 
+### 28 novembre 2026 · Bientôt : SunRain
+
+- Un jeu de **restauration biologique et d'exploration scientifique**, pensé pour les smartphones en portrait, rejoint la boutique. Il est encore en développement : vous pouvez déjà le **suivre** depuis sa fiche.
+
 ### 28 novembre 2026 · Bientôt : Dumpling Legends
 
 - Un **RPG de collection de héros Dumplings**, pensé pour le mobile en portrait, rejoint la boutique. Il est encore en développement : vous pouvez déjà le **suivre** depuis sa fiche.
