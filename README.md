@@ -10,14 +10,22 @@
 
 ## À quoi sert la boutique ?
 
-C'est la vitrine de **Noctiloom Studio** : tous nos jeux au même endroit, jouables gratuitement, sans inscription et sans rien télécharger.
+C'est la vitrine de **Noctiloom Studio** : tous nos jeux au même endroit, **100 % gratuits**, jouables sans inscription et sans rien télécharger.
 
 Pour chaque jeu, vous pouvez :
 
 - **Jouer** tout de suite dans votre navigateur, sur ordinateur, tablette ou téléphone ;
-- **L'installer** sur votre appareil pour y jouer comme dans une vraie application, avec son icône, en plein écran, et même sans connexion une fois le jeu ouvert au moins une fois.
+- **L'installer** sur votre appareil pour y jouer comme dans une vraie application, avec son icône, en plein écran, et même sans connexion une fois le jeu ouvert au moins une fois ;
+- **Le suivre** s'il est encore en développement, pour le retrouver dans votre bibliothèque.
 
 Les mises à jour sont automatiques : vous jouez toujours à la dernière version.
+
+### Votre espace
+
+- **Bibliothèque** : vos favoris et suivis, et les jeux auxquels vous avez joué récemment, avec le détail du jeu choisi.
+- **Profil** (facultatif) : un pseudo, une couleur et une **photo** si vous le souhaitez, affichés dans le cercle en haut à droite de la boutique. Vos **succès** s'y affichent jeu par jeu, avec votre progression.
+- **Vos données restent chez vous** : profil, photo, favoris et succès sont gardés sur votre appareil. Vous pouvez télécharger une sauvegarde, la restaurer ou tout effacer.
+- **À venir** : une connexion gratuite et facultative pour retrouver vos progrès sur tous vos appareils, puis des amis et un tchat entre membres.
 
 ## Nos jeux
 
@@ -25,6 +33,14 @@ Les mises à jour sont automatiques : vous jouez toujours à la dernière versio
 | --- | --- |
 | **[Aetherium](https://noctiloom-studio.github.io/Aetherium/)** | Jeu de collection de cartes fantasy : épreuves, boosters et codex. |
 | **[Last Signal](https://noctiloom-studio.github.io/Last-Signal/)** | Survie spatiale incrémentale en pixel art, avec sauvegarde automatique. |
+
+**Bientôt** (déjà à suivre depuis la boutique) :
+
+| Jeu | En bref |
+| --- | --- |
+| **Dumpling Legends** | RPG de collection de héros Dumplings, pensé pour le mobile en portrait. |
+| **SunRain** | Restauration biologique et exploration scientifique, pensé pour smartphone en portrait. |
+| **Outer Reach** | Prospection et minage spatial en pixel art. |
 
 ## Comment installer un jeu ?
 
@@ -35,39 +51,34 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 
 ## Dernières nouveautés
 
+### 28 novembre 2026 · Un profil avec photo
+
+- Un **cercle de profil** en haut à droite, avec votre **photo** (facultative) ou votre initiale, et un menu : modifier le profil, succès, amis, tchat, données.
+- Les onglets **Amis** et **Tchat** sont annoncés : ils arriveront avec la connexion en ligne gratuite.
+
+### 28 novembre 2026 · Une bibliothèque en liste et détail
+
+- La **bibliothèque** affiche vos jeux en liste à gauche et le détail du jeu choisi à droite. Sur téléphone, un appui sur un jeu ouvre sa fiche.
+- La **vitrine** de l'accueil présente le jeu à la une avec la liste des jeux à la une à ses côtés.
+
+### 28 novembre 2026 · Un nouveau décor aux couleurs du studio
+
+- Une boutique **bleu nuit, turquoise et crème**, comme nos bannières, avec une **barre de navigation en haut** sur ordinateur.
+- Des **illustrations** pour chaque jeu, et des fiches avec images à gauche et informations à droite.
+- Chaque page **tient toujours dans l'écran**, sans avoir à faire défiler.
+
 ### 28 novembre 2026 · Profil et succès
 
 - Un onglet **Profil** : créez votre profil (pseudo et couleur), **facultatif et gratuit**. Vos **succès** s'y afficheront jeu par jeu, avec votre progression.
-- Tout reste **sur votre appareil** ; vous pouvez télécharger une sauvegarde, la restaurer ou tout effacer.
 
-### 28 novembre 2026 · Bientôt : SunRain
+### 28 novembre 2026 · Bientôt : Dumpling Legends et SunRain
 
-- Un jeu de **restauration biologique et d'exploration scientifique**, pensé pour les smartphones en portrait, rejoint la boutique. Il est encore en développement : vous pouvez déjà le **suivre** depuis sa fiche.
-
-### 28 novembre 2026 · Bientôt : Dumpling Legends
-
-- Un **RPG de collection de héros Dumplings**, pensé pour le mobile en portrait, rejoint la boutique. Il est encore en développement : vous pouvez déjà le **suivre** depuis sa fiche.
+- Deux nouveaux jeux **gratuits** rejoignent la boutique et peuvent déjà être **suivis** depuis leur fiche : le **RPG de collection Dumpling Legends** et **SunRain**, un jeu de restauration biologique et d'exploration scientifique.
+- Un correctif d'installation évite que Dumpling Legends soit confondu avec la boutique : si vous aviez installé l'une ou l'autre, **désinstallez-la puis réinstallez-la**.
 
 ### 28 novembre 2026 · Soutenir le studio sur Ko-fi
 
-- Nos jeux restent **gratuits**. Un **don libre et facultatif** est possible sur notre page [Ko-fi](https://ko-fi.com/noctiloomstudio), aussi accessible depuis la boutique : barre latérale sur ordinateur, « À propos » puis « Communauté » sur tous les appareils.
-
-### 28 novembre 2026 · Une boutique adaptée à tous les écrans
-
-- Chaque page **tient dans l'écran** de votre ordinateur, de votre tablette ou de votre téléphone, en portrait comme en paysage, sans avoir à faire défiler.
-- Le contenu est organisé en **onglets** (Nos jeux, Bientôt, Nouveautés ; Aperçu, Captures, Infos pour chaque jeu) et en **pages**.
-
-### 28 novembre 2026 · Prochainement : Outer Reach
-
-- Une section **Prochainement** : le prochain jeu du studio, **Outer Reach**, s'y présente et peut déjà être suivi.
-- Une **couleur propre à chaque jeu** sur sa carte et sa fiche.
-
-### 28 novembre 2026 · Une nouvelle boutique
-
-- Une interface entièrement repensée, sur ordinateur comme sur téléphone.
-- Une **fiche détaillée** pour chaque jeu : galerie d'images, points forts, informations et journal des mises à jour.
-- Une **recherche** et des **étiquettes** pour retrouver un jeu facilement.
-- Des **favoris** et une **bibliothèque** personnelle pour retrouver vos jeux préférés et ceux joués récemment.
+- Nos jeux restent **gratuits**. Un **don libre et facultatif** est possible sur notre page [Ko-fi](https://ko-fi.com/noctiloomstudio), aussi accessible depuis la boutique.
 
 ### 28 novembre 2026 · Ouverture de la boutique
 
