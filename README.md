@@ -35,6 +35,11 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 
 ## Dernières nouveautés
 
+### 28 novembre 2026 · Profil et succès
+
+- Un onglet **Profil** : créez votre profil (pseudo et couleur), **facultatif et gratuit**. Vos **succès** s'y afficheront jeu par jeu, avec votre progression.
+- Tout reste **sur votre appareil** ; vous pouvez télécharger une sauvegarde, la restaurer ou tout effacer.
+
 ### 28 novembre 2026 · Bientôt : SunRain
 
 - Un jeu de **restauration biologique et d'exploration scientifique**, pensé pour les smartphones en portrait, rejoint la boutique. Il est encore en développement : vous pouvez déjà le **suivre** depuis sa fiche.

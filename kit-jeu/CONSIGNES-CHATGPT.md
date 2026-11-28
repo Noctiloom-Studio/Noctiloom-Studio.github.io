@@ -29,6 +29,13 @@ Dans `<head>` de `index.html`, ajouter :
 <script src="noctiloom-pwa.js" defer></script>
 ```
 
+
+## Profil et succès (facultatif, ne pas inventer de système propre au jeu)
+- `noctiloom-profil.js` : module commun, déjà fourni (copie dans le kit). Pas de connexion ni de compte à créer dans le jeu : le profil est géré par la boutique et partagé avec les jeux.
+- Ajouter `<script src="noctiloom-profil.js"></script>` avant le script du jeu, puis débloquer un succès avec `NoctiloomProfil.debloquer('<id-du-jeu>', '<id-du-succes>')`. L'appel renvoie `true` la première fois seulement (afficher alors une notification) et ne fait rien si le succès est déjà débloqué.
+- Identifiants : minuscules, chiffres, tirets (`a-z 0-9 - _`), 48 signes au plus, stables dans le temps (ne jamais les renommer).
+- La liste des succès (id, titre, description, `secret: true` éventuel) se **déclare dans `catalog.json` de la boutique**, pas dans le jeu : la proposer dans le fichier `docs/TODO.md` (tâche T-027) ; Claude l'ajoute au catalogue.
+- Ne pas lire ni écrire directement `noctiloom:profil` ni `noctiloom:succes` : passer par le module.
 ## Publier une mise à jour
 Les jeux **n'affichent pas de numéro de version** : ni dans le jeu (écran-titre, crédits…), ni dans `catalog.json`. Les mises à jour sont automatiques et sont annoncées aux joueurs par le journal des nouveautés (`news`) de la boutique.
 

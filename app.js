@@ -28,7 +28,7 @@
   let cat = null;                       // catalogue chargé
   let query = '';                       // texte de la recherche
   let tagFilter = '';                   // étiquette choisie dans le filtre
-  const state = { accueil: 'jeux', biblio: 'favoris', apropos: 'studio', fiche: 'apercu', ficheJeu: '' };
+  const state = { accueil: 'jeux', biblio: 'favoris', apropos: 'studio', profil: 'profil', fiche: 'apercu', ficheJeu: '' };
   let pageIdx = 0;                      // page courante de la liste affichée
   let paged = null;                     // liste paginée affichée : { panel, pager, kind, items, vide }
   let observer = null;                  // surveille la taille du panneau pour recalculer les pages
@@ -456,6 +456,155 @@
     montrer();
   }
 
+  /* ---------- Profil et succès (stockés sur l'appareil, partagés avec les jeux) ---------- */
+  const NP = window.NoctiloomProfil;
+  const fmtJour = (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const avatarHtml = (p, grand) => `<span class="avatar${grand ? ' grand' : ''}" style="--av:${esc(p.couleur)}" aria-hidden="true">${esc([...p.pseudo][0].toUpperCase())}</span>`;
+  // Jeux qui déclarent des succès dans le catalogue.
+  const jeuxAvecSucces = () => cat.games.filter((g) => Array.isArray(g.succes) && g.succes.length);
+  const totalSucces = () => {
+    let fait = 0, tot = 0;
+    jeuxAvecSucces().forEach((g) => { const s = NP.succes(g.id); g.succes.forEach((a) => { tot++; if (s[a.id]) fait++; }); });
+    return { fait, tot };
+  };
+
+  function formProfilHtml(p) {
+    const cur = p ? p.couleur : NP.COULEURS[0];
+    return `<form class="form" id="form-profil" novalidate>
+      <label for="pseudo">Pseudo <small>(2 à 20 signes : lettres, chiffres, espaces, tiret, point)</small></label>
+      <input id="pseudo" name="pseudo" type="text" maxlength="20" autocomplete="nickname" value="${p ? esc(p.pseudo) : ''}" required>
+      <fieldset class="couleurs"><legend>Couleur</legend>
+        ${NP.COULEURS.map((c, i) => `<label class="sw" style="--av:${c}"><input type="radio" name="couleur" value="${c}" ${c === cur ? 'checked' : ''}><span class="sr">Couleur ${i + 1}</span></label>`).join('')}
+      </fieldset>
+      <p class="err" id="err" role="alert"></p>
+      <div class="acts"><button class="btn primary" type="submit">${p ? 'Enregistrer' : 'Créer mon profil'}</button>${p ? '<button class="btn" type="button" id="annuler">Annuler</button>' : ''}</div>
+    </form>`;
+  }
+
+  function viewProfil() {
+    document.title = 'Profil · Noctiloom Studio';
+    titre.innerHTML = '<h1>Profil</h1>';
+    const onglets = [['profil', 'Mon profil'], ['succes', 'Succès'], ['donnees', 'Mes données']];
+    if (!onglets.some(([k]) => k === state.profil)) state.profil = 'profil';
+    main.innerHTML = `<div class="page list"><div class="below">
+      <div class="tabs" role="tablist" id="tabs">${tabsHtml(onglets, state.profil)}<div class="tools" id="outils"></div></div>
+      <div class="panel scroll" id="panel"></div>
+    </div></div>`;
+    let edition = false;
+    let jeuSucces = '';
+
+    const montrer = () => {
+      const panel = $('#panel'), outils = $('#outils');
+      outils.innerHTML = '';
+      if (!NP) { panel.innerHTML = '<div class="empty"><strong>Profil indisponible</strong>Rechargez la page.</div>'; return; }
+      const p = NP.obtenir();
+      if (state.profil === 'profil') montrerProfil(panel, p);
+      else if (state.profil === 'succes') montrerSucces(panel, outils, p);
+      else montrerDonnees(panel);
+    };
+
+    const montrerProfil = (panel, p) => {
+      if (!p || edition) {
+        panel.innerHTML = `<div class="box formbox"><h4>${p ? 'Modifier mon profil' : 'Créer mon profil'}</h4>
+          ${p ? '' : '<p>Le profil est <strong>facultatif</strong> et gratuit. Il signe vos succès et reste sur cet appareil : rien n\'est envoyé à un serveur.</p>'}
+          ${formProfilHtml(p)}</div>`;
+        const form = $('#form-profil'), err = $('#err');
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const v = NP.enregistrer({ pseudo: form.pseudo.value, couleur: form.couleur.value });
+          if (!v) { err.textContent = 'Pseudo refusé : 2 à 20 signes (lettres, chiffres, espaces, tiret, point).'; form.pseudo.focus(); return; }
+          edition = false; montrer();
+        });
+        const an = $('#annuler'); if (an) an.addEventListener('click', () => { edition = false; montrer(); });
+        return;
+      }
+      const s = totalSucces();
+      panel.innerHTML = `<div class="box profil">
+          <div class="profil-tete">${avatarHtml(p, true)}
+            <div><h3>${esc(p.pseudo)}</h3><span class="dim">Sur cet appareil depuis le ${esc(fmtJour(p.cree))}</span></div>
+          </div>
+          <div class="stats">
+            <div><strong>${s.tot ? `${s.fait} / ${s.tot}` : s.fait}</strong><span>Succès</span></div>
+            <div><strong>${recents().length}</strong><span>Jeux lancés</span></div>
+            <div><strong>${favs().length}</strong><span>Favoris et suivis</span></div>
+          </div>
+          <div class="acts"><button class="btn" type="button" id="modifier">Modifier le profil</button></div>
+        </div>`;
+      $('#modifier').addEventListener('click', () => { edition = true; montrer(); });
+    };
+
+    const montrerSucces = (panel, outils, p) => {
+      const jeux = jeuxAvecSucces();
+      const note = p ? '' : '<p class="dim note">Vous n\'avez pas de profil : vos succès sont gardés sur cet appareil. <a href="#/profil" id="creer">Créer mon profil</a>.</p>';
+      if (!jeux.length) {
+        panel.innerHTML = `<div class="empty"><strong>Les succès arrivent bientôt</strong>Chaque jeu dévoilera ici ses succès, avec votre progression.</div>`;
+        return;
+      }
+      if (!jeux.some((g) => g.id === jeuSucces)) jeuSucces = jeux[0].id;
+      outils.innerHTML = `<select class="filtre" id="choix-jeu" aria-label="Jeu">${jeux.map((g) => {
+        const s = NP.succes(g.id); const n = g.succes.filter((a) => s[a.id]).length;
+        return `<option value="${esc(g.id)}"${g.id === jeuSucces ? ' selected' : ''}>${esc(g.name)} (${n}/${g.succes.length})</option>`;
+      }).join('')}</select>`;
+      $('#choix-jeu').addEventListener('change', (e) => { jeuSucces = e.target.value; montrer(); });
+      const g = byId(jeuSucces), s = NP.succes(g.id);
+      const n = g.succes.filter((a) => s[a.id]).length;
+      panel.innerHTML = `${note}<div class="ach-tete" style="${themeVars(g)}"><strong>${esc(g.name)}</strong><span>${n} sur ${g.succes.length} débloqués</span>
+          <span class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="${g.succes.length}" aria-valuenow="${n}"><i style="width:${Math.round(100 * n / g.succes.length)}%"></i></span></div>
+        <ul class="ach" style="${themeVars(g)}">${g.succes.map((a) => {
+          const t = s[a.id];
+          const cache = a.secret && !t;
+          return `<li class="${t ? 'ok' : ''}"><span class="pastille" aria-hidden="true">${t ? '✓' : '·'}</span>
+            <div><b>${cache ? 'Succès secret' : esc(a.titre)}</b><span>${cache ? 'À découvrir en jouant.' : esc(a.description || '')}</span></div>
+            <time>${t ? esc(fmtJour(t)) : 'Verrouillé'}</time></li>`;
+        }).join('')}</ul>`;
+    };
+
+    const montrerDonnees = (panel) => {
+      panel.innerHTML = `<div class="steps">
+        <div class="box"><h4>Sauvegarder</h4><p>Téléchargez un fichier avec votre profil et vos succès, pour les garder ou les copier sur un autre appareil.</p>
+          <p class="act"><button class="btn" type="button" id="exp">Télécharger ma sauvegarde</button></p></div>
+        <div class="box"><h4>Restaurer</h4><p>Choisissez une sauvegarde téléchargée plus tôt. Les succès sont ajoutés à ceux de cet appareil.</p>
+          <p class="act"><label class="btn" for="imp">Choisir un fichier</label><input type="file" id="imp" accept="application/json,.json" class="sr"></p>
+          <p class="msg" id="msg" role="status"></p></div>
+        <div class="box"><h4>Tout effacer</h4><p>Supprime le profil et les succès de cet appareil. Cette action est définitive ; les favoris de la bibliothèque ne sont pas touchés.</p>
+          <p class="act"><button class="btn" type="button" id="eff">Effacer mes données</button></p></div>
+        <div class="box"><h4>Sauvegarde en ligne</h4><p>Une connexion gratuite et facultative, pour retrouver vos progrès sur tous vos appareils, est prévue. D'ici là, tout reste sur cet appareil.</p></div>
+      </div>`;
+      const msg = $('#msg');
+      $('#exp').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(NP.exporter(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'noctiloom-sauvegarde.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('#imp').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (f.size > 200000) { msg.textContent = 'Fichier trop volumineux : ce n\'est pas une sauvegarde Noctiloom.'; return; }
+        f.text().then((t) => {
+          let d = null; try { d = JSON.parse(t); } catch (x) { /* refusé ci-dessous */ }
+          const n = NP.importer(d);
+          msg.textContent = n < 0 ? 'Fichier refusé : ce n\'est pas une sauvegarde Noctiloom valide.' : `Sauvegarde restaurée (${n} succès).`;
+        });
+      });
+      const eff = $('#eff');
+      eff.addEventListener('click', () => {
+        if (eff.dataset.sur !== '1') { eff.dataset.sur = '1'; eff.textContent = 'Confirmer : tout effacer'; return; }
+        NP.supprimerTout(); edition = false; montrer();
+        $('#panel').insertAdjacentHTML('afterbegin', '<p class="msg">Données effacées.</p>');
+      });
+    };
+
+    $$('#tabs .tab').forEach((b) => b.addEventListener('click', () => {
+      state.profil = b.dataset.tab; edition = false;
+      $$('#tabs .tab').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      montrer();
+    }));
+    clavierOnglets($('#tabs'));
+    montrer();
+  }
+
   function viewIntrouvable() {
     document.title = 'Introuvable · Noctiloom Studio';
     titre.innerHTML = '<a class="back" href="#/">‹ Boutique</a>';
@@ -474,6 +623,7 @@
     else if (nom === 'jeu') { viewJeu(parts[1]); courant = 'accueil'; }
     else if (nom === 'bibliotheque') viewBibliotheque();
     else if (nom === 'nouveautes') viewNouveautes();
+    else if (nom === 'profil') viewProfil();
     else if (nom === 'a-propos') viewAPropos();
     else viewIntrouvable();
     $$('#nav a').forEach((a) => {

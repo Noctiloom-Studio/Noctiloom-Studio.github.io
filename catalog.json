@@ -113,6 +113,12 @@
   "news": [
     {
       "date": "2026-11-28",
+      "game": "",
+      "title": "Profil et succès",
+      "text": "Créez votre profil, facultatif et gratuit, depuis l'onglet Profil de la boutique. Vos succès s'y afficheront jeu par jeu. Tout reste sur votre appareil, avec une sauvegarde par fichier."
+    },
+    {
+      "date": "2026-11-28",
       "game": "sunrain",
       "title": "Bientôt : SunRain",
       "text": "Un jeu de restauration biologique et d'exploration scientifique, pensé pour les smartphones en portrait, rejoint la boutique. Il est encore en développement : vous pouvez déjà le suivre."
