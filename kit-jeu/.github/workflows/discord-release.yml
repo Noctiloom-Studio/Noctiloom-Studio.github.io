@@ -1,0 +1,33 @@
+name: Annonce Discord
+
+# Se déclenche quand une version est publiée (tag vX.Y.Z) : crée la Release
+# et prévient le Discord de Noctiloom Studio.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Créer la Release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" --generate-notes --title "${{ github.event.repository.name }} ${{ github.ref_name }}"
+
+      - name: Prévenir Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          REPO: ${{ github.event.repository.name }}
+          OWNER: ${{ github.repository_owner }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "Pas de webhook Discord configuré, étape ignorée."; exit 0; fi
+          OWNER_LC=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')
+          URL="https://${OWNER_LC}.github.io/${REPO}/"
+          curl -sS -H "Content-Type: application/json" -d "{\"embeds\":[{\"title\":\"${REPO} ${TAG} est disponible !\",\"description\":\"Mise à jour publiée par Noctiloom Studio.\\n[Jouer maintenant](${URL})\",\"color\":8154367}]}" "$WEBHOOK"

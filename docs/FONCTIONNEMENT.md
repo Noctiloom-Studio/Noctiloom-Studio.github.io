@@ -1,0 +1,94 @@
+# Fonctionnement de la plateforme Noctiloom Studio
+
+Ce document explique comment la boutique et les jeux sont construits, comment publier, et liste les problèmes rencontrés et les optimisations possibles. Il est destiné à toute personne ou IA (ChatGPT, Codex…) qui travaille sur un dépôt du studio.
+
+Mise à jour : 28 novembre 2026.
+
+## 1. Vue d'ensemble
+
+Tout est **gratuit et sans serveur** : GitHub héberge le code et publie les sites avec **GitHub Pages**. Les jeux sont des pages web (HTML, CSS, JavaScript) installables comme des applications (**PWA**).
+
+| Élément | Où |
+| --- | --- |
+| Compte propriétaire | `NoctiloomStudio` (e-mail du studio) |
+| Organisation | `Noctiloom-Studio` (avec tiret : GitHub refuse les espaces et `NoctiloomStudio` est pris par le compte) |
+| Boutique | dépôt `Noctiloom-Studio.github.io` → https://noctiloom-studio.github.io |
+| Aetherium | dépôt `Noctiloom-Studio/Aetherium` → https://noctiloom-studio.github.io/Aetherium/ |
+| Last Signal | dépôt `Noctiloom-Studio/Last-Signal` → https://noctiloom-studio.github.io/Last-Signal/ |
+
+Règle GitHub : un dépôt nommé `<organisation>.github.io` est le site racine ; tout autre dépôt est publié sous `/<nom-du-dépôt>/`. Les dépôts doivent être **publics** pour que Pages et Actions restent gratuits.
+
+## 2. La boutique
+
+Fichiers à la racine du dépôt :
+
+- `catalog.json` : la liste des jeux et le nom de l'organisation (`org`). C'est la seule source de vérité.
+- `index.html`, `style.css`, `app.js` : la page. `app.js` lit `catalog.json` et affiche une carte par jeu.
+- `covers/` : images de présentation (actuellement des images provisoires en SVG).
+- `manifest.webmanifest`, `icon.svg`, `sw.js` : rendent la boutique installable et consultable hors-ligne.
+- `.github/workflows/pages.yml` : publie le site à chaque envoi sur `main`.
+- `kit-jeu/` : les fichiers à copier dans chaque nouveau jeu (voir section 4).
+
+Boutons d'une carte :
+
+- **Jouer** ouvre `https://<org>.github.io/<repo>/`.
+- **Installer** ouvre la même adresse avec `?install=1`. Le jeu affiche alors son bouton « Installer le jeu ». L'installation ne peut se faire que depuis la page du jeu, pas depuis la boutique, car le navigateur lie l'installation à la page installée.
+
+L'adresse d'un jeu est calculée à partir de `org` et `repo` : pour changer d'organisation, il suffit de modifier `org` dans `catalog.json`.
+
+## 3. Ajouter un jeu à la boutique
+
+1. Le dépôt du jeu est dans l'organisation `Noctiloom-Studio`, public, avec GitHub Pages sur « GitHub Actions ».
+2. Le jeu contient le kit d'installation (section 4).
+3. Dans `catalog.json`, ajouter un bloc : `id`, `repo` (nom **exact** du dépôt), `name`, `tagline`, `description`, `version`, `tags`, `cover`, `status`.
+4. Ajouter l'image dans `covers/`.
+5. Envoyer sur `main` : la boutique se met à jour toute seule.
+
+La version affichée dans `catalog.json` est mise à jour **à la main** pour l'instant.
+
+## 4. Le kit d'installation d'un jeu
+
+Dossier `kit-jeu/` de ce dépôt. À copier à la racine du jeu :
+
+- `manifest.webmanifest` : nom, couleurs, icônes. Adapter `name`, `short_name`, `description`.
+- `sw.js` : service worker. **Adapter la constante `JEU`** (nom du dépôt en minuscules). Stratégie : réseau d'abord, copie en cache, cache en secours hors-ligne. Pour forcer un nettoyage, changer `VERSION`.
+- `noctiloom-pwa.js` : affiche le bouton « Installer le jeu » et explique la marche à suivre sur iPhone.
+- `icons/icon-192.png`, `icons/icon-512.png` : icônes du jeu.
+- `.github/workflows/pages.yml` : publication sur Pages.
+- `.github/workflows/discord-release.yml` : crée une Release et prévient Discord à chaque tag `vX.Y.Z`.
+- `CONSIGNES-CHATGPT.md` : les règles à donner à l'IA qui développe le jeu.
+
+Dans le `<head>` de `index.html` du jeu : `<link rel="manifest" href="manifest.webmanifest">`, et `<script src="noctiloom-pwa.js" defer></script>` avant `</body>`. Tous les chemins doivent être **relatifs**, car le jeu est servi sous `/<nom-du-dépôt>/`.
+
+## 5. Problèmes rencontrés (et état)
+
+1. **Domaine partagé entre la boutique et les jeux** : tous les sites sont sur `noctiloom-studio.github.io`, donc ils partagent les caches du navigateur. Le premier service worker de la boutique aurait supprimé les caches des jeux. **Corrigé** : chaque cache a un préfixe propre (`noctiloom-boutique-…`, `noctiloom-<jeu>-…`), et le service worker de la boutique ne gère plus que ses fichiers.
+2. **Last Signal : liste blanche de fichiers** : son `pages.yml` ne copie que certains fichiers et dossiers vers le site publié. Tout nouveau fichier ou dossier à la racine doit être ajouté à ces lignes `cp`, sinon il n'est pas en ligne. **Corrigé** pour le kit d'installation, à garder en tête ensuite.
+3. **Aetherium : test « Verify static game » en échec** depuis le 26 novembre 2026 (merge `dc00506`, chantier « saisons »). L'étape qui échoue est « Exercise the booster gallery in real Chromium » : elle lance quatre tests de navigateur (boosters, épreuves adaptatives, chromatiques, onboarding). **Pas corrigé**, sans lien avec la plateforme. La publication du jeu n'est pas bloquée.
+4. **Aetherium : conflit de casse sous Windows** : `docs/ECONOMY-AUDIT.md` et `docs/economy-audit.md` n'existent qu'en un seul exemplaire sous Windows, ce qui fait apparaître un faux fichier modifié. **À régler** en renommant l'un des deux.
+5. **Anciennes adresses** : `vaekiel.github.io/<jeu>` ne redirige plus. Les liens des README ont été mis à jour, mais les anciens liens partagés ailleurs (Discord, réseaux) sont à remplacer.
+6. **Sauvegardes des joueurs** : elles sont stockées dans le navigateur (`localStorage`) et liées à l'adresse du site. Un joueur qui avait une sauvegarde sur l'ancienne adresse ne la retrouve pas sur la nouvelle. Aetherium propose déjà une sauvegarde exportable ; à vérifier pour Last Signal.
+7. **Mentions de `Vaekiel`** dans les fichiers `LICENSE` et `package.json` : décision laissée au propriétaire (nom de l'auteur ou du studio).
+8. **Dépôt `Aetherium-7a072`** : ressemble à une copie de test, volontairement absent du catalogue.
+9. **iPhone et iPad** : pas de fenêtre d'installation automatique, d'où l'explication affichée par `noctiloom-pwa.js`.
+
+## 6. Optimisations possibles
+
+- **Icônes** : remplacer les icônes provisoires de Last Signal et les couvertures provisoires de la boutique par de vraies images.
+- **Version automatique** : une GitHub Action pourrait mettre à jour `version` dans `catalog.json` à chaque tag d'un jeu, au lieu de le faire à la main.
+- **Hors-ligne complet** : aujourd'hui le cache se remplit au fil de la navigation (un fichier jamais chargé n'est pas disponible hors-ligne). On peut précharger une liste de fichiers à l'installation du service worker.
+- **Polices Google** (Last Signal) : indisponibles hors-ligne, le jeu utilise des polices de remplacement. On peut les héberger dans le dépôt.
+- **Build `dist/` de Last Signal** (itch.io) : à vérifier, il ne contient peut-être pas les fichiers d'installation.
+- **Actions GitHub** : GitHub signale que Node.js 20 est obsolète pour `actions/checkout@v4` et `actions/setup-node@v4`. Prévoir une montée de version.
+- **Discord** : renseigner le lien d'invitation dans `catalog.json` (`discord`) et le secret `DISCORD_WEBHOOK` dans chaque jeu pour activer les annonces.
+- **Vérification du catalogue** : une Action pourrait contrôler que chaque `repo` du catalogue existe et que son site répond.
+- **Redirection des anciennes adresses** : un dépôt `Vaekiel.github.io` avec une page de redirection pourrait rediriger les anciens liens.
+- **Page de nouveautés** sur le site, alimentée par le catalogue, pour ne plus passer par le README.
+
+## 7. Publier une mise à jour
+
+- **Jeu** : envoyer sur `main`, le site se met à jour automatiquement. Les joueurs reçoivent la nouvelle version au prochain chargement (réseau d'abord).
+- **Annonce Discord** : créer un tag `vX.Y.Z`.
+- **Boutique** : modifier `catalog.json`, envoyer sur `main`.
+
+Les messages de commit, les commentaires et la documentation sont rédigés **en français**.

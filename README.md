@@ -1,23 +1,46 @@
-# Noctiloom Studio – La boutique
+<h1 align="center">Noctiloom Studio</h1>
 
-Site officiel des jeux indépendants de **Noctiloom Studio** : jouables gratuitement dans le navigateur, installables sur ordinateur et téléphone.
+<p align="center"><strong>Des jeux indépendants, gratuits, sans compte.</strong></p>
 
-Adresse : https://noctiloom-studio.github.io
+<p align="center">
+  <a href="https://noctiloom-studio.github.io">▶ Ouvrir la boutique</a>
+</p>
 
-## Fonctionnement
+---
 
-- `catalog.json` : la liste des jeux affichés (nom, description, version, étiquettes, image).
-- `index.html`, `style.css`, `app.js` : la page, qui lit le catalogue et affiche une carte par jeu.
-- `sw.js` et `manifest.webmanifest` : permettent d'installer la boutique et de la consulter hors-ligne.
-- `covers/` : les images de présentation des jeux.
-- `.github/workflows/pages.yml` : publie automatiquement le site à chaque modification de la branche `main`.
+## À quoi sert la boutique ?
 
-## Ajouter un jeu
+C'est la vitrine de **Noctiloom Studio** : tous nos jeux au même endroit, jouables gratuitement, sans inscription et sans rien télécharger.
 
-1. Ajouter un bloc dans `catalog.json` (le champ `repo` doit être le nom exact du dépôt du jeu).
-2. Ajouter son image dans `covers/`.
-3. Valider la modification : le site se met à jour tout seul.
+Pour chaque jeu, vous pouvez :
 
-## Convention du studio
+- **Jouer** tout de suite dans votre navigateur, sur ordinateur, tablette ou téléphone ;
+- **L'installer** sur votre appareil pour y jouer comme dans une vraie application, avec son icône, en plein écran, et même sans connexion une fois le jeu ouvert au moins une fois.
 
-Les messages de commit, les commentaires et la documentation sont rédigés en français.
+Les mises à jour sont automatiques : vous jouez toujours à la dernière version.
+
+## Nos jeux
+
+| Jeu | En bref |
+| --- | --- |
+| **[Aetherium](https://noctiloom-studio.github.io/Aetherium/)** | Jeu de collection de cartes fantasy : épreuves, boosters et codex. |
+| **[Last Signal](https://noctiloom-studio.github.io/Last-Signal/)** | Survie spatiale incrémentale en pixel art, avec sauvegarde automatique. |
+
+## Comment installer un jeu ?
+
+- **Ordinateur et Android (Chrome, Edge)** : ouvrez le jeu, puis cliquez sur le bouton **« Installer le jeu »** en bas à droite de l'écran.
+- **iPhone et iPad (Safari)** : ouvrez le jeu, touchez le bouton **Partager**, puis **« Sur l'écran d'accueil »**.
+
+Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer la boutique »** en haut de la page.
+
+## Dernières nouveautés
+
+### 28 novembre 2026 · Ouverture de la boutique
+
+- Ouverture de la boutique Noctiloom Studio, avec **Aetherium** et **Last Signal**.
+- Chaque jeu peut être **installé** sur votre appareil et fonctionne **hors-ligne** après une première visite.
+- Les jeux ont une nouvelle adresse officielle, sous `noctiloom-studio.github.io`.
+
+---
+
+© Noctiloom Studio
