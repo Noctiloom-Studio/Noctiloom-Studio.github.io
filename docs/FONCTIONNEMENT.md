@@ -23,8 +23,9 @@ Règle GitHub : un dépôt nommé `<organisation>.github.io` est le site racine 
 Fichiers à la racine du dépôt :
 
 - `catalog.json` : la liste des jeux et le nom de l'organisation (`org`). C'est la seule source de vérité.
-- `index.html`, `style.css`, `app.js` : la page. `app.js` lit `catalog.json` et affiche une carte par jeu.
-- `covers/` : images de présentation (actuellement des images provisoires en SVG).
+- `index.html`, `style.css`, `app.js` : l'interface, de style « boutique de jeux » : barre latérale (barre du bas sur téléphone), recherche, carrousel « à la une », grille de jeux filtrable par étiquette, fiche détaillée de chaque jeu (galerie d'images avec visionneuse, points forts, informations, journal des mises à jour), bibliothèque (favoris et jeux récents), nouveautés et page « À propos ». Une seule page : `app.js` choisit la vue selon l'adresse (`#/`, `#/jeu/<id>`, `#/bibliotheque`, `#/nouveautes`, `#/a-propos`).
+- `covers/` : images des jeux (bannières, affiches, captures), allégées. Les bannières viennent des jeux eux-mêmes.
+- **Bibliothèque** : les favoris et les jeux récents sont stockés dans le navigateur du visiteur (`localStorage`, clés `noctiloom:favoris` et `noctiloom:recents`). Rien n'est envoyé à un serveur.
 - `manifest.webmanifest`, `icon.svg`, `sw.js` : rendent la boutique installable et consultable hors-ligne.
 - `.github/workflows/pages.yml` : publie le site à chaque envoi sur `main`.
 - `kit-jeu/` : les fichiers à copier dans chaque nouveau jeu (voir section 4).
@@ -40,11 +41,12 @@ L'adresse d'un jeu est calculée à partir de `org` et `repo` : pour changer d'o
 
 1. Le dépôt du jeu est dans l'organisation `Noctiloom-Studio`, public, avec GitHub Pages sur « GitHub Actions ».
 2. Le jeu contient le kit d'installation (section 4).
-3. Dans `catalog.json`, ajouter un bloc : `id`, `repo` (nom **exact** du dépôt), `name`, `tagline`, `description`, `version`, `tags`, `cover`, `status`.
-4. Ajouter l'image dans `covers/`.
+3. Dans `catalog.json`, ajouter un bloc dans `games` avec : `id` (sert dans l'adresse de la fiche), `repo` (nom **exact** du dépôt), `name`, `subtitle`, `tagline` (phrase d'accroche), `description`, `tags`, `features` (points forts), `status`, `featured` (`true` pour le carrousel), `banner` (image large), `focus` (cadrage de la bannière, par exemple `"72% 50%"`), `poster` (affiche verticale, facultative) et `screenshots` (liste de `src` et `alt`).
+4. Ajouter les images dans `covers/` : bannière d'environ 1600 px de large (200 Ko ou moins), captures en PNG ou JPEG.
+5. Pour annoncer une nouveauté, ajouter une entrée dans `news` (`date` au format `AAAA-MM-JJ`, `game` = `id` du jeu ou vide pour le studio, `title`, `text`). Elle apparaît dans « Nouveautés » et dans le journal de la fiche du jeu.
 5. Envoyer sur `main` : la boutique se met à jour toute seule.
 
-La version affichée dans `catalog.json` est mise à jour **à la main** pour l'instant.
+Les jeux n'affichent pas de numéro de version : les mises à jour sont automatiques et passent par le journal (`news`), mis à jour **à la main** pour l'instant.
 
 ## 4. Le kit d'installation d'un jeu
 
@@ -74,8 +76,10 @@ Dans le `<head>` de `index.html` du jeu : `<link rel="manifest" href="manifest.w
 
 ## 6. Optimisations possibles
 
-- **Icônes** : remplacer les icônes provisoires de Last Signal et les couvertures provisoires de la boutique par de vraies images.
-- **Version automatique** : une GitHub Action pourrait mettre à jour `version` dans `catalog.json` à chaque tag d'un jeu, au lieu de le faire à la main.
+- **Icônes** : remplacer les icônes provisoires de Last Signal par une vraie icône du jeu.
+- **Captures d'écran** : ajouter de vraies captures de jeu pour Aetherium (la fiche n'a pour l'instant que l'affiche et la bannière).
+- **Journal automatique** : une GitHub Action pourrait ajouter une entrée dans `news` à chaque tag d'un jeu, au lieu de le faire à la main.
+- **Images** : convertir les bannières en WebP pour les alléger encore.
 - **Hors-ligne complet** : aujourd'hui le cache se remplit au fil de la navigation (un fichier jamais chargé n'est pas disponible hors-ligne). On peut précharger une liste de fichiers à l'installation du service worker.
 - **Polices Google** (Last Signal) : indisponibles hors-ligne, le jeu utilise des polices de remplacement. On peut les héberger dans le dépôt.
 - **Build `dist/` de Last Signal** (itch.io) : à vérifier, il ne contient peut-être pas les fichiers d'installation.
@@ -84,7 +88,6 @@ Dans le `<head>` de `index.html` du jeu : `<link rel="manifest" href="manifest.w
 - **Vérification du catalogue** : une Action pourrait contrôler que chaque `repo` du catalogue existe et que son site répond.
 - **Redirection des anciennes adresses** : une page de redirection sur l'ancien site des jeux pourrait rediriger les anciens liens vers les nouvelles adresses.
 - **Historique Git** : les anciens commits affichent encore l'ancien nom d'auteur et une adresse e-mail personnelle. Pour les prochains commits, utiliser le nom « Noctiloom Studio » et activer *Settings → Emails → Keep my email addresses private* sur GitHub. Réécrire l'historique existant est possible mais destructif (à ne faire qu'en connaissance de cause).
-- **Page de nouveautés** sur le site, alimentée par le catalogue, pour ne plus passer par le README.
 
 ## 7. Publier une mise à jour
 

@@ -35,6 +35,13 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 
 ## Dernières nouveautés
 
+### 28 novembre 2026 · Une nouvelle boutique
+
+- Une interface entièrement repensée, sur ordinateur comme sur téléphone.
+- Une **fiche détaillée** pour chaque jeu : galerie d'images, points forts, informations et journal des mises à jour.
+- Une **recherche** et des **étiquettes** pour retrouver un jeu facilement.
+- Des **favoris** et une **bibliothèque** personnelle pour retrouver vos jeux préférés et ceux joués récemment.
+
 ### 28 novembre 2026 · Ouverture de la boutique
 
 - Ouverture de la boutique Noctiloom Studio, avec **Aetherium** et **Last Signal**.

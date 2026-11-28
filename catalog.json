@@ -7,23 +7,77 @@
       "id": "aetherium",
       "repo": "Aetherium",
       "name": "Aetherium",
-      "tagline": "Jeu de cartes à collectionner",
-      "description": "Un jeu de cartes à collectionner en français : construis ton deck, affronte tes adversaires et complète ta collection.",
-      "version": "0.1.0",
-      "tags": ["Cartes", "Collection", "Navigateur"],
-      "cover": "covers/aetherium.svg",
-      "status": "Jouable"
+      "subtitle": "Chroniques des Arcanes",
+      "tagline": "Collectionnez les cartes, percez les secrets des Arcanes.",
+      "description": "Jeu de collection fantasy en pixel art HD. Affrontez les épreuves, ouvrez des boosters, forgez vos cartes et enrichissez votre Codex pour dévoiler les mystères des Archives.",
+      "tags": ["Cartes", "Collection", "Fantasy", "Pixel art"],
+      "features": ["100 % gratuit", "Sans compte", "Sauvegarde exportable", "Jouable hors-ligne"],
+      "status": "Jouable",
+      "featured": true,
+      "banner": "covers/aetherium-banniere.jpg",
+      "focus": "72% 50%",
+      "poster": "covers/aetherium-affiche.webp",
+      "screenshots": [
+        { "src": "covers/aetherium-affiche.webp", "alt": "Écran titre d'Aetherium : Chroniques des Arcanes" },
+        { "src": "covers/aetherium-banniere.jpg", "alt": "Illustration : les ruines flottantes des Marches de Verre" }
+      ]
     },
     {
       "id": "last-signal",
       "repo": "Last-Signal",
       "name": "Last Signal",
-      "tagline": "Survie spatiale en pixel art",
-      "description": "Jeu incrémental de survie spatiale en pixel art, gratuit, avec sauvegarde automatique.",
-      "version": "0.1.0",
-      "tags": ["Pixel art", "Incrémental", "Survie"],
-      "cover": "covers/last-signal.svg",
-      "status": "Jouable"
+      "subtitle": "Un dernier appel dans le vide",
+      "tagline": "Gardez l'équipage en vie et envoyez le dernier signal vers la Terre.",
+      "description": "Jeu incrémental de survie spatiale en pixel art. Récupérez des débris, construisez des modules, explorez les secteurs et maintenez l'ARCHE-09 en état de marche.",
+      "tags": ["Incrémental", "Survie", "Science-fiction", "Pixel art"],
+      "features": ["100 % gratuit", "Sans compte", "Sauvegarde automatique", "Jouable hors-ligne"],
+      "status": "Jouable",
+      "featured": true,
+      "banner": "covers/last-signal-banniere.jpg",
+      "focus": "60% 50%",
+      "poster": "",
+      "screenshots": [
+        { "src": "covers/last-signal-capture.png", "alt": "Capture de Last Signal : le vaisseau ARCHE-09, les modules et le journal de bord" },
+        { "src": "covers/last-signal-banniere.jpg", "alt": "Illustration : l'ARCHE-09 près d'une station en ruine" }
+      ]
+    }
+  ],
+  "news": [
+    {
+      "date": "2026-11-28",
+      "game": "",
+      "title": "Une nouvelle boutique",
+      "text": "Fiches détaillées avec galerie d'images, recherche, étiquettes, favoris et bibliothèque personnelle, sur ordinateur comme sur téléphone."
+    },
+    {
+      "date": "2026-11-28",
+      "game": "",
+      "title": "Ouverture de la boutique Noctiloom Studio",
+      "text": "Tous nos jeux au même endroit : jouables gratuitement dans le navigateur, installables en un clic, sans compte."
+    },
+    {
+      "date": "2026-11-28",
+      "game": "aetherium",
+      "title": "Aetherium s'installe sur votre appareil",
+      "text": "Ajoutez le jeu à votre écran d'accueil ou à votre bureau : plein écran, icône dédiée et mode hors-ligne après une première visite."
+    },
+    {
+      "date": "2026-11-28",
+      "game": "last-signal",
+      "title": "Last Signal s'installe sur votre appareil",
+      "text": "Le jeu devient une application : icône dédiée, plein écran et mode hors-ligne après une première visite."
+    },
+    {
+      "date": "2026-11-26",
+      "game": "aetherium",
+      "title": "Nouvelle identité",
+      "text": "Un écran titre inédit, une nouvelle icône d'application et un recto de carte harmonisé sur les trois collections. Les cartes conservent leurs illustrations et leurs statistiques."
+    },
+    {
+      "date": "2026-11-23",
+      "game": "aetherium",
+      "title": "Interface et ergonomie",
+      "text": "Les paquets des trois boosters adoptent une présentation commune. Les Épreuves et la navigation ont également reçu des améliorations sur mobile, tablette et ordinateur."
     }
   ]
 }
