@@ -36,8 +36,8 @@
       "accent": "#46d8ff",
       "onAccent": "#04121a",
       "banner": "covers/last-signal-banniere.jpg",
-      "focus": "60% 50%",
-      "poster": "",
+      "focus": "50% 50%",
+      "poster": "covers/last-signal-affiche.jpg",
       "screenshots": [
         { "src": "covers/last-signal-capture.png", "alt": "Capture de Last Signal : le vaisseau ARCHE-09, les modules et le journal de bord" }
       ]
