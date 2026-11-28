@@ -1,17 +1,13 @@
 /* Noctiloom Studio – boutique.
    Une seule page, plusieurs vues choisies par l'adresse (#/, #/jeu/<id>, #/bibliotheque…).
-   Les données viennent de catalog.json ; la bibliothèque (favoris, récents) reste dans le navigateur. */
+   Les données viennent de catalog.json ; la bibliothèque (favoris, récents) reste dans le navigateur.
+   Interface sobre : aucune animation. */
 (function () {
   'use strict';
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const main = $('#contenu');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  // Les effets d'apparition ne s'activent que si ce script tourne (sinon tout reste visible).
-  document.documentElement.classList.add('js');
 
   // Échappe le texte venant du catalogue avant de l'insérer dans la page.
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
@@ -26,8 +22,6 @@
   let cat = null;          // catalogue chargé
   let query = '';          // texte de la recherche
   let tagFilter = '';      // étiquette sélectionnée
-  let timer = null;        // minuteur du carrousel
-  let revealer = null;     // observateur des apparitions au défilement
 
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 14.500 3 8.500C3 5.500 5.300 4 7.500 4c1.700 0 3.400 1 4.500 2.700C13.100 5 14.800 4 16.500 4 18.700 4 21 5.500 21 8.500 21 14.500 12 21 12 21z"/></svg>';
 
@@ -41,15 +35,8 @@
   const isFav = (id) => favs().includes(id);
   const recents = () => store.get('recents', []);
 
-  // Couleurs propres à un jeu, appliquées en variables CSS sur son bloc.
+  // Couleurs propres à un jeu, appliquées en variables CSS sur sa carte ou sa fiche.
   const themeVars = (g) => `--ac:${esc(g.accent || '#8b7bff')};--ac2:${esc(g.accent2 || '#38d9c9')};--on-ac:${esc(g.onAccent || '#ffffff')}`;
-
-  // Teinte l'ambiance de toute la page (aurore, halos) avec les couleurs d'un jeu.
-  function setAmbient(accent, accent2) {
-    const s = document.body.style;
-    if (accent) { s.setProperty('--ambient', accent); s.setProperty('--ambient2', accent2 || accent); }
-    else { s.removeProperty('--ambient'); s.removeProperty('--ambient2'); }
-  }
 
   function toggleFav(id) {
     const list = favs();
@@ -70,8 +57,8 @@
     return `<button class="fav" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}" aria-label="${esc(label)}" title="${g.soon ? 'Suivre' : 'Favori'}">${HEART}</button>`;
   };
 
-  function cardHtml(g, i) {
-    return `<article class="card${g.soon ? ' soon' : ''}" style="${themeVars(g)};--i:${i || 0}">
+  function cardHtml(g) {
+    return `<article class="card${g.soon ? ' soon' : ''}" style="${themeVars(g)}">
       <a class="card-link" href="#/jeu/${esc(g.id)}" aria-label="${esc(g.name)} : voir la fiche">
         <div class="card-art">
           <img src="${esc(g.banner)}" alt="" loading="lazy" style="object-position:${esc(g.focus || '50% 50%')}">
@@ -118,8 +105,7 @@
     const featured = live.filter((g) => g.featured);
     const hero = featured.length ? featured : live;
     const slides = hero.map((g, i, all) => `
-      <div class="slide${i === 0 ? ' on' : ''}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${all.length}"
-           data-ac="${esc(g.accent || '')}" data-ac2="${esc(g.accent2 || '')}" style="${themeVars(g)}">
+      <div class="slide${i === 0 ? ' on' : ''}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${all.length}" style="${themeVars(g)}">
         <img class="slide-art" src="${esc(g.banner)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} style="object-position:${esc(g.focus || '50% 50%')}">
         <div class="slide-body">
           <span class="eyebrow">À la une · Gratuit</span>
@@ -143,7 +129,7 @@
         <div class="dots" id="dots"></div>` : ''}
       </section>
 
-      <section class="section reveal" aria-labelledby="t-jeux">
+      <section class="section" aria-labelledby="t-jeux">
         <div class="section-head">
           <h2 id="t-jeux">Nos jeux</h2>
           <span class="count" id="count" aria-live="polite"></span>
@@ -155,12 +141,12 @@
         <div class="grid" id="grid"></div>
       </section>
 
-      <section class="section reveal" id="soon-section" aria-labelledby="t-soon" hidden>
+      <section class="section" id="soon-section" aria-labelledby="t-soon" hidden>
         <div class="section-head"><h2 id="t-soon">Prochainement</h2></div>
         <div class="grid" id="soon-grid"></div>
       </section>
 
-      <section class="section reveal" aria-labelledby="t-news">
+      <section class="section" aria-labelledby="t-news">
         <div class="section-head">
           <h2 id="t-news">Dernières nouveautés</h2>
           <a href="#/nouveautes" class="count">Tout voir →</a>
@@ -218,18 +204,18 @@
 
       <div class="game-layout">
         <div>
-          ${shots.length ? `<section class="block shots reveal" aria-label="Images" data-shots>
+          ${shots.length ? `<section class="block shots" aria-label="Images" data-shots>
             <button class="shot-main" type="button" id="shot-main" aria-label="Agrandir l'image"><img src="${esc(shots[0].src)}" alt="${esc(shots[0].alt)}"></button>
             ${shots.length > 1 ? `<div class="thumbs">${shots.map((s, i) => `<button class="shot-thumb" type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Image ${i + 1} sur ${shots.length}"><img src="${esc(s.src)}" alt=""></button>`).join('')}</div>` : ''}
           </section>` : ''}
 
-          <section class="block reveal"><h2>À propos de ce jeu</h2><p>${esc(g.description)}</p>${tagsHtml(g)}</section>
+          <section class="block"><h2>À propos de ce jeu</h2><p>${esc(g.description)}</p>${tagsHtml(g)}</section>
 
-          <section class="block reveal"><h2>Points forts</h2>
+          <section class="block"><h2>Points forts</h2>
             <ul class="features">${(g.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
           </section>
 
-          ${news.length ? `<section class="block reveal"><h2>Journal des mises à jour</h2>${newsHtml(news)}</section>` : ''}
+          ${news.length ? `<section class="block"><h2>Journal des mises à jour</h2>${newsHtml(news)}</section>` : ''}
         </div>
 
         <aside class="side" aria-label="${g.soon ? 'Suivre le jeu' : 'Jouer et informations'}">
@@ -256,7 +242,7 @@
     return `
       <h1 class="page-title">Bibliothèque</h1>
       <p class="page-lead">Vos jeux favoris, ceux que vous suivez et ceux auxquels vous avez joué récemment. Ces listes restent sur cet appareil : rien n'est envoyé à un serveur.</p>
-      ${emptyAll ? `<div class="empty"><strong>Votre bibliothèque est vide</strong>Ajoutez un jeu en favori avec le cœur, ou lancez-en un depuis la <a href="#/" style="color:var(--ambient2)">boutique</a>.</div>` : ''}
+      ${emptyAll ? `<div class="empty"><strong>Votre bibliothèque est vide</strong>Ajoutez un jeu en favori avec le cœur, ou lancez-en un depuis la <a href="#/" style="color:var(--accent2)">boutique</a>.</div>` : ''}
       ${fl.length ? `<section class="section" style="margin-top:0"><div class="section-head"><h2>Favoris et suivis</h2></div><div class="grid">${fl.map(cardHtml).join('')}</div></section>` : ''}
       ${rl.length ? `<section class="section"><div class="section-head"><h2>Joués récemment</h2></div><div class="grid">${rl.map(cardHtml).join('')}</div></section>` : ''}`;
   }
@@ -275,7 +261,7 @@
         <p>Noctiloom Studio est un studio de jeux indépendants. Nos jeux sont <strong>gratuits</strong>, jouables <strong>sans compte</strong> directement dans le navigateur, et installables pour y jouer comme dans une vraie application, même sans connexion une fois le jeu ouvert au moins une fois.</p>
         <p>Les mises à jour sont automatiques : vous jouez toujours à la dernière version.</p>
       </div>
-      <section class="section reveal"><div class="section-head"><h2>Installer un jeu</h2></div>
+      <section class="section"><div class="section-head"><h2>Installer un jeu</h2></div>
         <div class="steps">
           <div class="block"><h3>Ordinateur et Android</h3><p>Dans Chrome ou Edge, ouvrez le jeu puis cliquez sur le bouton « Installer le jeu » en bas à droite de l'écran.</p></div>
           <div class="block"><h3>iPhone et iPad</h3><p>Dans Safari, ouvrez le jeu, touchez le bouton Partager, puis « Sur l'écran d'accueil ».</p></div>
@@ -286,10 +272,10 @@
 
   function viewMissing() {
     document.title = 'Introuvable · Noctiloom Studio';
-    return `<div class="empty"><strong>Page introuvable</strong><a href="#/" style="color:var(--ambient2)">Retour à la boutique</a></div>`;
+    return `<div class="empty"><strong>Page introuvable</strong><a href="#/" style="color:var(--accent2)">Retour à la boutique</a></div>`;
   }
 
-  /* ---------- Carrousel ---------- */
+  /* ---------- Carrousel (changement manuel, sans défilement automatique) ---------- */
   function initHero() {
     const hero = $('#hero');
     if (!hero) return;
@@ -300,9 +286,7 @@
       i = (n + slides.length) % slides.length;
       slides.forEach((s, k) => s.classList.toggle('on', k === i));
       if (dots) $$('button', dots).forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
-      setAmbient(slides[i].dataset.ac, slides[i].dataset.ac2);   // l'ambiance suit le jeu affiché
     };
-    show(0);
     if (dots) {
       dots.innerHTML = slides.map((_, k) => `<button type="button" aria-label="Aller au jeu ${k + 1}" aria-current="${k === 0}"></button>`).join('');
       $$('button', dots).forEach((d, k) => d.addEventListener('click', () => show(k)));
@@ -310,24 +294,6 @@
     const prev = $('.hero-prev', hero), next = $('.hero-next', hero);
     if (prev) prev.addEventListener('click', () => show(i - 1));
     if (next) next.addEventListener('click', () => show(i + 1));
-
-    // Léger effet de profondeur : l'image suit le pointeur.
-    if (finePointer && !reduceMotion) {
-      hero.addEventListener('pointermove', (e) => {
-        const r = hero.getBoundingClientRect();
-        hero.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-        hero.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
-      });
-      hero.addEventListener('pointerleave', () => { hero.style.setProperty('--px', 0); hero.style.setProperty('--py', 0); });
-    }
-
-    if (slides.length < 2 || reduceMotion) return;
-    // Défilement automatique, mis en pause au survol et à la navigation au clavier.
-    const start = () => { stop(); timer = setInterval(() => show(i + 1), 8000); };
-    const stop = () => { if (timer) clearInterval(timer); timer = null; };
-    hero.addEventListener('mouseenter', stop); hero.addEventListener('mouseleave', start);
-    hero.addEventListener('focusin', stop); hero.addEventListener('focusout', start);
-    start();
   }
 
   /* ---------- Galerie et visionneuse ---------- */
@@ -363,66 +329,12 @@
     if (e.key === 'ArrowRight') lbShow(lbIndex + 1);
   });
 
-  /* ---------- Apparition des blocs au défilement ---------- */
-  function observeReveals() {
-    if (revealer) revealer.disconnect();
-    const els = $$('.reveal');
-    if (reduceMotion || !('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
-    revealer = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (en.isIntersecting) { en.target.classList.add('in'); revealer.unobserve(en.target); }
-    }), { threshold: 0.08 });
-    els.forEach((e) => revealer.observe(e));
-  }
-
-  /* ---------- Ciel étoilé ---------- */
-  function initStars() {
-    const cv = $('#stars');
-    if (!cv || !cv.getContext) return;
-    const ctx = cv.getContext('2d');
-    const tints = ['#ffffff', '#cfd8ff', '#ffe9cf', '#d9ccff'];
-    let W = 0, H = 0, dpr = 1, stars = [], last = 0;
-
-    const build = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = cv.width = Math.round(innerWidth * dpr);
-      H = cv.height = Math.round(innerHeight * dpr);
-      const n = Math.min(260, Math.round((innerWidth * innerHeight) / 8500));
-      stars = Array.from({ length: n }, () => ({
-        x: Math.random() * W, y: Math.random() * H, z: Math.random(),          // z : profondeur (0 loin, 1 près)
-        r: (Math.random() * 1.1 + 0.35) * dpr, p: Math.random() * 6.283, s: Math.random() * 0.9 + 0.3,
-        c: tints[(Math.random() * tints.length) | 0]
-      }));
-    };
-    const draw = (t) => {
-      ctx.clearRect(0, 0, W, H);
-      const sy = window.scrollY * dpr;
-      for (const s of stars) {
-        const x = (s.x + t * 0.004 * (0.3 + s.z) * dpr) % W;                       // lente dérive
-        const y = (((s.y - sy * 0.12 * s.z) % H) + H) % H;                         // parallaxe au défilement
-        const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 0.0012 * s.s + s.p));    // scintillement
-        ctx.globalAlpha = a * (0.45 + 0.55 * s.z);
-        ctx.fillStyle = s.c;
-        ctx.beginPath(); ctx.arc(x, y, s.r * (0.6 + 0.6 * s.z), 0, 6.283); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    };
-    const loop = (t) => {
-      if (!document.hidden && t - last > 33) { draw(t); last = t; }              // environ 30 images par seconde
-      requestAnimationFrame(loop);
-    };
-    build();
-    window.addEventListener('resize', () => { build(); if (reduceMotion) draw(0); });
-    if (reduceMotion) draw(0); else requestAnimationFrame(loop);
-  }
-
   /* ---------- Routage ---------- */
   function route() {
-    if (timer) { clearInterval(timer); timer = null; }
     const parts = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
     const name = parts[0] || 'accueil';
     let html, current = name, game = null;
     document.title = 'Noctiloom Studio';
-    setAmbient(null);   // ambiance par défaut ; le carrousel ou la fiche d'un jeu la teinte ensuite
     if (name === 'accueil') html = viewHome();
     else if (name === 'jeu') { game = byId(parts[1]); html = viewGame(parts[1]); current = 'accueil'; }
     else if (name === 'bibliotheque') html = viewLibrary();
@@ -431,15 +343,12 @@
     else html = viewMissing();
 
     main.innerHTML = html;
-    // Relance l'animation d'entrée de la page.
-    main.classList.remove('view-in'); void main.offsetWidth; main.classList.add('view-in');
     $$('#nav a').forEach((a) => {
       if (a.dataset.route === current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     if (name === 'accueil') { updateGrid(); initHero(); }
-    if (game) { setAmbient(game.accent, game.accent2); initGallery(game); }
-    observeReveals();
-    window.scrollTo({ top: 0, behavior: 'instant' });   // pas d'animation lors d'un changement de page
+    if (game) initGallery(game);
+    window.scrollTo(0, 0);
   }
 
   /* ---------- Événements globaux ---------- */
@@ -458,25 +367,6 @@
     const chip = e.target.closest('#chips .chip');
     if (chip) { tagFilter = chip.dataset.tag; updateGrid(); }
   });
-
-  // Inclinaison des cartes sous le pointeur, avec un reflet de lumière.
-  if (finePointer && !reduceMotion) {
-    let tilted = null;
-    const reset = (c) => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); };
-    document.addEventListener('pointermove', (e) => {
-      const c = e.target.closest ? e.target.closest('.card') : null;
-      if (tilted && tilted !== c) { reset(tilted); tilted = null; }
-      if (!c) return;
-      tilted = c;
-      const r = c.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      c.style.setProperty('--rx', ((0.5 - y) * 7).toFixed(2) + 'deg');
-      c.style.setProperty('--ry', ((x - 0.5) * 9).toFixed(2) + 'deg');
-      c.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
-      c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-    });
-    document.addEventListener('pointerout', (e) => { if (!e.relatedTarget && tilted) { reset(tilted); tilted = null; } });
-  }
 
   const searchInput = $('#search');
   $('#search-form').addEventListener('submit', (e) => e.preventDefault());
@@ -497,7 +387,6 @@
 
   /* ---------- Démarrage ---------- */
   $('#year').textContent = new Date().getFullYear();
-  initStars();
   fetch('catalog.json', { cache: 'no-cache' })
     .then((r) => r.json())
     .then((data) => {

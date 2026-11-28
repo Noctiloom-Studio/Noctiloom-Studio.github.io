@@ -35,11 +35,10 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 
 ## Dernières nouveautés
 
-### 28 novembre 2026 · Une boutique plus immersive
+### 28 novembre 2026 · Prochainement : Outer Reach
 
-- Un **ciel étoilé vivant** en arrière-plan, et une **couleur propre à chaque jeu** qui teinte toute la page.
-- Des effets de profondeur sur le carrousel et sur les cartes.
 - Une section **Prochainement** : le prochain jeu du studio, **Outer Reach**, s'y présente et peut déjà être suivi.
+- Une **couleur propre à chaque jeu** sur sa carte et sa fiche.
 
 ### 28 novembre 2026 · Une nouvelle boutique
 
