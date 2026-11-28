@@ -66,9 +66,9 @@ Dans le `<head>` de `index.html` du jeu : `<link rel="manifest" href="manifest.w
 2. **Last Signal : liste blanche de fichiers** : son `pages.yml` ne copie que certains fichiers et dossiers vers le site publié. Tout nouveau fichier ou dossier à la racine doit être ajouté à ces lignes `cp`, sinon il n'est pas en ligne. **Corrigé** pour le kit d'installation, à garder en tête ensuite.
 3. **Aetherium : test « Verify static game » en échec** depuis le 26 novembre 2026 (merge `dc00506`, chantier « saisons »). L'étape qui échoue est « Exercise the booster gallery in real Chromium » : elle lance quatre tests de navigateur (boosters, épreuves adaptatives, chromatiques, onboarding). **Pas corrigé**, sans lien avec la plateforme. La publication du jeu n'est pas bloquée.
 4. **Aetherium : conflit de casse sous Windows** : `docs/ECONOMY-AUDIT.md` et `docs/economy-audit.md` n'existent qu'en un seul exemplaire sous Windows, ce qui fait apparaître un faux fichier modifié. **À régler** en renommant l'un des deux.
-5. **Anciennes adresses** : `vaekiel.github.io/<jeu>` ne redirige plus. Les liens des README ont été mis à jour, mais les anciens liens partagés ailleurs (Discord, réseaux) sont à remplacer.
+5. **Anciennes adresses** : les anciennes adresses des jeux (avant le passage dans l'organisation) ne redirigent plus. Les liens des README et des licences ont été mis à jour, mais les anciens liens partagés ailleurs (Discord, réseaux) sont à remplacer.
 6. **Sauvegardes des joueurs** : elles sont stockées dans le navigateur (`localStorage`) et liées à l'adresse du site. Un joueur qui avait une sauvegarde sur l'ancienne adresse ne la retrouve pas sur la nouvelle. Aetherium propose déjà une sauvegarde exportable ; à vérifier pour Last Signal.
-7. **Mentions de `Vaekiel`** dans les fichiers `LICENSE` et `package.json` : décision laissée au propriétaire (nom de l'auteur ou du studio).
+7. **Signature** : dans tous les fichiers (licences, README, `package.json`, documentation), seul **Noctiloom Studio** apparaît comme auteur. **Corrigé.** Reste l'historique Git, qui conserve les noms et e-mails des anciens commits (voir les optimisations).
 8. **Dépôt `Aetherium-7a072`** : ressemble à une copie de test, volontairement absent du catalogue.
 9. **iPhone et iPad** : pas de fenêtre d'installation automatique, d'où l'explication affichée par `noctiloom-pwa.js`.
 
@@ -82,7 +82,8 @@ Dans le `<head>` de `index.html` du jeu : `<link rel="manifest" href="manifest.w
 - **Actions GitHub** : GitHub signale que Node.js 20 est obsolète pour `actions/checkout@v4` et `actions/setup-node@v4`. Prévoir une montée de version.
 - **Discord** : renseigner le lien d'invitation dans `catalog.json` (`discord`) et le secret `DISCORD_WEBHOOK` dans chaque jeu pour activer les annonces.
 - **Vérification du catalogue** : une Action pourrait contrôler que chaque `repo` du catalogue existe et que son site répond.
-- **Redirection des anciennes adresses** : un dépôt `Vaekiel.github.io` avec une page de redirection pourrait rediriger les anciens liens.
+- **Redirection des anciennes adresses** : une page de redirection sur l'ancien site des jeux pourrait rediriger les anciens liens vers les nouvelles adresses.
+- **Historique Git** : les anciens commits affichent encore l'ancien nom d'auteur et une adresse e-mail personnelle. Pour les prochains commits, utiliser le nom « Noctiloom Studio » et activer *Settings → Emails → Keep my email addresses private* sur GitHub. Réécrire l'historique existant est possible mais destructif (à ne faire qu'en connaissance de cause).
 - **Page de nouveautés** sur le site, alimentée par le catalogue, pour ne plus passer par le README.
 
 ## 7. Publier une mise à jour
