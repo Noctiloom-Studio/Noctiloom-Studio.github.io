@@ -14,6 +14,9 @@
       "features": ["100 % gratuit", "Sans compte", "Sauvegarde exportable", "Jouable hors-ligne"],
       "status": "Jouable",
       "featured": true,
+      "accent": "#7a5cf5",
+      "accent2": "#f2c879",
+      "onAccent": "#ffffff",
       "banner": "covers/aetherium-banniere.jpg",
       "focus": "72% 50%",
       "poster": "covers/aetherium-affiche.webp",
@@ -33,6 +36,9 @@
       "features": ["100 % gratuit", "Sans compte", "Sauvegarde automatique", "Jouable hors-ligne"],
       "status": "Jouable",
       "featured": true,
+      "accent": "#46d8ff",
+      "accent2": "#ff9a2e",
+      "onAccent": "#04121a",
       "banner": "covers/last-signal-banniere.jpg",
       "focus": "60% 50%",
       "poster": "",
@@ -40,9 +46,42 @@
         { "src": "covers/last-signal-capture.png", "alt": "Capture de Last Signal : le vaisseau ARCHE-09, les modules et le journal de bord" },
         { "src": "covers/last-signal-banniere.jpg", "alt": "Illustration : l'ARCHE-09 près d'une station en ruine" }
       ]
+    },
+    {
+      "id": "outer-reach",
+      "repo": "Outer-Reach",
+      "name": "Outer Reach",
+      "subtitle": "Prospecteurs des Marches d'Orée",
+      "tagline": "Chaque système cache une route. Chaque astéroïde, une possibilité.",
+      "description": "Jeu de prospection et de minage spatial en pixel art. Pilotez votre vaisseau, explorez les Marches d'Orée et enrichissez votre soute au fil des expéditions.",
+      "tags": ["Prospection", "Minage", "Science-fiction", "Pixel art"],
+      "features": ["100 % gratuit", "Sans compte", "Solo, hors-ligne", "PC, tablette et mobile"],
+      "status": "Bientôt",
+      "soon": true,
+      "accent": "#f0b44c",
+      "accent2": "#3aa0ff",
+      "onAccent": "#1a1203",
+      "banner": "covers/outer-reach-banniere.jpg",
+      "focus": "55% 50%",
+      "poster": "",
+      "screenshots": [
+        { "src": "covers/outer-reach-banniere.jpg", "alt": "Illustration : un vaisseau de prospection devant une planète bleue et une ceinture d'astéroïdes" }
+      ]
     }
   ],
   "news": [
+    {
+      "date": "2026-11-28",
+      "game": "",
+      "title": "Une boutique plus immersive",
+      "text": "Un ciel étoilé vivant, une couleur propre à chaque jeu, des effets de profondeur et une section « Prochainement »."
+    },
+    {
+      "date": "2026-11-28",
+      "game": "outer-reach",
+      "title": "Bientôt : Outer Reach",
+      "text": "Notre prochain jeu, une aventure de prospection et de minage spatial en pixel art, prépare son arrivée. Suivez-le pour ne rien manquer."
+    },
     {
       "date": "2026-11-28",
       "game": "",
