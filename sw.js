@@ -2,15 +2,18 @@
    La boutique est à la racine du domaine : il ne doit toucher ni aux pages des jeux
    (dépôts voisins) ni à leurs caches. */
 const PREFIXE = 'noctiloom-boutique-';
-const CACHE = PREFIXE + 'v2';
+const CACHE = PREFIXE + 'v3';
 const CORE = ['./', 'index.html', 'style.css', 'app.js', 'icon.svg', 'catalog.json'];
 
 // Fichiers qui appartiennent réellement à la boutique.
 const PROPRES = ['/', '/index.html', '/style.css', '/app.js', '/icon.svg', '/catalog.json', '/manifest.webmanifest'];
 const estProprio = (url) => PROPRES.includes(url.pathname) || url.pathname.startsWith('/covers/');
 
-// Installation : mise en cache des fichiers de base.
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE))); self.skipWaiting(); });
+// Installation : mise en cache des fichiers de base (toujours redemandés au serveur).
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))));
+  self.skipWaiting();
+});
 
 // Activation : suppression des anciens caches de la boutique uniquement.
 self.addEventListener('activate', (e) => {
@@ -21,10 +24,13 @@ self.addEventListener('activate', (e) => {
 });
 
 // Requêtes : réseau d'abord, cache en secours hors-ligne, uniquement pour la boutique.
+// « no-cache » force le navigateur à vérifier auprès du serveur au lieu de réutiliser une
+// copie datant de moins de 10 minutes (GitHub Pages autorise ce délai), pour éviter le mélange
+// d'anciens et de nouveaux fichiers après une mise à jour.
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin || !estProprio(url)) return;
-  e.respondWith(fetch(e.request).then((r) => {
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => {
     const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return r;
   }).catch(() => caches.match(e.request)));
 });
