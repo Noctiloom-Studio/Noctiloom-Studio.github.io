@@ -73,9 +73,11 @@
       <a class="card-link" href="#/jeu/${esc(g.id)}" aria-label="${esc(g.name)} : voir la fiche">
         <div class="art">
           <img src="${esc(g.banner)}" alt="" loading="lazy" style="object-position:${esc(g.focus || '50% 50%')}">
-          <span class="badge${g.soon ? ' soon' : ''}">${g.soon ? 'Bientôt disponible' : 'Gratuit'}</span>
         </div>
-        <div class="tx"><h3>${esc(g.name)}</h3><p>${esc(g.tagline)}</p></div>
+        <div class="tx">
+          <div class="tt"><h3>${esc(g.name)}</h3><p>${esc(g.tagline)}</p></div>
+          <span class="prix${g.soon ? ' soon' : ''}">${g.soon ? 'Bientôt' : 'Gratuit'}</span>
+        </div>
       </a>
       <button class="fav" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}" aria-label="${esc(label)}" title="${g.soon ? 'Suivre' : 'Favori'}">${HEART}</button>
     </article>`;
@@ -176,9 +178,9 @@
     titre.innerHTML = '<h1>Boutique</h1>';
     const live = liveGames();
     const grand = live.length >= SEUIL_CATALOGUE;
-    const featured = live.filter((g) => g.featured);
-    // Peu de jeux : un seul jeu à la une, sans carrousel. Beaucoup de jeux : carrousel des jeux à la une.
-    const hero = grand && featured.length > 1 ? featured : [featured[0] || live[0]].filter(Boolean);
+    const featured = live.filter((g) => g.featured).slice(0, 5);
+    // Jeux à la une : plusieurs jeux = vitrine avec liste à droite (comme une boutique de jeux), changement manuel.
+    const hero = featured.length ? featured : [live[0]].filter(Boolean);
     const multi = hero.length > 1;
     const slides = hero.map((g, i, all) => `
       <div class="slide${i === 0 ? ' on' : ''}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${all.length}" style="${themeVars(g)}">
@@ -202,14 +204,19 @@
     const tags = [...new Set(live.flatMap((g) => g.tags))].sort((a, b) => a.localeCompare(b, 'fr'));
 
     main.innerHTML = `<div class="page">
-      ${hero.length ? `<section class="hero${multi ? ' has-controls' : ''}" ${multi ? 'aria-roledescription="carrousel"' : ''} aria-label="Jeu à la une" id="hero">
+      ${hero.length ? `<div class="vitrine${multi ? ' multi' : ''}">
+      <section class="hero${multi ? ' has-controls' : ''}" ${multi ? 'aria-roledescription="carrousel"' : ''} aria-label="Jeu à la une" id="hero">
         ${slides}
         ${multi ? `<div class="hero-controls">
           <button class="hero-nav hero-prev" type="button" aria-label="Jeu précédent">‹</button>
           <div class="dots" id="dots"></div>
           <button class="hero-nav hero-next" type="button" aria-label="Jeu suivant">›</button>
         </div>` : ''}
-      </section>` : '<div></div>'}
+      </section>
+      ${multi ? `<ul class="fl" id="fl" aria-label="Jeux à la une">${hero.map((g, i) => `<li><button type="button" data-n="${i}" aria-current="${i === 0}" style="${themeVars(g)}">
+          <img src="${esc(g.banner)}" alt="" loading="lazy" style="object-position:${esc(g.focus || '50% 50%')}">
+          <span class="nm"><b>${esc(g.name)}</b><small>${esc(g.subtitle || '')}</small></span><span class="prix">Gratuit</span></button></li>`).join('')}</ul>` : ''}
+      </div>` : '<div></div>'}
       <div class="below">
         <div class="tabs" role="tablist" id="tabs">
           ${tabsHtml(onglets, state.accueil)}
@@ -267,7 +274,9 @@
       i = (n + slides.length) % slides.length;
       slides.forEach((s, k) => s.classList.toggle('on', k === i));
       $$('button', dots).forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+      $$('#fl button').forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
     };
+    $$('#fl button').forEach((d, k) => { d.addEventListener('click', () => show(k)); d.addEventListener('mouseenter', () => show(k)); });
     dots.innerHTML = slides.map((_, k) => `<button type="button" aria-label="Aller au jeu ${k + 1}" aria-current="${k === 0}"></button>`).join('');
     $$('button', dots).forEach((d, k) => d.addEventListener('click', () => show(k)));
     $('.hero-prev', hero).addEventListener('click', () => show(i - 1));
@@ -285,11 +294,11 @@
     if (observer) { observer.disconnect(); observer = null; }
     paged = null;
 
-    const shots = g.screenshots || [];   // uniquement de vraies captures du jeu : sans capture, pas d'onglet
     const actus = cat.news.filter((n) => n.game === g.id);
+    // Médias : la bannière, les vraies captures du jeu, puis l'affiche s'il y en a une.
+    const medias = [{ src: g.banner, alt: `Bannière de ${g.name}` }, ...(g.screenshots || []),
+      ...(g.poster && !g.soon ? [{ src: g.poster, alt: `Affiche de ${g.name}` }] : [])];
     const onglets = [['apercu', 'Aperçu']];
-    if (shots.length) onglets.push(['captures', 'Captures']);
-    onglets.push(['infos', 'Infos']);
     if (actus.length) onglets.push(['actus', 'Nouveautés']);
     if (!onglets.some(([k]) => k === state.fiche)) state.fiche = 'apercu';
 
@@ -300,48 +309,41 @@
       <a class="btn" href="${esc(gameUrl(g))}?install=1" target="_blank" rel="noopener" data-play="${esc(g.id)}">Installer</a>
       ${favBtn}`;
 
-    let contenu;
-    if (state.fiche === 'captures') {
-      contenu = `<div class="shots" data-shots>
-        <button class="shot-main" type="button" id="shot-main" aria-label="Agrandir l'image"><img src="${esc(shots[0].src)}" alt="${esc(shots[0].alt)}"></button>
-        ${shots.length > 1 ? `<div class="thumbs">${shots.map((s, i) => `<button class="shot-thumb" type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Image ${i + 1} sur ${shots.length}"><img src="${esc(s.src)}" alt=""></button>`).join('')}</div>` : '<div></div>'}
-      </div>`;
-    } else if (state.fiche === 'infos') {
-      contenu = `<div class="box" style="height:100%"><dl class="facts">
-        <div><dt>Éditeur</dt><dd>Noctiloom Studio</dd></div>
-        <div><dt>Plateforme</dt><dd>${esc(g.plateforme || (g.soon ? 'Navigateur' : 'Navigateur, installable'))}</dd></div>
-        <div><dt>Langue</dt><dd>Français</dd></div>
-        <div><dt>Prix</dt><dd>${esc(g.prix || (g.soon ? 'À préciser' : 'Gratuit, sans compte'))}</dd></div>
-        <div><dt>Mises à jour</dt><dd>Automatiques</dd></div>
-      </dl></div>`;
-    } else if (state.fiche === 'actus') {
-      contenu = '';   // rempli plus bas par une liste paginée
-    } else {
-      const poster = g.poster && !g.soon;
-      contenu = `<div class="cols${poster ? ' has-poster' : ''}">
-        ${poster ? `<div class="poster"><img src="${esc(g.poster)}" alt="Affiche de ${esc(g.name)}"></div>` : ''}
-        <div class="box"><h4>À propos de ce jeu</h4><p>${esc(g.description)}</p>${tagsHtml(g)}</div>
-        <div class="box"><h4>Points forts</h4><ul class="feat">${(g.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>
+    let contenu = '';
+    if (state.fiche === 'apercu') {
+      contenu = `<div class="steam">
+        <div class="media" data-shots>
+          <button class="shot-main" type="button" id="shot-main" aria-label="Agrandir l'image"><img src="${esc(medias[0].src)}" alt="${esc(medias[0].alt)}"></button>
+          ${medias.length > 1 ? `<div class="thumbs">${medias.map((s, i) => `<button class="shot-thumb" type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Image ${i + 1} sur ${medias.length}"><img src="${esc(s.src)}" alt=""></button>`).join('')}</div>` : '<div></div>'}
+        </div>
+        <div class="cote">
+          <p class="desc">${esc(g.description)}</p>
+          <dl class="facts">
+            <div><dt>Développeur</dt><dd>Noctiloom Studio</dd></div>
+            <div><dt>Éditeur</dt><dd>Noctiloom Studio</dd></div>
+            <div><dt>Plateforme</dt><dd>${esc(g.plateforme || (g.soon ? 'Navigateur' : 'Navigateur, installable'))}</dd></div>
+            <div><dt>Prix</dt><dd>${esc(g.prix || (g.soon ? 'À préciser' : 'Gratuit, sans compte'))}</dd></div>
+            <div><dt>Mises à jour</dt><dd>Automatiques</dd></div>
+          </dl>
+          <ul class="feat">${(g.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+          ${tagsHtml(g)}
+        </div>
       </div>`;
     }
 
-    main.innerHTML = `<div class="fiche" style="${themeVars(g)}">
-      <section class="hero" aria-label="${esc(g.name)}">
+    main.innerHTML = `<div class="fiche${onglets.length > 1 ? '' : ' sans-onglets'}" style="${themeVars(g)}">
+      <header class="f-tete" aria-label="${esc(g.name)}">
         <img class="art" src="${esc(g.banner)}" alt="" style="object-position:${esc(g.focus || '50% 50%')}">
-        <div class="in">
-          <span class="eb">${g.soon ? 'Bientôt disponible' : 'Gratuit'}</span>
-          <h2>${esc(g.name)}</h2>
-          <span class="sub">${esc(g.subtitle || '')}</span>
-          <div class="acts">${actions}</div>
-        </div>
-      </section>
-      <div class="tabs" role="tablist" id="tabs">${tabsHtml(onglets, state.fiche)}<div class="tools"><div class="pager" id="pager"></div></div></div>
+        <div class="t"><h2>${esc(g.name)}</h2><span class="sub">${esc(g.subtitle || '')}</span></div>
+        <div class="achat"><span class="prix${g.soon ? ' soon' : ''}">${g.soon ? 'Bientôt' : 'Gratuit'}</span><div class="acts">${actions}</div></div>
+      </header>
+      ${onglets.length > 1 ? `<div class="tabs" role="tablist" id="tabs">${tabsHtml(onglets, state.fiche)}<div class="tools"><div class="pager" id="pager"></div></div></div>` : ''}
       <div class="panel${state.fiche === 'actus' ? '' : ' scroll'}" id="panel">${contenu}</div>
     </div>`;
 
     $$('#tabs .tab').forEach((b) => b.addEventListener('click', () => { state.fiche = b.dataset.tab; viewJeu(id); }));
-    clavierOnglets($('#tabs'));
-    initGalerie(g);
+    if ($('#tabs')) clavierOnglets($('#tabs'));
+    initGalerie(medias);
     if (state.fiche === 'actus') monterListe({ panel: $('#panel'), pager: $('#pager'), kind: 'news', items: actus, vide: '<div class="empty">Aucune nouveauté pour ce jeu.</div>' });
   }
 
@@ -355,10 +357,9 @@
     const multi = lbList.length > 1;
     $('#lb-prev').hidden = !multi; $('#lb-next').hidden = !multi;
   }
-  function initGalerie(g) {
+  function initGalerie(shots) {
     const box = $('[data-shots]');
-    if (!box || !g) return;
-    const shots = g.screenshots;
+    if (!box || !shots || !shots.length) return;
     let cur = 0;
     const setMain = (n) => {
       cur = n;
@@ -433,6 +434,7 @@
         $('#panel').innerHTML = `<div class="prose box" style="height:100%">
             <p>Noctiloom Studio est un studio de jeux indépendants. Nos jeux sont <strong>gratuits</strong>, jouables <strong>sans compte</strong> directement dans le navigateur, et installables pour y jouer comme dans une vraie application, même sans connexion une fois le jeu ouvert au moins une fois.</p>
             <p>Les mises à jour sont automatiques : vous jouez toujours à la dernière version.</p>
+            <p class="dim">© ${new Date().getFullYear()} Noctiloom Studio</p>
           </div>`;
       } else if (state.apropos === 'communaute') {
         $('#panel').innerHTML = `<div class="steps">
