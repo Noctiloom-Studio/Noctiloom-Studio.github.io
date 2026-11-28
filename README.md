@@ -35,6 +35,11 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 
 ## Dernières nouveautés
 
+### 28 novembre 2026 · Une boutique adaptée à tous les écrans
+
+- Chaque page **tient dans l'écran** de votre ordinateur, de votre tablette ou de votre téléphone, en portrait comme en paysage, sans avoir à faire défiler.
+- Le contenu est organisé en **onglets** (Nos jeux, Bientôt, Nouveautés ; Aperçu, Captures, Infos pour chaque jeu) et en **pages**.
+
 ### 28 novembre 2026 · Prochainement : Outer Reach
 
 - Une section **Prochainement** : le prochain jeu du studio, **Outer Reach**, s'y présente et peut déjà être suivi.

@@ -1,5 +1,7 @@
 /* Noctiloom Studio – boutique.
-   Une seule page, plusieurs vues choisies par l'adresse (#/, #/jeu/<id>, #/bibliotheque…).
+   Principe : chaque page tient exactement dans l'écran. Le contenu est découpé en onglets et en pages
+   (flèches précédent / suivant) au lieu de défiler ; le nombre d'éléments par page se calcule d'après la
+   place réellement disponible. Si un texte ne tient vraiment pas, seul son panneau défile.
    Les données viennent de catalog.json ; la bibliothèque (favoris, récents) reste dans le navigateur.
    Interface sobre : aucune animation. */
 (function () {
@@ -8,8 +10,9 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const main = $('#contenu');
+  const titre = $('#titre');
 
-  // En dessous de ce nombre de jeux jouables, on n'affiche ni carrousel ni filtres : ils n'apporteraient rien.
+  // En dessous de ce nombre de jeux jouables : un seul jeu à la une sans carrousel, et pas de filtre.
   const SEUIL_CATALOGUE = 4;
 
   // Échappe le texte venant du catalogue avant de l'insérer dans la page.
@@ -22,9 +25,15 @@
     set(key, val) { try { localStorage.setItem('noctiloom:' + key, JSON.stringify(val)); } catch (e) { /* ignoré */ } }
   };
 
-  let cat = null;          // catalogue chargé
-  let query = '';          // texte de la recherche
-  let tagFilter = '';      // étiquette sélectionnée
+  let cat = null;                       // catalogue chargé
+  let query = '';                       // texte de la recherche
+  let tagFilter = '';                   // étiquette choisie dans le filtre
+  const state = { accueil: 'jeux', biblio: 'favoris', apropos: 'studio', fiche: 'apercu', ficheJeu: '' };
+  let pageIdx = 0;                      // page courante de la liste affichée
+  let paged = null;                     // liste paginée affichée : { panel, pager, kind, items, vide }
+  let observer = null;                  // surveille la taille du panneau pour recalculer les pages
+  let vue = '';                         // vue affichée : accueil, jeu, bibliotheque, nouveautes, a-propos
+  let recalcul = false;                 // évite de recalculer la liste en boucle
 
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 14.500 3 8.500C3 5.500 5.300 4 7.500 4c1.700 0 3.400 1 4.500 2.700C13.100 5 14.800 4 16.500 4 18.700 4 21 5.500 21 8.500 21 14.500 12 21 12 21z"/></svg>';
 
@@ -38,7 +47,7 @@
   const isFav = (id) => favs().includes(id);
   const recents = () => store.get('recents', []);
 
-  // Couleur propre à un jeu, appliquée en variable CSS sur sa carte ou sa fiche.
+  // Couleur propre à un jeu, appliquée en variable CSS sur sa carte, son héros ou sa fiche.
   const themeVars = (g) => `--ac:${esc(g.accent || '#8b7bff')};--on-ac:${esc(g.onAccent || '#ffffff')}`;
 
   function toggleFav(id) {
@@ -55,79 +64,142 @@
 
   /* ---------- Morceaux d'interface ---------- */
   const tagsHtml = (g) => `<div class="tags">${g.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>`;
-  const favButton = (g) => {
-    const label = g.soon ? `Suivre ${g.name}` : `Ajouter ${g.name} aux favoris`;
-    return `<button class="fav" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}" aria-label="${esc(label)}" title="${g.soon ? 'Suivre' : 'Favori'}">${HEART}</button>`;
-  };
 
-  // Carte d'un jeu. { row: true } : version en largeur, utilisée pour « Prochainement ».
-  function cardHtml(g, opts) {
-    const row = opts && opts.row;
-    return `<article class="card${g.soon ? ' soon' : ''}${row ? ' row' : ''}" style="${themeVars(g)}">
+  function cardHtml(g) {
+    const label = g.soon ? `Suivre ${g.name}` : `Ajouter ${g.name} aux favoris`;
+    return `<article class="card${g.soon ? ' soon' : ''}" style="${themeVars(g)}">
       <a class="card-link" href="#/jeu/${esc(g.id)}" aria-label="${esc(g.name)} : voir la fiche">
-        <div class="card-art">
+        <div class="art">
           <img src="${esc(g.banner)}" alt="" loading="lazy" style="object-position:${esc(g.focus || '50% 50%')}">
-          ${g.soon ? '<span class="soon-label">Bientôt disponible</span>' : '<span class="price">Gratuit</span>'}
+          <span class="badge${g.soon ? ' soon' : ''}">${g.soon ? 'Bientôt disponible' : 'Gratuit'}</span>
         </div>
-        <div class="card-body">
-          <h3>${esc(g.name)}</h3>
-          <p>${esc(g.tagline)}</p>
-          ${tagsHtml(g)}
-        </div>
+        <div class="tx"><h3>${esc(g.name)}</h3><p>${esc(g.tagline)}</p></div>
       </a>
-      ${favButton(g)}
+      <button class="fav" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}" aria-label="${esc(label)}" title="${g.soon ? 'Suivre' : 'Favori'}">${HEART}</button>
     </article>`;
   }
 
-  function newsHtml(list) {
-    return `<div class="news">${list.map((n) => {
-      const g = n.game ? byId(n.game) : null;
-      return `<article class="news-item">
-        <div class="news-date">${esc(fmtDate(n.date))}</div>
-        <div>
-          ${g ? `<a class="news-game" href="#/jeu/${esc(g.id)}">${esc(g.name)}</a>` : '<span class="news-game">Noctiloom Studio</span>'}
-          <div class="news-title">${esc(n.title)}</div>
-          <p>${esc(n.text)}</p>
-        </div>
-      </article>`;
-    }).join('')}</div>`;
+  function newsItemHtml(n) {
+    const g = n.game ? byId(n.game) : null;
+    return `<article class="ni">
+      <div class="d">${esc(fmtDate(n.date))}</div>
+      <div>
+        ${g ? `<a class="jeu" href="#/jeu/${esc(g.id)}">${esc(g.name)}</a>` : '<span class="jeu">Noctiloom Studio</span>'}
+        <b>${esc(n.title)}</b>
+        <p>${esc(n.text)}</p>
+      </div>
+    </article>`;
   }
 
-  // Filtre une liste de jeux selon la recherche et l'étiquette choisie.
-  function filtered(list) {
-    const q = query.trim().toLowerCase();
-    return list.filter((g) => {
-      if (tagFilter && !g.tags.includes(tagFilter)) return false;
-      if (!q) return true;
-      return [g.name, g.subtitle, g.tagline, g.description, ...g.tags].join(' ').toLowerCase().includes(q);
+  const tabsHtml = (list, current) => list.map(([k, l]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${current === k}">${l}</button>`).join('');
+  const matches = (g, q) => [g.name, g.subtitle, g.tagline, g.description, ...g.tags].join(' ').toLowerCase().includes(q);
+
+  /* ---------- Listes paginées ---------- */
+  // Combien de cartes tiennent dans le panneau : colonnes d'après la largeur, lignes d'après la hauteur.
+  function dispositionCartes(w, h) {
+    const gap = 12, minL = 230, minH = 190;
+    return {
+      cols: Math.max(1, Math.min(4, Math.floor((w + gap) / (minL + gap)))),
+      rows: Math.max(1, Math.min(2, Math.floor((h + gap) / (minH + gap))))
+    };
+  }
+
+  function renderPaged() {
+    if (!paged) return;
+    const { panel, pager, kind, items, vide } = paged;
+    const w = panel.clientWidth, h = panel.clientHeight;
+    if (!w || !h) return;
+    if (!items.length) { panel.innerHTML = vide; pager.innerHTML = ''; return; }
+
+    let par, dispo = null;
+    if (kind === 'news') par = Math.max(1, Math.floor((h + 8) / 94));
+    else { dispo = dispositionCartes(w, h); par = dispo.cols * dispo.rows; }
+
+    let pages, tranche;
+    for (;;) {
+      pages = Math.max(1, Math.ceil(items.length / par));
+      pageIdx = Math.min(pageIdx, pages - 1);
+      tranche = items.slice(pageIdx * par, pageIdx * par + par);
+      if (kind === 'news') {
+        panel.innerHTML = `<div class="news">${tranche.map(newsItemHtml).join('')}</div>`;
+        // Si les nouveautés dépassent du panneau (texte qui passe sur plusieurs lignes), on en affiche moins par page.
+        if (par > 1 && panel.scrollHeight > panel.clientHeight + 1) { par--; continue; }
+        // Même avec une seule nouveauté, si elle ne tient pas : seul le panneau défile (jamais la page).
+        panel.classList.toggle('scroll', panel.scrollHeight > panel.clientHeight + 1);
+      } else {
+        panel.classList.remove('scroll');
+        const cols = Math.min(dispo.cols, tranche.length);
+        const lignes = Math.min(dispo.rows, Math.ceil(tranche.length / cols));
+        panel.innerHTML = `<div class="cards" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${lignes},minmax(0,1fr));${tranche.length === 1 ? 'max-width:520px' : ''}">${tranche.map(cardHtml).join('')}</div>`;
+      }
+      break;
+    }
+
+    pager.innerHTML = pages > 1
+      ? `<button type="button" id="pp" aria-label="Page précédente" ${pageIdx === 0 ? 'disabled' : ''}>‹</button><span aria-live="polite">${pageIdx + 1} / ${pages}</span><button type="button" id="pn" aria-label="Page suivante" ${pageIdx === pages - 1 ? 'disabled' : ''}>›</button>`
+      : '';
+    if (pages > 1) {
+      $('#pp', pager).addEventListener('click', () => { pageIdx--; renderPaged(); });
+      $('#pn', pager).addEventListener('click', () => { pageIdx++; renderPaged(); });
+    }
+    // L'apparition ou la disparition de la pagination peut changer la hauteur de la rangée d'onglets (retour à
+    // la ligne) et donc la taille du panneau : on recalcule tout de suite, une seule fois.
+    if (!recalcul && (panel.clientHeight !== h || panel.clientWidth !== w)) { recalcul = true; renderPaged(); recalcul = false; }
+  }
+
+  // Affiche une liste dans un panneau et la recalcule quand la taille du panneau change.
+  function monterListe(cfg) {
+    paged = cfg;
+    pageIdx = 0;
+    if (observer) observer.disconnect();
+    renderPaged();
+    if ('ResizeObserver' in window) { observer = new ResizeObserver(() => renderPaged()); observer.observe(cfg.panel); }
+  }
+
+  // Navigation clavier entre onglets : flèches gauche et droite.
+  function clavierOnglets(liste) {
+    liste.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const tabs = $$('.tab', liste);
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus(); next.click();
     });
   }
 
-  /* ---------- Vues ---------- */
-  function viewHome() {
+  /* ---------- Accueil ---------- */
+  function viewAccueil() {
+    document.title = 'Noctiloom Studio';
+    titre.innerHTML = '<h1>Boutique</h1>';
     const live = liveGames();
-    const bigCatalogue = live.length >= SEUIL_CATALOGUE;
+    const grand = live.length >= SEUIL_CATALOGUE;
     const featured = live.filter((g) => g.featured);
     // Peu de jeux : un seul jeu à la une, sans carrousel. Beaucoup de jeux : carrousel des jeux à la une.
-    const hero = bigCatalogue && featured.length > 1 ? featured : [featured[0] || live[0]].filter(Boolean);
+    const hero = grand && featured.length > 1 ? featured : [featured[0] || live[0]].filter(Boolean);
     const multi = hero.length > 1;
     const slides = hero.map((g, i, all) => `
       <div class="slide${i === 0 ? ' on' : ''}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${all.length}" style="${themeVars(g)}">
-        <img class="slide-art" src="${esc(g.banner)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} style="object-position:${esc(g.focus || '50% 50%')}">
-        <div class="slide-body">
-          <span class="eyebrow">À la une</span>
+        <img class="art" src="${esc(g.banner)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} style="object-position:${esc(g.focus || '50% 50%')}">
+        <div class="in">
+          <span class="eb">À la une</span>
           <h2>${esc(g.name)}</h2>
           <span class="sub">${esc(g.subtitle || '')}</span>
           <p>${esc(g.tagline)}</p>
-          <div class="slide-actions">
-            <a class="btn primary big" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer</a>
-            <a class="btn big" href="#/jeu/${esc(g.id)}">Voir la fiche</a>
+          <div class="acts">
+            <a class="btn primary" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer</a>
+            <a class="btn" href="#/jeu/${esc(g.id)}">Voir la fiche</a>
           </div>
         </div>
       </div>`).join('');
-    const allTags = [...new Set(live.flatMap((g) => g.tags))].sort((a, b) => a.localeCompare(b, 'fr'));
 
-    return `
+    const onglets = [['jeux', 'Nos jeux']];
+    if (soonGames().length) onglets.push(['bientot', 'Bientôt']);
+    onglets.push(['actus', 'Nouveautés']);
+    if (!onglets.some(([k]) => k === state.accueil)) state.accueil = 'jeux';
+    const tags = [...new Set(live.flatMap((g) => g.tags))].sort((a, b) => a.localeCompare(b, 'fr'));
+
+    main.innerHTML = `<div class="page">
       ${hero.length ? `<section class="hero${multi ? ' has-controls' : ''}" ${multi ? 'aria-roledescription="carrousel"' : ''} aria-label="Jeu à la une" id="hero">
         ${slides}
         ${multi ? `<div class="hero-controls">
@@ -135,152 +207,50 @@
           <div class="dots" id="dots"></div>
           <button class="hero-nav hero-next" type="button" aria-label="Jeu suivant">›</button>
         </div>` : ''}
-      </section>` : ''}
-
-      <section class="section" aria-labelledby="t-jeux">
-        <div class="section-head">
-          <h2 id="t-jeux">Nos jeux</h2>
-          <span class="count" id="count" aria-live="polite"></span>
-        </div>
-        ${bigCatalogue ? `<div class="chips" id="chips" role="group" aria-label="Filtrer par étiquette" style="margin-bottom:18px">
-          <button class="chip" type="button" data-tag="" aria-pressed="${tagFilter === ''}">Tous</button>
-          ${allTags.map((t) => `<button class="chip" type="button" data-tag="${esc(t)}" aria-pressed="${tagFilter === t}">${esc(t)}</button>`).join('')}
-        </div>` : ''}
-        <div class="grid" id="grid"></div>
-      </section>
-
-      <section class="section" id="soon-section" aria-labelledby="t-soon" hidden>
-        <div class="section-head"><h2 id="t-soon">Prochainement</h2></div>
-        <div class="grid one" id="soon-grid"></div>
-      </section>
-
-      <section class="section" aria-labelledby="t-news">
-        <div class="section-head">
-          <h2 id="t-news">Dernières nouveautés</h2>
-          <a href="#/nouveautes" class="count">Tout voir</a>
-        </div>
-        ${newsHtml(cat.news.slice(0, 3))}
-      </section>`;
-  }
-
-  function updateGrid() {
-    const grid = $('#grid');
-    if (!grid) return;
-    const list = filtered(liveGames());
-    grid.innerHTML = list.length
-      ? list.map((g) => cardHtml(g)).join('')
-      : `<div class="empty" style="grid-column:1/-1"><strong>Aucun jeu trouvé</strong>Essayez un autre mot ou retirez le filtre.</div>`;
-    const c = $('#count');
-    if (c) c.textContent = `${list.length} jeu${list.length > 1 ? 'x' : ''}`;
-    $$('#chips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tag === tagFilter)));
-
-    // Section « Prochainement » : même recherche, sans le filtre d'étiquettes des jeux jouables.
-    const q = query.trim().toLowerCase();
-    const soon = soonGames().filter((g) => !q || [g.name, g.subtitle, g.tagline, ...g.tags].join(' ').toLowerCase().includes(q));
-    const sec = $('#soon-section');
-    if (sec) { sec.hidden = !soon.length; $('#soon-grid').innerHTML = soon.map((g) => cardHtml(g, { row: true })).join(''); }
-  }
-
-  function viewGame(id) {
-    const g = byId(id);
-    if (!g) return viewMissing();
-    const shots = g.screenshots || [];   // uniquement de vraies captures du jeu : sans capture, pas de galerie
-    const news = cat.news.filter((n) => n.game === g.id);
-    document.title = `${g.name} · Noctiloom Studio`;
-
-    const buy = g.soon ? `
-        <span class="gratuit">Bientôt disponible</span>
-        <p class="soon-note">Ce jeu n'est pas encore sorti. Suivez-le pour le retrouver facilement dans votre bibliothèque dès sa sortie.</p>
-        <button class="btn primary big fav-btn" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}">${HEART}<span>Suivre ce jeu</span></button>
-        <a class="btn" href="#/nouveautes">Voir les nouveautés</a>` : `
-        ${g.poster ? `<div class="poster"><img src="${esc(g.poster)}" alt="Affiche de ${esc(g.name)}"></div>` : ''}
-        <span class="gratuit">Gratuit</span>
-        <a class="btn primary big" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer maintenant</a>
-        <a class="btn" href="${esc(gameUrl(g))}?install=1" target="_blank" rel="noopener" data-play="${esc(g.id)}">Installer sur cet appareil</a>
-        <button class="btn fav-btn" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}">${HEART}<span>Favori</span></button>`;
-
-    return `
-      <div class="gp" style="${themeVars(g)}">
-      <div class="crumbs"><a href="#/">Boutique</a> › ${esc(g.name)}</div>
-      <section class="game-hero" aria-label="${esc(g.name)}">
-        <img src="${esc(g.banner)}" alt="" style="object-position:${esc(g.focus || '50% 50%')}">
-        <div class="in">
-          <h1>${esc(g.name)}</h1>
-          <div class="sub">${esc(g.subtitle || '')}</div>
-        </div>
-      </section>
-
-      <div class="game-layout">
-        <div>
-          ${shots.length ? `<section class="block shots" aria-label="Captures d'écran" data-shots>
-            <button class="shot-main" type="button" id="shot-main" aria-label="Agrandir l'image"><img src="${esc(shots[0].src)}" alt="${esc(shots[0].alt)}"></button>
-            ${shots.length > 1 ? `<div class="thumbs">${shots.map((s, i) => `<button class="shot-thumb" type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Image ${i + 1} sur ${shots.length}"><img src="${esc(s.src)}" alt=""></button>`).join('')}</div>` : ''}
-          </section>` : ''}
-
-          <section class="block"><h2>À propos de ce jeu</h2><p>${esc(g.description)}</p>${tagsHtml(g)}</section>
-
-          <section class="block"><h2>Points forts</h2>
-            <ul class="features">${(g.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-          </section>
-
-          ${news.length ? `<section class="block"><h2>Journal des mises à jour</h2>${newsHtml(news)}</section>` : ''}
-        </div>
-
-        <aside class="side" aria-label="${g.soon ? 'Suivre le jeu' : 'Jouer et informations'}">
-          <div class="block buy">${buy}</div>
-          <div class="block"><h2>Informations</h2>
-            <dl class="facts">
-              <div><dt>Éditeur</dt><dd>Noctiloom Studio</dd></div>
-              <div><dt>Plateforme</dt><dd>Navigateur, installable</dd></div>
-              <div><dt>Langue</dt><dd>Français</dd></div>
-              <div><dt>Prix</dt><dd>Gratuit, sans compte</dd></div>
-              <div><dt>Mises à jour</dt><dd>Automatiques</dd></div>
-            </dl>
+      </section>` : '<div></div>'}
+      <div class="below">
+        <div class="tabs" role="tablist" id="tabs">
+          ${tabsHtml(onglets, state.accueil)}
+          <div class="tools">
+            ${grand ? `<select class="filtre" id="filtre" aria-label="Filtrer par étiquette"><option value="">Toutes</option>${tags.map((t) => `<option value="${esc(t)}"${t === tagFilter ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}
+            <div class="pager" id="pager"></div>
           </div>
-        </aside>
-      </div>
-      </div>`;
-  }
-
-  function viewLibrary() {
-    document.title = 'Bibliothèque · Noctiloom Studio';
-    const fl = favs().map(byId).filter(Boolean);
-    const rl = recents().map((r) => byId(r.id)).filter(Boolean);
-    const emptyAll = !fl.length && !rl.length;
-    return `
-      <h1 class="page-title">Bibliothèque</h1>
-      <p class="page-lead">Vos jeux favoris, ceux que vous suivez et ceux auxquels vous avez joué récemment. Ces listes restent sur cet appareil : rien n'est envoyé à un serveur.</p>
-      ${emptyAll ? `<div class="empty"><strong>Votre bibliothèque est vide</strong>Ajoutez un jeu en favori avec le cœur, ou lancez-en un depuis la <a href="#/" style="text-decoration:underline">boutique</a>.</div>` : ''}
-      ${fl.length ? `<section class="section" style="margin-top:0"><div class="section-head"><h2>Favoris et suivis</h2></div><div class="grid">${fl.map((g) => cardHtml(g)).join('')}</div></section>` : ''}
-      ${rl.length ? `<section class="section"><div class="section-head"><h2>Joués récemment</h2></div><div class="grid">${rl.map((g) => cardHtml(g)).join('')}</div></section>` : ''}`;
-  }
-
-  function viewNews() {
-    document.title = 'Nouveautés · Noctiloom Studio';
-    return `<h1 class="page-title">Nouveautés</h1>
-      <p class="page-lead">Les dernières mises à jour de nos jeux et du studio.</p>
-      ${newsHtml(cat.news)}`;
-  }
-
-  function viewAbout() {
-    document.title = 'À propos · Noctiloom Studio';
-    return `<div class="prose">
-        <h1>À propos de Noctiloom Studio</h1>
-        <p>Noctiloom Studio est un studio de jeux indépendants. Nos jeux sont <strong>gratuits</strong>, jouables <strong>sans compte</strong> directement dans le navigateur, et installables pour y jouer comme dans une vraie application, même sans connexion une fois le jeu ouvert au moins une fois.</p>
-        <p>Les mises à jour sont automatiques : vous jouez toujours à la dernière version.</p>
-      </div>
-      <section class="section"><div class="section-head"><h2>Installer un jeu</h2></div>
-        <div class="steps">
-          <div class="block"><h3>Ordinateur et Android</h3><p>Dans Chrome ou Edge, ouvrez le jeu puis cliquez sur le bouton « Installer le jeu » en bas à droite de l'écran.</p></div>
-          <div class="block"><h3>iPhone et iPad</h3><p>Dans Safari, ouvrez le jeu, touchez le bouton Partager, puis « Sur l'écran d'accueil ».</p></div>
-          <div class="block"><h3>La boutique aussi</h3><p>Le bouton « Installer la boutique » de la barre latérale ajoute cette boutique à votre appareil.</p></div>
         </div>
-      </section>`;
+        <div class="panel" id="panel"></div>
+      </div>
+    </div>`;
+
+    $$('#tabs .tab').forEach((b) => b.addEventListener('click', () => { state.accueil = b.dataset.tab; majOngletsAccueil(); majListeAccueil(); }));
+    clavierOnglets($('#tabs'));
+    const f = $('#filtre');
+    if (f) f.addEventListener('change', () => { tagFilter = f.value; majListeAccueil(); });
+    initHero();
+    majOngletsAccueil();
+    majListeAccueil();
   }
 
-  function viewMissing() {
-    document.title = 'Introuvable · Noctiloom Studio';
-    return `<div class="empty"><strong>Page introuvable</strong><a href="#/" style="text-decoration:underline">Retour à la boutique</a></div>`;
+  // Pendant une recherche, les résultats s'affichent dans l'onglet « Nos jeux ».
+  function majOngletsAccueil() {
+    const actif = query.trim() ? 'jeux' : state.accueil;
+    $$('#tabs .tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === actif)));
+    const f = $('#filtre'); if (f) f.hidden = !!query.trim() || actif !== 'jeux';
+  }
+
+  function majListeAccueil() {
+    const q = query.trim().toLowerCase();
+    let kind = 'cards', items, vide;
+    if (q) {
+      items = cat.games.filter((g) => matches(g, q));
+      vide = '<div class="empty"><strong>Aucun jeu trouvé</strong>Essayez un autre mot.</div>';
+    } else if (state.accueil === 'actus') {
+      kind = 'news'; items = cat.news; vide = '<div class="empty">Aucune nouveauté pour le moment.</div>';
+    } else if (state.accueil === 'bientot') {
+      items = soonGames(); vide = '<div class="empty">Aucun jeu à venir pour le moment.</div>';
+    } else {
+      items = liveGames().filter((g) => !tagFilter || g.tags.includes(tagFilter));
+      vide = '<div class="empty"><strong>Aucun jeu trouvé</strong>Essayez une autre étiquette.</div>';
+    }
+    monterListe({ panel: $('#panel'), pager: $('#pager'), kind, items, vide });
   }
 
   /* ---------- Carrousel (changement manuel, sans défilement automatique) ---------- */
@@ -302,6 +272,77 @@
     $('.hero-next', hero).addEventListener('click', () => show(i + 1));
   }
 
+  /* ---------- Fiche d'un jeu ---------- */
+  function viewJeu(id) {
+    const g = byId(id);
+    if (!g) return viewIntrouvable();
+    document.title = `${g.name} · Noctiloom Studio`;
+    titre.innerHTML = '<a class="back" href="#/">‹ Boutique</a>';
+    if (state.ficheJeu !== id) { state.ficheJeu = id; state.fiche = 'apercu'; }
+    // On change d'onglet : l'ancienne liste paginée (si elle existait) n'est plus affichée.
+    if (observer) { observer.disconnect(); observer = null; }
+    paged = null;
+
+    const shots = g.screenshots || [];   // uniquement de vraies captures du jeu : sans capture, pas d'onglet
+    const actus = cat.news.filter((n) => n.game === g.id);
+    const onglets = [['apercu', 'Aperçu']];
+    if (shots.length) onglets.push(['captures', 'Captures']);
+    onglets.push(['infos', 'Infos']);
+    if (actus.length) onglets.push(['actus', 'Nouveautés']);
+    if (!onglets.some(([k]) => k === state.fiche)) state.fiche = 'apercu';
+
+    const favLabel = g.soon ? 'Suivre ce jeu' : 'Favori';
+    const favBtn = `<button class="btn fav-btn${g.soon ? ' primary' : ''}" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}" aria-label="${g.soon ? 'Suivre ce jeu' : 'Ajouter aux favoris'}">${HEART}<span class="lbl">${favLabel}</span></button>`;
+    const actions = g.soon ? favBtn : `
+      <a class="btn primary" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer</a>
+      <a class="btn" href="${esc(gameUrl(g))}?install=1" target="_blank" rel="noopener" data-play="${esc(g.id)}">Installer</a>
+      ${favBtn}`;
+
+    let contenu;
+    if (state.fiche === 'captures') {
+      contenu = `<div class="shots" data-shots>
+        <button class="shot-main" type="button" id="shot-main" aria-label="Agrandir l'image"><img src="${esc(shots[0].src)}" alt="${esc(shots[0].alt)}"></button>
+        ${shots.length > 1 ? `<div class="thumbs">${shots.map((s, i) => `<button class="shot-thumb" type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Image ${i + 1} sur ${shots.length}"><img src="${esc(s.src)}" alt=""></button>`).join('')}</div>` : '<div></div>'}
+      </div>`;
+    } else if (state.fiche === 'infos') {
+      contenu = `<div class="box" style="height:100%"><dl class="facts">
+        <div><dt>Éditeur</dt><dd>Noctiloom Studio</dd></div>
+        <div><dt>Plateforme</dt><dd>Navigateur, installable</dd></div>
+        <div><dt>Langue</dt><dd>Français</dd></div>
+        <div><dt>Prix</dt><dd>Gratuit, sans compte</dd></div>
+        <div><dt>Mises à jour</dt><dd>Automatiques</dd></div>
+      </dl></div>`;
+    } else if (state.fiche === 'actus') {
+      contenu = '';   // rempli plus bas par une liste paginée
+    } else {
+      const poster = g.poster && !g.soon;
+      contenu = `<div class="cols${poster ? ' has-poster' : ''}">
+        ${poster ? `<div class="poster"><img src="${esc(g.poster)}" alt="Affiche de ${esc(g.name)}"></div>` : ''}
+        <div class="box"><h4>À propos de ce jeu</h4><p>${esc(g.description)}</p>${tagsHtml(g)}</div>
+        <div class="box"><h4>Points forts</h4><ul class="feat">${(g.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>
+      </div>`;
+    }
+
+    main.innerHTML = `<div class="fiche" style="${themeVars(g)}">
+      <section class="hero" aria-label="${esc(g.name)}">
+        <img class="art" src="${esc(g.banner)}" alt="" style="object-position:${esc(g.focus || '50% 50%')}">
+        <div class="in">
+          <span class="eb">${g.soon ? 'Bientôt disponible' : 'Gratuit'}</span>
+          <h2>${esc(g.name)}</h2>
+          <span class="sub">${esc(g.subtitle || '')}</span>
+          <div class="acts">${actions}</div>
+        </div>
+      </section>
+      <div class="tabs" role="tablist" id="tabs">${tabsHtml(onglets, state.fiche)}<div class="tools"><div class="pager" id="pager"></div></div></div>
+      <div class="panel${state.fiche === 'actus' ? '' : ' scroll'}" id="panel">${contenu}</div>
+    </div>`;
+
+    $$('#tabs .tab').forEach((b) => b.addEventListener('click', () => { state.fiche = b.dataset.tab; viewJeu(id); }));
+    clavierOnglets($('#tabs'));
+    initGalerie(g);
+    if (state.fiche === 'actus') monterListe({ panel: $('#panel'), pager: $('#pager'), kind: 'news', items: actus, vide: '<div class="empty">Aucune nouveauté pour ce jeu.</div>' });
+  }
+
   /* ---------- Galerie et visionneuse ---------- */
   const lb = $('#lightbox');
   let lbList = [], lbIndex = 0;
@@ -312,7 +353,7 @@
     const multi = lbList.length > 1;
     $('#lb-prev').hidden = !multi; $('#lb-next').hidden = !multi;
   }
-  function initGallery(g) {
+  function initGalerie(g) {
     const box = $('[data-shots]');
     if (!box || !g) return;
     const shots = g.screenshots;
@@ -335,26 +376,94 @@
     if (e.key === 'ArrowRight') lbShow(lbIndex + 1);
   });
 
+  /* ---------- Bibliothèque, nouveautés, à propos ---------- */
+  function viewBibliotheque() {
+    document.title = 'Bibliothèque · Noctiloom Studio';
+    titre.innerHTML = '<h1>Bibliothèque</h1>';
+    main.innerHTML = `<div class="page list"><div class="below">
+      <div class="tabs" role="tablist" id="tabs">
+        ${tabsHtml([['favoris', 'Favoris et suivis'], ['recents', 'Joués récemment']], state.biblio)}
+        <div class="tools"><div class="pager" id="pager"></div></div>
+      </div>
+      <div class="panel" id="panel"></div>
+    </div></div>`;
+    const montrer = () => {
+      const items = (state.biblio === 'favoris' ? favs() : recents().map((r) => r.id)).map(byId).filter(Boolean);
+      const vide = state.biblio === 'favoris'
+        ? '<div class="empty"><strong>Aucun favori pour le moment</strong>Ajoutez un jeu avec le cœur, ou suivez un jeu à venir. Ces listes restent sur cet appareil : rien n\'est envoyé à un serveur.</div>'
+        : '<div class="empty"><strong>Aucun jeu lancé pour le moment</strong>Les jeux auxquels vous jouez depuis la boutique apparaîtront ici.</div>';
+      monterListe({ panel: $('#panel'), pager: $('#pager'), kind: 'cards', items, vide });
+    };
+    $$('#tabs .tab').forEach((b) => b.addEventListener('click', () => {
+      state.biblio = b.dataset.tab;
+      $$('#tabs .tab').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      montrer();
+    }));
+    clavierOnglets($('#tabs'));
+    montrer();
+  }
+
+  function viewNouveautes() {
+    document.title = 'Nouveautés · Noctiloom Studio';
+    titre.innerHTML = '<h1>Nouveautés</h1>';
+    main.innerHTML = `<div class="page list"><div class="below">
+      <div class="tabs"><h2>Dernières mises à jour</h2><div class="tools"><div class="pager" id="pager"></div></div></div>
+      <div class="panel" id="panel"></div>
+    </div></div>`;
+    monterListe({ panel: $('#panel'), pager: $('#pager'), kind: 'news', items: cat.news, vide: '<div class="empty">Aucune nouveauté pour le moment.</div>' });
+  }
+
+  function viewAPropos() {
+    document.title = 'À propos · Noctiloom Studio';
+    titre.innerHTML = '<h1>À propos</h1>';
+    main.innerHTML = `<div class="page list"><div class="below">
+      <div class="tabs" role="tablist" id="tabs">${tabsHtml([['studio', 'Le studio'], ['installer', 'Installer un jeu']], state.apropos)}</div>
+      <div class="panel scroll" id="panel"></div>
+    </div></div>`;
+    const montrer = () => {
+      $('#panel').innerHTML = state.apropos === 'studio'
+        ? `<div class="prose box" style="height:100%">
+            <p>Noctiloom Studio est un studio de jeux indépendants. Nos jeux sont <strong>gratuits</strong>, jouables <strong>sans compte</strong> directement dans le navigateur, et installables pour y jouer comme dans une vraie application, même sans connexion une fois le jeu ouvert au moins une fois.</p>
+            <p>Les mises à jour sont automatiques : vous jouez toujours à la dernière version.</p>
+          </div>`
+        : `<div class="steps">
+            <div class="box"><h4>Ordinateur et Android</h4><p>Dans Chrome ou Edge, ouvrez le jeu puis cliquez sur le bouton « Installer le jeu » en bas à droite de l'écran.</p></div>
+            <div class="box"><h4>iPhone et iPad</h4><p>Dans Safari, ouvrez le jeu, touchez le bouton Partager, puis « Sur l'écran d'accueil ».</p></div>
+            <div class="box"><h4>La boutique aussi</h4><p>Le bouton « Installer la boutique » de la barre latérale ajoute cette boutique à votre appareil.</p></div>
+          </div>`;
+    };
+    $$('#tabs .tab').forEach((b) => b.addEventListener('click', () => {
+      state.apropos = b.dataset.tab;
+      $$('#tabs .tab').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      montrer();
+    }));
+    clavierOnglets($('#tabs'));
+    montrer();
+  }
+
+  function viewIntrouvable() {
+    document.title = 'Introuvable · Noctiloom Studio';
+    titre.innerHTML = '<a class="back" href="#/">‹ Boutique</a>';
+    main.innerHTML = '<div class="page list"><div class="empty"><strong>Page introuvable</strong><a href="#/" style="text-decoration:underline">Retour à la boutique</a></div></div>';
+  }
+
   /* ---------- Routage ---------- */
   function route() {
+    if (observer) { observer.disconnect(); observer = null; }
+    paged = null; pageIdx = 0;
     const parts = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
-    const name = parts[0] || 'accueil';
-    let html, current = name, game = null;
-    document.title = 'Noctiloom Studio';
-    if (name === 'accueil') html = viewHome();
-    else if (name === 'jeu') { game = byId(parts[1]); html = viewGame(parts[1]); current = 'accueil'; }
-    else if (name === 'bibliotheque') html = viewLibrary();
-    else if (name === 'nouveautes') html = viewNews();
-    else if (name === 'a-propos') html = viewAbout();
-    else html = viewMissing();
-
-    main.innerHTML = html;
+    const nom = parts[0] || 'accueil';
+    vue = nom;
+    let courant = nom;
+    if (nom === 'accueil') viewAccueil();
+    else if (nom === 'jeu') { viewJeu(parts[1]); courant = 'accueil'; }
+    else if (nom === 'bibliotheque') viewBibliotheque();
+    else if (nom === 'nouveautes') viewNouveautes();
+    else if (nom === 'a-propos') viewAPropos();
+    else viewIntrouvable();
     $$('#nav a').forEach((a) => {
-      if (a.dataset.route === current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.dataset.route === courant) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (name === 'accueil') { updateGrid(); initHero(); }
-    if (game) initGallery(game);
-    window.scrollTo(0, 0);
   }
 
   /* ---------- Événements globaux ---------- */
@@ -367,18 +476,21 @@
       toggleFav(fav.dataset.fav);
       const on = isFav(fav.dataset.fav);
       $$(`[data-fav="${fav.dataset.fav}"]`).forEach((b) => b.setAttribute('aria-pressed', String(on)));
-      if ((location.hash || '').startsWith('#/bibliotheque')) route();
+      // Dans « Favoris et suivis », retirer un jeu le fait disparaître de la liste.
+      if ((location.hash || '').startsWith('#/bibliotheque') && state.biblio === 'favoris') renderListeBiblio();
     }
-
-    const chip = e.target.closest('#chips .chip');
-    if (chip) { tagFilter = chip.dataset.tag; updateGrid(); }
   });
+  function renderListeBiblio() {
+    if (!paged) return;
+    paged.items = favs().map(byId).filter(Boolean);
+    renderPaged();
+  }
 
   const searchInput = $('#search');
   $('#search-form').addEventListener('submit', (e) => e.preventDefault());
   searchInput.addEventListener('input', () => {
     query = searchInput.value;
-    if ($('#grid')) updateGrid();
+    if (vue === 'accueil') { majOngletsAccueil(); majListeAccueil(); }
     else location.hash = '#/';   // la recherche se fait sur la page d'accueil
   });
 
@@ -402,7 +514,7 @@
       route();
     })
     .catch(() => {
-      main.innerHTML = '<div class="empty"><strong>Impossible de charger le catalogue.</strong>Vérifiez votre connexion puis rechargez la page.</div>';
+      main.innerHTML = '<div class="page list"><div class="empty"><strong>Impossible de charger le catalogue.</strong>Vérifiez votre connexion puis rechargez la page.</div></div>';
     });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

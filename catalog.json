@@ -63,6 +63,12 @@
   "news": [
     {
       "date": "2026-11-28",
+      "game": "",
+      "title": "Une boutique adaptée à tous les écrans",
+      "text": "Chaque page tient dans l'écran de votre ordinateur, tablette ou téléphone, sans défiler : le contenu est organisé en onglets et en pages."
+    },
+    {
+      "date": "2026-11-28",
       "game": "outer-reach",
       "title": "Bientôt : Outer Reach",
       "text": "Notre prochain jeu, une aventure de prospection et de minage spatial en pixel art, prépare son arrivée. Suivez-le pour ne rien manquer."
