@@ -58,7 +58,7 @@ Dossier `kit-jeu/` de ce dépôt. À copier à la racine du jeu :
 - `noctiloom-pwa.js` : affiche le bouton « Installer le jeu » et explique la marche à suivre sur iPhone.
 - `icons/icon-192.png`, `icons/icon-512.png` : icônes du jeu.
 - `.github/workflows/pages.yml` : publication sur Pages.
-- `.github/workflows/discord-release.yml` : crée une Release et prévient Discord à chaque tag `vX.Y.Z`.
+- `.github/workflows/discord-release.yml` : crée une Release GitHub et prévient Discord à chaque tag `vX.Y.Z` (le tag ne sert qu'à cela, voir section 7).
 - `CONSIGNES-CHATGPT.md` : les règles à donner à l'IA qui développe le jeu.
 
 Dans le `<head>` de `index.html` du jeu : `<link rel="manifest" href="manifest.webmanifest">`, et `<script src="noctiloom-pwa.js" defer></script>` avant `</body>`. Tous les chemins doivent être **relatifs**, car le jeu est servi sous `/<nom-du-dépôt>/`.
@@ -94,7 +94,8 @@ Dans le `<head>` de `index.html` du jeu : `<link rel="manifest" href="manifest.w
 ## 7. Publier une mise à jour
 
 - **Jeu** : envoyer sur `main`, le site se met à jour automatiquement. Les joueurs reçoivent la nouvelle version au prochain chargement (réseau d'abord).
-- **Annonce Discord** : créer un tag `vX.Y.Z`.
+- **Annonce aux joueurs** : ajouter une entrée dans `news` de `catalog.json` (aucun numéro de version n'est affiché).
+- **Release GitHub et annonce Discord** (facultatif) : créer un tag `vX.Y.Z`. Le tag sert **uniquement** à cela : il n'est ni affiché dans le jeu ni reporté dans `catalog.json`, et il ne faut pas le confondre avec la constante `VERSION` de `sw.js` (cache hors-ligne) ni avec la version du format de sauvegarde.
 - **Boutique** : modifier `catalog.json`, envoyer sur `main`.
 
 Les messages de commit, les commentaires et la documentation sont rédigés **en français**.
