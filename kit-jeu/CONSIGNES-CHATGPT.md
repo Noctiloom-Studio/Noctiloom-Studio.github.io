@@ -17,7 +17,7 @@ Claude travaille sur la plateforme (boutique, kit d'installation, comptes) penda
 4. Signature : le titre de la page, l'écran-titre et les crédits mentionnent « Noctiloom Studio ».
 
 ## Fichiers PWA (déjà fournis, ne pas réécrire)
-- `manifest.webmanifest` : seuls `name`, `short_name` et `description` changent.
+- `manifest.webmanifest` : seuls `name`, `short_name`, `description` et `id` (remplacer `NOM-DU-DEPOT` par le nom exact du dépôt) changent. **Ne jamais mettre `"id": "./"`** : l'identifiant se calcule à partir de l'adresse du site et non du dossier, donc `"./"` désigne la racine du domaine, c'est-à-dire la boutique. Chaque jeu doit avoir un `id` absolu : `"/<Nom-du-depot>/"` (exemple : `"/Last-Signal/"`). Sans cela, le navigateur confond le jeu avec la boutique (icône et ouverture échangées).
 - `sw.js` : service worker. Ne pas le modifier, sauf la constante `JEU` (nom du dépôt en minuscules, elle sert à nommer le cache : tous les jeux partagent le même domaine). En cas de gros changement de fichiers, passer `VERSION` à `v2`, `v3`…
 - `noctiloom-pwa.js` : bouton « Installer le jeu ».
 - `icons/icon-192.png` et `icons/icon-512.png` : icônes du jeu.

@@ -2,6 +2,7 @@
   "name": "Noctiloom Studio",
   "short_name": "Noctiloom",
   "description": "Les jeux indépendants de Noctiloom Studio",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

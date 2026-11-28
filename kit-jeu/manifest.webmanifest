@@ -2,6 +2,7 @@
   "name": "NOM DU JEU",
   "short_name": "NOM COURT",
   "description": "Un jeu Noctiloom Studio",
+  "id": "/NOM-DU-DEPOT/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
