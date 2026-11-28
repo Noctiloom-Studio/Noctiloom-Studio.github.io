@@ -2,6 +2,14 @@
 
 Tu développes un jeu web pour **Noctiloom Studio** : HTML + CSS + JavaScript pur, sans serveur, sans étape de build, qui s'ouvre via `index.html`.
 
+## Coordination avec Claude (à lire en premier)
+Claude travaille sur la plateforme (boutique, kit d'installation, comptes) pendant que tu travailles sur les jeux. Pour ne pas vous marcher dessus, le tableau commun est [`docs/TODO.md`](https://github.com/Noctiloom-Studio/Noctiloom-Studio.github.io/blob/main/docs/TODO.md) du dépôt de la boutique.
+- **Avant de commencer** : lis ce tableau (règles, zones et responsables, tâches), puis l'historique récent du dépôt.
+- **Réserve ta tâche** (statut « En cours », ton nom, la date) et envoie ce changement avant de commencer.
+- **Ne modifie pas la zone de Claude** : demande-lui par une nouvelle tâche dans le tableau.
+- **Mets le tableau à jour** quand tu termines (commit, ce qui est vérifié et non vérifié) ou quand tu découvres un problème.
+- Jamais de `push --force`, jamais de secret dans un fichier.
+
 ## Règles du dépôt
 1. Le jeu doit fonctionner en ouvrant `index.html` à la racine du dépôt, avec **uniquement des chemins relatifs** (`./js/game.js`, jamais `/js/game.js`) : il est servi sous `/<nom-du-depot>/`.
 2. Pas de dépendance chargée depuis un CDN pour le gameplay (le jeu doit marcher hors-ligne). Si une bibliothèque est nécessaire, copie-la dans le dépôt.

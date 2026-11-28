@@ -4,6 +4,8 @@ Ce document explique comment la boutique et les jeux sont construits, comment pu
 
 Mise à jour : 28 novembre 2026.
 
+**Qui fait quoi, et les tâches en cours : [`TODO.md`](TODO.md).** Ce tableau est la mémoire commune de Claude et de ChatGPT : à lire avant de commencer, et à tenir à jour à chaque tâche ajoutée ou réalisée.
+
 ## 1. Vue d'ensemble
 
 Tout est **gratuit et sans serveur** : GitHub héberge le code et publie les sites avec **GitHub Pages**. Les jeux sont des pages web (HTML, CSS, JavaScript) installables comme des applications (**PWA**).

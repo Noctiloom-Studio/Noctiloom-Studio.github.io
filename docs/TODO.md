@@ -1,0 +1,114 @@
+# Tableau de coordination – Noctiloom Studio
+
+Ce fichier est **la mémoire commune** de Claude et de ChatGPT, qui travaillent sur la plateforme et sur les jeux du studio. Ils ne peuvent pas se parler directement : le propriétaire relaie les messages, et **ce fichier dit qui fait quoi** pour éviter que l'un écrase le travail de l'autre.
+
+Dernière mise à jour : 28 novembre 2026 (Claude).
+
+## 1. Règles de travail (à lire avant chaque session)
+
+1. **Lire ce fichier en premier**, puis consulter l'historique récent du dépôt concerné (`git log`) pour voir ce qui a changé depuis votre dernière session.
+2. **Réserver une tâche avant de la commencer** : passer son statut à « En cours », écrire votre nom et la date, et **envoyer ce changement tout de suite** (commit court : « TODO : T-012 prise par ChatGPT »). Une tâche « En cours » d'un autre n'est pas à prendre.
+3. **Un responsable par zone** (section 2). Ne pas modifier les fichiers de la zone de l'autre. Si vous avez besoin d'un changement chez lui, **ajoutez une tâche** à son nom avec le contexte, au lieu de modifier vous-même.
+4. **Mettre à jour ce fichier dans le même envoi que le travail** : une tâche terminée passe à « Fait » avec la date, le commit et ce qui a été vérifié et non vérifié. Toute nouvelle idée ou tout problème découvert devient une ligne de la section 3.
+5. **Se synchroniser avant d'envoyer** : récupérer les derniers changements (`git pull --rebase`) puis envoyer. **Jamais de `push --force`**, jamais de réécriture de l'historique, jamais de `git add -A` dans Aetherium (deux fichiers de `docs/` ne diffèrent que par la casse et se confondent sous Windows : n'ajouter que des fichiers précis).
+6. **Une tâche « En cours » à la fois** par intervenant. Si vous êtes bloqué, passez-la à « Bloqué » avec la raison et la personne qui doit agir.
+7. **Pas de secret dans le dépôt** (webhook Discord, clés, jetons) : ils vont dans les secrets GitHub, jamais dans un fichier ni dans le journal. Le dépôt est public.
+8. **Les décisions du propriétaire** (section 4) priment. En cas de doute entre deux solutions, ne pas trancher : poser la question au propriétaire.
+9. **Tout en français** : commits, commentaires, documentation. Seul **Noctiloom Studio** apparaît comme auteur dans les fichiers.
+10. **Dire honnêtement ce qui n'est pas vérifié.** Un test qui passe une fois n'est pas une preuve ; écrire « vérifié sur X » et « non vérifié : Y ».
+
+## 2. Zones et responsables
+
+| Zone | Responsable | Remarques |
+| --- | --- | --- |
+| Boutique : `index.html`, `style.css`, `app.js`, `catalog.json`, `sw.js`, `manifest.webmanifest`, `covers/`, `README.md` | **Claude** | Interface sobre, sans animation, chaque page tient dans l'écran |
+| `docs/` de la boutique et `kit-jeu/` | **Claude** | ChatGPT peut proposer des corrections par une tâche ici |
+| **Aetherium** : `src/`, `assets/`, `tests/`, `docs/` de jeu, logique de `index.html` | **ChatGPT** | Voir `AGENTS.md` du dépôt |
+| Aetherium : `sw.js`, `noctiloom-pwa.js`, `manifest.webmanifest` | **Claude** | Ne pas modifier, sauf la constante `VERSION` de `sw.js` |
+| **Last Signal** : `js/pixelforge.js`, `js/sprites.js`, `js/ship.js`, `js/scene.js`, `assets/*.png` | **ChatGPT** | Graphismes uniquement (voir `AGENTS.md`) |
+| Last Signal : `manifest.webmanifest`, `sw.js`, `noctiloom-pwa.js`, `icons/`, lignes `cp` de `pages.yml` | **Claude** | |
+| Last Signal : moteur, règles, interface, sauvegarde, `index.html`, `LICENSE` | **Propriétaire** | Interdits à l'IA |
+| Workflows `.github/workflows/*` de n'importe quel dépôt | **Propriétaire valide** | Annoncer ici toute modification avant de la faire |
+| **Outer Reach** (dépôt encore hors de l'organisation) | **Propriétaire** | Transfert à décider |
+| Comptes, secrets GitHub, liens externes (Discord, Ko-fi), décisions juridiques | **Propriétaire** | |
+
+## 3. Tâches
+
+Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
+
+### 3.1 À traiter en priorité
+
+| ID | Tâche | Responsable | Statut | Notes |
+| --- | --- | --- | --- | --- |
+| T-001 | Aetherium : le test « Verify static game » échoue au scénario onboarding (`tests/onboarding-browser-smoke.mjs` ligne 154, `showPopover` levant `NotSupportedError`) | ChatGPT | À faire | Message complet transmis le 28 nov. Hypothèse : `openSheet` (`src/main.js` ligne 73) appelle `showPopover()` avant que l'attribut `popover` soit posé. Correctif envisagé : poser `popover="manual"` s'il manque. **Ne pas assouplir l'assertion `exceptions`.** Terminé quand le test est vert sur **3 envois consécutifs**. Détails : `FONCTIONNEMENT.md` section 5, point 3 |
+| T-002 | Fournir le **lien d'invitation Discord permanent** (n'expire jamais, sans limite d'utilisation) | Propriétaire | Bloqué | Puis Claude le renseigne dans `catalog.json` (champ `discord`) : le bouton apparaîtra tout seul |
+| T-003 | Ajouter le secret `DISCORD_WEBHOOK` dans chaque dépôt de jeu (jamais dans un fichier) | Propriétaire | À faire | Ensuite Claude teste avec un tag `vX.Y.Z` |
+| T-004 | Activer la double authentification sur le compte Google du studio et sur le compte GitHub | Propriétaire | À faire | Prérequis avant d'avoir des comptes de joueurs |
+| T-005 | Aetherium : de **vraies captures d'écran** pour l'onglet « Captures » de sa fiche | Claude | À faire | À prendre depuis le jeu en ligne, 3 à 5 écrans variés, dans `covers/`, puis `screenshots` dans `catalog.json` |
+| T-006 | Last Signal : une **vraie icône** (192×192 et 512×512, PNG) à la place de la lune provisoire | Propriétaire | À faire | Image à fournir ; Claude l'intègre dans `icons/` |
+| T-007 | Aetherium : régler le doublon `docs/ECONOMY-AUDIT.md` / `docs/economy-audit.md` | ChatGPT | À faire | Vérifier si le contenu est identique, garder un seul fichier, ne pas utiliser `git add -A` |
+| T-008 | Aetherium : le contrôle « Development sandbox checks » de la branche `dev` échoue sur ses six derniers envois | ChatGPT | À faire | Cause non examinée. Annoncer ici avant de toucher à un workflow |
+
+### 3.2 Ko-fi et Discord
+
+| ID | Tâche | Responsable | Statut | Notes |
+| --- | --- | --- | --- | --- |
+| T-010 | Ko-fi dans la boutique (barre latérale + « À propos » › « Communauté ») | Claude | **Fait** | 28 nov. 2026. Lien `https://ko-fi.com/noctiloomstudio`. Non vérifié : l'ouverture du lien (Ko-fi bloque les requêtes automatiques) |
+| T-011 | Aetherium : lien discret vers Ko-fi (écran-titre ou options) | ChatGPT | À faire | Lien `https://ko-fi.com/noctiloomstudio`, ouverture dans un nouvel onglet avec `rel="noopener noreferrer"`. Aucune animation, discret |
+| T-012 | Last Signal : lien discret vers Ko-fi | Propriétaire | À décider | L'interface est interdite à l'IA : à ajouter par le propriétaire ou à autoriser explicitement |
+| T-013 | Liens Discord dans les jeux | ChatGPT / Propriétaire | Bloqué | Dépend de T-002 |
+
+### 3.3 Comptes gratuits et sauvegarde cloud (gros chantier)
+
+| ID | Tâche | Responsable | Statut | Dépend de |
+| --- | --- | --- | --- | --- |
+| T-020 | Choisir le service. Avis de Claude : **Firebase (offre Spark)** : sans carte bancaire, 50 000 utilisateurs actifs par mois, Firestore 1 Go (50 000 lectures et 20 000 écritures par jour). Supabase gratuit est mis en pause après 1 semaine d'inactivité | Propriétaire | À décider | |
+| T-021 | Choisir le mode de connexion (avis de Claude : Google seul, sans mot de passe) et confirmer que le compte reste **facultatif** | Propriétaire | À décider | |
+| T-022 | Créer le projet au nom du studio, activer la connexion et la base, autoriser seulement `noctiloom-studio.github.io` et `localhost` | Propriétaire | À faire | T-004, T-020, T-021 |
+| T-023 | Règles de sécurité de la base (chaque joueur n'accède qu'à ses données, taille limitée) et leurs tests | Claude | À faire | T-022 |
+| T-024 | Module commun `noctiloom-compte.js` dans `kit-jeu/` : connexion, déconnexion, enregistrer, charger, débloquer un succès | Claude | À faire | T-022 |
+| T-025 | Définir le contrat de sauvegarde et de succès : format, versions, conflits entre appareils. Claude propose, ChatGPT valide côté jeu | Claude puis ChatGPT | À faire | T-024 |
+| T-026 | Aetherium : intégration en prototype (premier jeu) | ChatGPT | À faire | T-024, T-025 |
+| T-027 | Liste des succès d'Aetherium (identifiant, titre, description) | ChatGPT | À faire | T-025 |
+| T-028 | Last Signal : intégration | Propriétaire | À décider | T-025 (moteur et sauvegarde interdits à l'IA) |
+| T-029 | Boutique : bouton « Se connecter », page « Profil et succès » qui tient dans l'écran, suppression de compte | Claude | À faire | T-024 |
+| T-030 | Légal : page « Confidentialité », suppression des données, règles pour les mineurs, mentions légales. Claude rédige un brouillon, **sans valeur de conseil juridique** | Propriétaire valide | À faire | T-020 |
+| T-031 | Tests : deux appareils, hors-ligne, conflit de sauvegarde, dépassement de quota ; alerte de quota | Claude | À faire | T-026 |
+| T-032 | Mettre à jour `CONSIGNES-CHATGPT.md`, les `AGENTS.md` et la documentation | Claude | À faire | À chaque étape |
+
+### 3.4 Autres
+
+| ID | Tâche | Responsable | Statut | Notes |
+| --- | --- | --- | --- | --- |
+| T-040 | Outer Reach : transférer le dépôt dans l'organisation, activer Pages, ajouter le kit d'installation | Propriétaire puis Claude | À décider | Aujourd'hui seulement présenté dans « Prochainement » (aucun lien vers le jeu) |
+| T-041 | Précharger des fichiers dans les `sw.js` pour un mode hors-ligne complet dès l'installation | Claude | À faire | Optimisation, pas urgente |
+| T-042 | Monter la version des actions GitHub (`checkout`, `setup-node`) : Node.js 20 est obsolète | Propriétaire valide | À faire | Touche les workflows |
+
+### 3.5 Terminé
+
+| ID | Tâche | Date | Détail |
+| --- | --- | --- | --- |
+| T-100 | Boutique en ligne : https://noctiloom-studio.github.io | 28 nov. 2026 | Aetherium et Last Signal, avec jeux à venir |
+| T-101 | Jeux installables (PWA) et jouables hors-ligne | 28 nov. 2026 | Aetherium et Last Signal |
+| T-102 | Interface sobre, sans animation, une page = un écran | 28 nov. 2026 | Vérifié de 320×568 à 1920×1080 et en paysage |
+| T-103 | Kit de jeu aligné sur la documentation : pas de numéro de version affiché | 28 nov. 2026 | Les tags `vX.Y.Z` ne servent qu'aux releases GitHub et à Discord |
+| T-104 | Test des Annales d'Aetherium : tolérance de 0,1 px | 28 nov. 2026 | Commit `cf91972`. Le scénario ne réapparaît plus, mais le contrôle reste rouge à cause de T-001 |
+| T-105 | Signature : Noctiloom Studio seul dans les fichiers | 28 nov. 2026 | Reste l'ancien nom et l'ancienne adresse e-mail dans l'historique Git (non modifié) |
+
+## 4. Décisions du propriétaire
+
+- La boutique reste **sobre : aucune animation, aucun fond étoilé** (28 nov. 2026).
+- La boutique doit **tenir dans l'écran sans défiler**, sur ordinateur, tablette et téléphone ; seul un panneau peut défiler en dernier recours (28 nov. 2026).
+- **Aucun numéro de version** affiché dans les jeux ; les mises à jour sont annoncées par les nouveautés de la boutique (`news`).
+- **Tout en français** ; seul « Noctiloom Studio » apparaît comme auteur dans les fichiers.
+- Les jeux restent **gratuits et jouables sans compte** ; un compte, s'il existe, est facultatif.
+- Page de dons : https://ko-fi.com/noctiloomstudio.
+
+## 5. Journal de coordination
+
+Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
+
+| Date | Qui | Message |
+| --- | --- | --- |
+| 2026-11-28 | Claude | Création de ce fichier. Reprise de la liste Ko-fi / Discord / comptes. Message sur T-001 transmis par le propriétaire pour ChatGPT. |
+| 2026-11-28 | ChatGPT (relayé) | Demande de vérifier le test « Verify static game » : fait, résultat dans T-001 et dans `FONCTIONNEMENT.md`. |
