@@ -20,7 +20,7 @@
   var CLE_PROFIL = 'noctiloom:profil';
   var CLE_SUCCES = 'noctiloom:succes';
   var ID = /^[a-z0-9_-]{1,48}$/;
-  var COULEURS = ['#66c0f4', '#46d8ff', '#3ed6a8', '#e3b04b', '#f0845c', '#ff7aa8', '#b78cff', '#9aa8c7'];
+  var COULEURS = ['#35c6c9', '#3678a9', '#f8ebd6', '#e3b04b', '#f0845c', '#ff7aa8', '#b78cff', '#9aa8c7'];
 
   // Lecture et écriture protégées : le navigateur peut refuser le stockage (navigation privée…).
   function lire(cle) { try { var v = localStorage.getItem(cle); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
