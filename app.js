@@ -42,6 +42,8 @@
   const byId = (id) => cat.games.find((g) => g.id === id);
   const liveGames = () => cat.games.filter((g) => !g.soon);
   const soonGames = () => cat.games.filter((g) => g.soon);
+  // N'accepte que des liens https (les liens du catalogue ne doivent jamais pouvoir exécuter du code).
+  const lienSur = (u) => typeof u === 'string' && /^https:\/\//.test(u);
   const fmtDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
   const favs = () => store.get('favoris', []);
   const isFav = (id) => favs().includes(id);
@@ -416,21 +418,34 @@
   function viewAPropos() {
     document.title = 'À propos · Noctiloom Studio';
     titre.innerHTML = '<h1>À propos</h1>';
+    // L'onglet « Communauté » n'existe que si un lien Ko-fi ou Discord est renseigné dans le catalogue.
+    // Il est aussi le seul endroit où ces liens sont accessibles sur téléphone (pas de barre latérale).
+    const communaute = lienSur(cat.kofi) || lienSur(cat.discord);
+    const onglets = [['studio', 'Le studio'], ['installer', 'Installer un jeu']];
+    if (communaute) onglets.push(['communaute', 'Communauté']);
+    if (!onglets.some(([k]) => k === state.apropos)) state.apropos = 'studio';
     main.innerHTML = `<div class="page list"><div class="below">
-      <div class="tabs" role="tablist" id="tabs">${tabsHtml([['studio', 'Le studio'], ['installer', 'Installer un jeu']], state.apropos)}</div>
+      <div class="tabs" role="tablist" id="tabs">${tabsHtml(onglets, state.apropos)}</div>
       <div class="panel scroll" id="panel"></div>
     </div></div>`;
     const montrer = () => {
-      $('#panel').innerHTML = state.apropos === 'studio'
-        ? `<div class="prose box" style="height:100%">
+      if (state.apropos === 'studio') {
+        $('#panel').innerHTML = `<div class="prose box" style="height:100%">
             <p>Noctiloom Studio est un studio de jeux indépendants. Nos jeux sont <strong>gratuits</strong>, jouables <strong>sans compte</strong> directement dans le navigateur, et installables pour y jouer comme dans une vraie application, même sans connexion une fois le jeu ouvert au moins une fois.</p>
             <p>Les mises à jour sont automatiques : vous jouez toujours à la dernière version.</p>
-          </div>`
-        : `<div class="steps">
+          </div>`;
+      } else if (state.apropos === 'communaute') {
+        $('#panel').innerHTML = `<div class="steps">
+            ${lienSur(cat.kofi) ? `<div class="box"><h4>Soutenir le studio</h4><p>Nos jeux sont gratuits. Un don est libre et facultatif : il nous aide à continuer.</p><p style="margin-top:10px"><a class="btn primary" href="${esc(cat.kofi)}" target="_blank" rel="noopener noreferrer">Soutenir sur Ko-fi</a></p></div>` : ''}
+            ${lienSur(cat.discord) ? `<div class="box"><h4>Rejoindre la communauté</h4><p>Discutez avec nous et avec les autres joueurs, et suivez les nouveautés sur notre Discord.</p><p style="margin-top:10px"><a class="btn" href="${esc(cat.discord)}" target="_blank" rel="noopener noreferrer">Rejoindre le Discord</a></p></div>` : ''}
+          </div>`;
+      } else {
+        $('#panel').innerHTML = `<div class="steps">
             <div class="box"><h4>Ordinateur et Android</h4><p>Dans Chrome ou Edge, ouvrez le jeu puis cliquez sur le bouton « Installer le jeu » en bas à droite de l'écran.</p></div>
             <div class="box"><h4>iPhone et iPad</h4><p>Dans Safari, ouvrez le jeu, touchez le bouton Partager, puis « Sur l'écran d'accueil ».</p></div>
             <div class="box"><h4>La boutique aussi</h4><p>Le bouton « Installer la boutique » de la barre latérale ajoute cette boutique à votre appareil.</p></div>
           </div>`;
+      }
     };
     $$('#tabs .tab').forEach((b) => b.addEventListener('click', () => {
       state.apropos = b.dataset.tab;
@@ -509,7 +524,8 @@
     .then((r) => r.json())
     .then((data) => {
       cat = data;
-      if (cat.discord) { const d = $('#discord-link'); d.href = cat.discord; d.hidden = false; }
+      if (lienSur(cat.discord)) { const d = $('#discord-link'); d.href = cat.discord; d.hidden = false; }
+      if (lienSur(cat.kofi)) { const k = $('#kofi-link'); k.href = cat.kofi; k.hidden = false; }
       window.addEventListener('hashchange', route);
       route();
     })

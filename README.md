@@ -35,6 +35,10 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 
 ## Dernières nouveautés
 
+### 28 novembre 2026 · Soutenir le studio sur Ko-fi
+
+- Nos jeux restent **gratuits**. Un **don libre et facultatif** est possible sur notre page [Ko-fi](https://ko-fi.com/noctiloomstudio), aussi accessible depuis la boutique : barre latérale sur ordinateur, « À propos » puis « Communauté » sur tous les appareils.
+
 ### 28 novembre 2026 · Une boutique adaptée à tous les écrans
 
 - Chaque page **tient dans l'écran** de votre ordinateur, de votre tablette ou de votre téléphone, en portrait comme en paysage, sans avoir à faire défiler.

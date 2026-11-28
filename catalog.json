@@ -2,6 +2,7 @@
   "studio": "Noctiloom Studio",
   "org": "Noctiloom-Studio",
   "discord": "",
+  "kofi": "https://ko-fi.com/noctiloomstudio",
   "games": [
     {
       "id": "aetherium",
@@ -61,6 +62,12 @@
     }
   ],
   "news": [
+    {
+      "date": "2026-11-28",
+      "game": "",
+      "title": "Soutenir le studio sur Ko-fi",
+      "text": "Nos jeux restent gratuits. Si vous le souhaitez, vous pouvez faire un don libre sur notre page Ko-fi : le lien est dans la boutique, dans « À propos », onglet Communauté."
+    },
     {
       "date": "2026-11-28",
       "game": "",
