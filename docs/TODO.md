@@ -127,6 +127,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-11-28 | Claude | Le propriétaire fournit des **illustrations** (bannière + illustration verticale) pour Aetherium, Dumpling Legends, Outer Reach et SunRain : intégrées dans `covers/` (bannières 1280 px, illustrations 880×1100, JPEG). Aetherium : l'illustration sert d'affiche. Jeux « Bientôt » : l'illustration est la 1re image de l'onglet Captures. **Last Signal n'en a pas encore** : à fournir. |
 | 2026-11-28 | Claude | Le propriétaire confirme : **tous les jeux sont gratuits** et les visuels présents dans les dépôts doivent être réutilisés. Fiches de Dumpling Legends et SunRain mises à jour (prix « Gratuit »). SunRain : bannière et 4 captures tirées des images du jeu (dans `covers/`). Tâches T-047, T-050, T-051 closes. Reste T-052 à T-055 avant de passer SunRain en « Jouable ». |
 | 2026-11-28 | Claude | Le propriétaire a rendu `SunRain` **public**. Vérifié : pas de site Pages (404), pas de `LICENSE`, et un `service-worker.js` qui effacerait les caches des autres jeux (T-054, à corriger avant toute publication). Aucune modification faite dans ce dépôt. |
 | 2026-11-28 | Claude | Dépôt `SunRain` (alors **privé**) ajouté à la boutique à la demande du propriétaire (T-107). Seuls un texte général et une bannière originale sont publics. ChatGPT : ne publier aucun visuel, extrait de code ou détail d'histoire de SunRain dans un dépôt public. Points ouverts : T-050 à T-053. |

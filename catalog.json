@@ -18,8 +18,8 @@
       "accent": "#7a5cf5",
       "onAccent": "#ffffff",
       "banner": "covers/aetherium-banniere.jpg",
-      "focus": "72% 50%",
-      "poster": "covers/aetherium-affiche.webp",
+      "focus": "40% 50%",
+      "poster": "covers/aetherium-affiche.jpg",
       "screenshots": []
     },
     {
@@ -59,7 +59,9 @@
       "banner": "covers/outer-reach-banniere.jpg",
       "focus": "55% 50%",
       "poster": "",
-      "screenshots": []
+      "screenshots": [
+        { "src": "covers/outer-reach-illustration.jpg", "alt": "Illustration de Outer Reach : prospecteurs, vaisseau et astéroïdes riches en cristaux" }
+      ]
     },
     {
       "id": "dumpling-legends",
@@ -78,7 +80,9 @@
       "banner": "covers/dumpling-legends-banniere.jpg",
       "focus": "50% 50%",
       "poster": "",
-      "screenshots": []
+      "screenshots": [
+        { "src": "covers/dumpling-legends-illustration.jpg", "alt": "Illustration de Dumpling Legends : héros Dumplings dans un jardin de cerisiers" }
+      ]
     },
     {
       "id": "sunrain",
@@ -98,6 +102,7 @@
       "focus": "50% 50%",
       "poster": "",
       "screenshots": [
+        { "src": "covers/sunrain-illustration.jpg", "alt": "Illustration de SunRain : la nature reprend ses droits sur la Terre" },
         { "src": "covers/sunrain-capture-station.webp", "alt": "SunRain : la station, avec le laboratoire biologique et le centre d'analyse" },
         { "src": "covers/sunrain-capture-jardin.webp", "alt": "SunRain : le jardin restauré, avec sa mousse, ses fougères et sa cascade" },
         { "src": "covers/sunrain-capture-cite.webp", "alt": "SunRain : une cité en ruines reprise par la végétation sous la pluie" },
