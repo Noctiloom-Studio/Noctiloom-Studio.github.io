@@ -9,6 +9,9 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const main = $('#contenu');
 
+  // En dessous de ce nombre de jeux jouables, on n'affiche ni carrousel ni filtres : ils n'apporteraient rien.
+  const SEUIL_CATALOGUE = 4;
+
   // Échappe le texte venant du catalogue avant de l'insérer dans la page.
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,13 +33,13 @@
   const byId = (id) => cat.games.find((g) => g.id === id);
   const liveGames = () => cat.games.filter((g) => !g.soon);
   const soonGames = () => cat.games.filter((g) => g.soon);
-  const fmtDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const fmtDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
   const favs = () => store.get('favoris', []);
   const isFav = (id) => favs().includes(id);
   const recents = () => store.get('recents', []);
 
-  // Couleurs propres à un jeu, appliquées en variables CSS sur sa carte ou sa fiche.
-  const themeVars = (g) => `--ac:${esc(g.accent || '#8b7bff')};--ac2:${esc(g.accent2 || '#38d9c9')};--on-ac:${esc(g.onAccent || '#ffffff')}`;
+  // Couleur propre à un jeu, appliquée en variable CSS sur sa carte ou sa fiche.
+  const themeVars = (g) => `--ac:${esc(g.accent || '#8b7bff')};--on-ac:${esc(g.onAccent || '#ffffff')}`;
 
   function toggleFav(id) {
     const list = favs();
@@ -57,13 +60,14 @@
     return `<button class="fav" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}" aria-label="${esc(label)}" title="${g.soon ? 'Suivre' : 'Favori'}">${HEART}</button>`;
   };
 
-  function cardHtml(g) {
-    return `<article class="card${g.soon ? ' soon' : ''}" style="${themeVars(g)}">
+  // Carte d'un jeu. { row: true } : version en largeur, utilisée pour « Prochainement ».
+  function cardHtml(g, opts) {
+    const row = opts && opts.row;
+    return `<article class="card${g.soon ? ' soon' : ''}${row ? ' row' : ''}" style="${themeVars(g)}">
       <a class="card-link" href="#/jeu/${esc(g.id)}" aria-label="${esc(g.name)} : voir la fiche">
         <div class="card-art">
           <img src="${esc(g.banner)}" alt="" loading="lazy" style="object-position:${esc(g.focus || '50% 50%')}">
-          <span class="pill">${esc(g.status)}</span>
-          ${g.soon ? '<span class="soon-label">Bientôt disponible</span><span class="price soon-price">À VENIR</span>' : '<span class="price">GRATUIT</span>'}
+          ${g.soon ? '<span class="soon-label">Bientôt disponible</span>' : '<span class="price">Gratuit</span>'}
         </div>
         <div class="card-body">
           <h3>${esc(g.name)}</h3>
@@ -102,13 +106,16 @@
   /* ---------- Vues ---------- */
   function viewHome() {
     const live = liveGames();
+    const bigCatalogue = live.length >= SEUIL_CATALOGUE;
     const featured = live.filter((g) => g.featured);
-    const hero = featured.length ? featured : live;
+    // Peu de jeux : un seul jeu à la une, sans carrousel. Beaucoup de jeux : carrousel des jeux à la une.
+    const hero = bigCatalogue && featured.length > 1 ? featured : [featured[0] || live[0]].filter(Boolean);
+    const multi = hero.length > 1;
     const slides = hero.map((g, i, all) => `
       <div class="slide${i === 0 ? ' on' : ''}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${all.length}" style="${themeVars(g)}">
         <img class="slide-art" src="${esc(g.banner)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} style="object-position:${esc(g.focus || '50% 50%')}">
         <div class="slide-body">
-          <span class="eyebrow">À la une · Gratuit</span>
+          <span class="eyebrow">À la une</span>
           <h2>${esc(g.name)}</h2>
           <span class="sub">${esc(g.subtitle || '')}</span>
           <p>${esc(g.tagline)}</p>
@@ -118,38 +125,39 @@
           </div>
         </div>
       </div>`).join('');
-    const multi = hero.length > 1;
     const allTags = [...new Set(live.flatMap((g) => g.tags))].sort((a, b) => a.localeCompare(b, 'fr'));
 
     return `
-      <section class="hero" aria-roledescription="carrousel" aria-label="Jeux à la une" id="hero">
+      ${hero.length ? `<section class="hero${multi ? ' has-controls' : ''}" ${multi ? 'aria-roledescription="carrousel"' : ''} aria-label="Jeu à la une" id="hero">
         ${slides}
-        ${multi ? `<button class="hero-nav hero-prev" type="button" aria-label="Jeu précédent">‹</button>
-        <button class="hero-nav hero-next" type="button" aria-label="Jeu suivant">›</button>
-        <div class="dots" id="dots"></div>` : ''}
-      </section>
+        ${multi ? `<div class="hero-controls">
+          <button class="hero-nav hero-prev" type="button" aria-label="Jeu précédent">‹</button>
+          <div class="dots" id="dots"></div>
+          <button class="hero-nav hero-next" type="button" aria-label="Jeu suivant">›</button>
+        </div>` : ''}
+      </section>` : ''}
 
       <section class="section" aria-labelledby="t-jeux">
         <div class="section-head">
           <h2 id="t-jeux">Nos jeux</h2>
           <span class="count" id="count" aria-live="polite"></span>
         </div>
-        <div class="chips" id="chips" role="group" aria-label="Filtrer par étiquette" style="margin-bottom:18px">
+        ${bigCatalogue ? `<div class="chips" id="chips" role="group" aria-label="Filtrer par étiquette" style="margin-bottom:18px">
           <button class="chip" type="button" data-tag="" aria-pressed="${tagFilter === ''}">Tous</button>
           ${allTags.map((t) => `<button class="chip" type="button" data-tag="${esc(t)}" aria-pressed="${tagFilter === t}">${esc(t)}</button>`).join('')}
-        </div>
+        </div>` : ''}
         <div class="grid" id="grid"></div>
       </section>
 
       <section class="section" id="soon-section" aria-labelledby="t-soon" hidden>
         <div class="section-head"><h2 id="t-soon">Prochainement</h2></div>
-        <div class="grid" id="soon-grid"></div>
+        <div class="grid one" id="soon-grid"></div>
       </section>
 
       <section class="section" aria-labelledby="t-news">
         <div class="section-head">
           <h2 id="t-news">Dernières nouveautés</h2>
-          <a href="#/nouveautes" class="count">Tout voir →</a>
+          <a href="#/nouveautes" class="count">Tout voir</a>
         </div>
         ${newsHtml(cat.news.slice(0, 3))}
       </section>`;
@@ -160,7 +168,7 @@
     if (!grid) return;
     const list = filtered(liveGames());
     grid.innerHTML = list.length
-      ? list.map(cardHtml).join('')
+      ? list.map((g) => cardHtml(g)).join('')
       : `<div class="empty" style="grid-column:1/-1"><strong>Aucun jeu trouvé</strong>Essayez un autre mot ou retirez le filtre.</div>`;
     const c = $('#count');
     if (c) c.textContent = `${list.length} jeu${list.length > 1 ? 'x' : ''}`;
@@ -170,23 +178,23 @@
     const q = query.trim().toLowerCase();
     const soon = soonGames().filter((g) => !q || [g.name, g.subtitle, g.tagline, ...g.tags].join(' ').toLowerCase().includes(q));
     const sec = $('#soon-section');
-    if (sec) { sec.hidden = !soon.length; $('#soon-grid').innerHTML = soon.map(cardHtml).join(''); }
+    if (sec) { sec.hidden = !soon.length; $('#soon-grid').innerHTML = soon.map((g) => cardHtml(g, { row: true })).join(''); }
   }
 
   function viewGame(id) {
     const g = byId(id);
     if (!g) return viewMissing();
-    const shots = g.screenshots || [];
+    const shots = g.screenshots || [];   // uniquement de vraies captures du jeu : sans capture, pas de galerie
     const news = cat.news.filter((n) => n.game === g.id);
     document.title = `${g.name} · Noctiloom Studio`;
 
     const buy = g.soon ? `
-        <div class="row"><span class="gratuit">Bientôt</span><span class="pill" style="position:static">${esc(g.status)}</span></div>
-        <p class="soon-note">Ce jeu n'est pas encore disponible. Suivez-le pour le retrouver facilement dans votre bibliothèque dès sa sortie.</p>
+        <span class="gratuit">Bientôt disponible</span>
+        <p class="soon-note">Ce jeu n'est pas encore sorti. Suivez-le pour le retrouver facilement dans votre bibliothèque dès sa sortie.</p>
         <button class="btn primary big fav-btn" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}">${HEART}<span>Suivre ce jeu</span></button>
         <a class="btn" href="#/nouveautes">Voir les nouveautés</a>` : `
         ${g.poster ? `<div class="poster"><img src="${esc(g.poster)}" alt="Affiche de ${esc(g.name)}"></div>` : ''}
-        <div class="row"><span class="gratuit">Gratuit</span><span class="pill" style="position:static">${esc(g.status)}</span></div>
+        <span class="gratuit">Gratuit</span>
         <a class="btn primary big" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer maintenant</a>
         <a class="btn" href="${esc(gameUrl(g))}?install=1" target="_blank" rel="noopener" data-play="${esc(g.id)}">Installer sur cet appareil</a>
         <button class="btn fav-btn" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}">${HEART}<span>Favori</span></button>`;
@@ -204,7 +212,7 @@
 
       <div class="game-layout">
         <div>
-          ${shots.length ? `<section class="block shots" aria-label="Images" data-shots>
+          ${shots.length ? `<section class="block shots" aria-label="Captures d'écran" data-shots>
             <button class="shot-main" type="button" id="shot-main" aria-label="Agrandir l'image"><img src="${esc(shots[0].src)}" alt="${esc(shots[0].alt)}"></button>
             ${shots.length > 1 ? `<div class="thumbs">${shots.map((s, i) => `<button class="shot-thumb" type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Image ${i + 1} sur ${shots.length}"><img src="${esc(s.src)}" alt=""></button>`).join('')}</div>` : ''}
           </section>` : ''}
@@ -223,7 +231,7 @@
           <div class="block"><h2>Informations</h2>
             <dl class="facts">
               <div><dt>Éditeur</dt><dd>Noctiloom Studio</dd></div>
-              <div><dt>Plateforme</dt><dd>Navigateur · Installable</dd></div>
+              <div><dt>Plateforme</dt><dd>Navigateur, installable</dd></div>
               <div><dt>Langue</dt><dd>Français</dd></div>
               <div><dt>Prix</dt><dd>Gratuit, sans compte</dd></div>
               <div><dt>Mises à jour</dt><dd>Automatiques</dd></div>
@@ -242,9 +250,9 @@
     return `
       <h1 class="page-title">Bibliothèque</h1>
       <p class="page-lead">Vos jeux favoris, ceux que vous suivez et ceux auxquels vous avez joué récemment. Ces listes restent sur cet appareil : rien n'est envoyé à un serveur.</p>
-      ${emptyAll ? `<div class="empty"><strong>Votre bibliothèque est vide</strong>Ajoutez un jeu en favori avec le cœur, ou lancez-en un depuis la <a href="#/" style="color:var(--accent2)">boutique</a>.</div>` : ''}
-      ${fl.length ? `<section class="section" style="margin-top:0"><div class="section-head"><h2>Favoris et suivis</h2></div><div class="grid">${fl.map(cardHtml).join('')}</div></section>` : ''}
-      ${rl.length ? `<section class="section"><div class="section-head"><h2>Joués récemment</h2></div><div class="grid">${rl.map(cardHtml).join('')}</div></section>` : ''}`;
+      ${emptyAll ? `<div class="empty"><strong>Votre bibliothèque est vide</strong>Ajoutez un jeu en favori avec le cœur, ou lancez-en un depuis la <a href="#/" style="text-decoration:underline">boutique</a>.</div>` : ''}
+      ${fl.length ? `<section class="section" style="margin-top:0"><div class="section-head"><h2>Favoris et suivis</h2></div><div class="grid">${fl.map((g) => cardHtml(g)).join('')}</div></section>` : ''}
+      ${rl.length ? `<section class="section"><div class="section-head"><h2>Joués récemment</h2></div><div class="grid">${rl.map((g) => cardHtml(g)).join('')}</div></section>` : ''}`;
   }
 
   function viewNews() {
@@ -272,7 +280,7 @@
 
   function viewMissing() {
     document.title = 'Introuvable · Noctiloom Studio';
-    return `<div class="empty"><strong>Page introuvable</strong><a href="#/" style="color:var(--accent2)">Retour à la boutique</a></div>`;
+    return `<div class="empty"><strong>Page introuvable</strong><a href="#/" style="text-decoration:underline">Retour à la boutique</a></div>`;
   }
 
   /* ---------- Carrousel (changement manuel, sans défilement automatique) ---------- */
@@ -281,19 +289,17 @@
     if (!hero) return;
     const slides = $$('.slide', hero);
     const dots = $('#dots');
+    if (slides.length < 2 || !dots) return;   // un seul jeu à la une : rien à piloter
     let i = 0;
     const show = (n) => {
       i = (n + slides.length) % slides.length;
       slides.forEach((s, k) => s.classList.toggle('on', k === i));
-      if (dots) $$('button', dots).forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+      $$('button', dots).forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
     };
-    if (dots) {
-      dots.innerHTML = slides.map((_, k) => `<button type="button" aria-label="Aller au jeu ${k + 1}" aria-current="${k === 0}"></button>`).join('');
-      $$('button', dots).forEach((d, k) => d.addEventListener('click', () => show(k)));
-    }
-    const prev = $('.hero-prev', hero), next = $('.hero-next', hero);
-    if (prev) prev.addEventListener('click', () => show(i - 1));
-    if (next) next.addEventListener('click', () => show(i + 1));
+    dots.innerHTML = slides.map((_, k) => `<button type="button" aria-label="Aller au jeu ${k + 1}" aria-current="${k === 0}"></button>`).join('');
+    $$('button', dots).forEach((d, k) => d.addEventListener('click', () => show(k)));
+    $('.hero-prev', hero).addEventListener('click', () => show(i - 1));
+    $('.hero-next', hero).addEventListener('click', () => show(i + 1));
   }
 
   /* ---------- Galerie et visionneuse ---------- */

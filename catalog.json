@@ -15,15 +15,11 @@
       "status": "Jouable",
       "featured": true,
       "accent": "#7a5cf5",
-      "accent2": "#f2c879",
       "onAccent": "#ffffff",
       "banner": "covers/aetherium-banniere.jpg",
       "focus": "72% 50%",
       "poster": "covers/aetherium-affiche.webp",
-      "screenshots": [
-        { "src": "covers/aetherium-affiche.webp", "alt": "Écran titre d'Aetherium : Chroniques des Arcanes" },
-        { "src": "covers/aetherium-banniere.jpg", "alt": "Illustration : les ruines flottantes des Marches de Verre" }
-      ]
+      "screenshots": []
     },
     {
       "id": "last-signal",
@@ -37,14 +33,12 @@
       "status": "Jouable",
       "featured": true,
       "accent": "#46d8ff",
-      "accent2": "#ff9a2e",
       "onAccent": "#04121a",
       "banner": "covers/last-signal-banniere.jpg",
       "focus": "60% 50%",
       "poster": "",
       "screenshots": [
-        { "src": "covers/last-signal-capture.png", "alt": "Capture de Last Signal : le vaisseau ARCHE-09, les modules et le journal de bord" },
-        { "src": "covers/last-signal-banniere.jpg", "alt": "Illustration : l'ARCHE-09 près d'une station en ruine" }
+        { "src": "covers/last-signal-capture.png", "alt": "Capture de Last Signal : le vaisseau ARCHE-09, les modules et le journal de bord" }
       ]
     },
     {
@@ -59,14 +53,11 @@
       "status": "Bientôt",
       "soon": true,
       "accent": "#f0b44c",
-      "accent2": "#3aa0ff",
       "onAccent": "#1a1203",
       "banner": "covers/outer-reach-banniere.jpg",
       "focus": "55% 50%",
       "poster": "",
-      "screenshots": [
-        { "src": "covers/outer-reach-banniere.jpg", "alt": "Illustration : un vaisseau de prospection devant une planète bleue et une ceinture d'astéroïdes" }
-      ]
+      "screenshots": []
     }
   ],
   "news": [
