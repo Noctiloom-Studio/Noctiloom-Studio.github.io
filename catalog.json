@@ -69,12 +69,12 @@
       "tagline": "Un RPG de collection de héros Dumplings, pensé pour le mobile.",
       "description": "RPG de collection de héros Dumplings pour navigateur, conçu en priorité pour les écrans mobiles en portrait. Pixel art HD dans un univers de fantasy asiatique, avec des héros chibi. Le jeu est en cours de développement.",
       "tags": ["RPG", "Collection", "Fantasy", "Pixel art", "Mobile"],
-      "features": ["Pensé pour le mobile en portrait", "Pixel art HD, héros chibi", "Dans le navigateur", "En cours de développement"],
+      "features": ["100 % gratuit", "Pensé pour le mobile en portrait", "Pixel art HD, héros chibi", "Dans le navigateur", "En cours de développement"],
       "status": "Bientôt",
       "soon": true,
       "accent": "#e3b04b",
       "onAccent": "#2a1a05",
-      "prix": "À préciser",
+      "prix": "Gratuit",
       "banner": "covers/dumpling-legends-banniere.jpg",
       "focus": "50% 50%",
       "poster": "",
@@ -88,16 +88,21 @@
       "tagline": "Redonnez vie à la nature après une profonde transformation de la Terre.",
       "description": "Jeu de restauration biologique et d'exploration scientifique, qui se déroule après une profonde transformation de la Terre. Pensé pour les smartphones en portrait, en pixel art HD. Le jeu est en cours de développement.",
       "tags": ["Exploration", "Science", "Science-fiction", "Pixel art", "Mobile"],
-      "features": ["Pensé pour smartphone en portrait", "Pixel art HD", "Jouable hors connexion", "En cours de développement"],
+      "features": ["100 % gratuit", "Pensé pour smartphone en portrait", "Pixel art HD", "Jouable hors connexion", "En cours de développement"],
       "status": "Bientôt",
       "soon": true,
       "accent": "#3ed6a8",
       "onAccent": "#052018",
-      "prix": "À préciser",
-      "banner": "covers/sunrain-banniere.svg",
+      "prix": "Gratuit",
+      "banner": "covers/sunrain-banniere.jpg",
       "focus": "50% 50%",
       "poster": "",
-      "screenshots": []
+      "screenshots": [
+        { "src": "covers/sunrain-capture-station.webp", "alt": "SunRain : la station, avec le laboratoire biologique et le centre d'analyse" },
+        { "src": "covers/sunrain-capture-jardin.webp", "alt": "SunRain : le jardin restauré, avec sa mousse, ses fougères et sa cascade" },
+        { "src": "covers/sunrain-capture-cite.webp", "alt": "SunRain : une cité en ruines reprise par la végétation sous la pluie" },
+        { "src": "covers/sunrain-capture-terre.webp", "alt": "SunRain : la Terre vue depuis la station" }
+      ]
     }
   ],
   "news": [
