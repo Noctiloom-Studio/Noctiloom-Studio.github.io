@@ -332,3 +332,28 @@ dialog[open]{display:grid;place-items:center}
   .fl:not(.dense) .nm{padding:8px 10px}
   .fl:not(.dense) .prix{top:8px;right:8px;bottom:auto}
 }
+
+/* ---- Cercle du profil (en haut à droite) et son menu ---- */
+.av-btn{flex:none;width:38px;height:38px;padding:0;border-radius:50%;border:2px solid var(--accent);background:#0a2236;color:var(--muted);cursor:pointer;display:grid;place-items:center;overflow:hidden}
+.av-btn:hover{border-color:var(--white)}
+.av-btn.vide{border-color:var(--line2)}
+.av-btn svg{width:20px;height:20px;fill:currentColor}
+.av-btn .avatar{width:100%;height:100%;border-radius:50%;font-size:17px}
+.avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.vide{background:#0a2236;color:var(--muted)}
+.avatar.vide svg{width:55%;height:55%;fill:currentColor}
+#av-mob{display:none}
+.menu-profil{position:fixed;z-index:60;min-width:230px;max-width:calc(100vw - 16px);background:#0a2236;border:1px solid var(--line2);border-radius:var(--radius);box-shadow:0 10px 30px #000c;padding:6px}
+.menu-profil[hidden]{display:none}
+.mp-tete{display:flex;align-items:center;gap:10px;padding:8px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.mp-tete strong{display:block;color:var(--white)}
+.mp-tete small{color:var(--muted)}
+.menu-profil a{display:block;padding:8px 10px;border-radius:2px;text-decoration:none;color:var(--text)}
+.menu-profil a:hover,.menu-profil a:focus-visible{background:#126c9066;color:var(--white)}
+.photo-ligne{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.photo-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.photo-actions small{flex-basis:100%}
+@media (max-width:860px){
+  #av-mob{display:grid;width:34px;height:34px}
+}

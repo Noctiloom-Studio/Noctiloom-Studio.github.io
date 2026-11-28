@@ -6,7 +6,8 @@
    ce module en sera la seule porte d'entrée, les jeux n'auront pas à changer.
 
    Contrat de stockage (version 1) :
-     noctiloom:profil  -> { v: 1, pseudo, couleur, cree }            (cree : horodatage en millisecondes)
+     noctiloom:profil  -> { v: 1, pseudo, couleur, cree, photo }     (cree : horodatage en millisecondes ;
+                                                                      photo : petite image JPEG en « data: », facultative)
      noctiloom:succes  -> { "<id-du-jeu>": { "<id-du-succes>": horodatage } }
 
    Utilisation dans un jeu :
@@ -33,10 +34,15 @@
     return typeof p === 'string' && /^[\p{L}\p{N} ._'-]{2,20}$/u.test(p.trim());
   }
 
+  // Photo de profil : uniquement une petite image JPEG déjà réduite par la boutique (carré de 192 px), 60 000 signes au plus.
+  function photoValide(p) {
+    return typeof p === 'string' && p.length <= 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
+  }
+
   function obtenir() {
     var p = lire(CLE_PROFIL);
     if (!p || p.v !== 1 || !pseudoValide(p.pseudo)) return null;
-    return { pseudo: p.pseudo.trim(), couleur: COULEURS.indexOf(p.couleur) >= 0 ? p.couleur : COULEURS[0], cree: Number(p.cree) || Date.now() };
+    return { pseudo: p.pseudo.trim(), couleur: COULEURS.indexOf(p.couleur) >= 0 ? p.couleur : COULEURS[0], cree: Number(p.cree) || Date.now(), photo: photoValide(p.photo) ? p.photo : '' };
   }
 
   // Crée ou modifie le profil. Renvoie null si le pseudo est refusé.
@@ -47,7 +53,9 @@
       v: 1,
       pseudo: champs.pseudo.trim().replace(/\s+/g, ' '),
       couleur: COULEURS.indexOf(champs.couleur) >= 0 ? champs.couleur : COULEURS[0],
-      cree: ancien ? ancien.cree : Date.now()
+      cree: ancien ? ancien.cree : Date.now(),
+      // photo : absente = on garde l'ancienne ; chaîne vide = on la retire ; sinon image JPEG réduite (voir photoValide)
+      photo: champs.photo === undefined ? (ancien ? ancien.photo : '') : (photoValide(champs.photo) ? champs.photo : '')
     };
     return ecrire(CLE_PROFIL, p) ? p : null;
   }
@@ -109,6 +117,7 @@
   global.NoctiloomProfil = {
     COULEURS: COULEURS,
     pseudoValide: pseudoValide,
+    photoValide: photoValide,
     obtenir: obtenir,
     enregistrer: enregistrer,
     succes: succes,

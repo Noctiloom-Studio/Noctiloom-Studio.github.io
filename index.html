@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#030a12">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20261128u">
+<link rel="stylesheet" href="style.css?v=20261128w">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -47,6 +47,7 @@
       <a id="kofi-link" class="btn ghost" href="#" target="_blank" rel="noopener noreferrer" hidden>Soutenir sur Ko-fi</a>
       <a id="discord-link" class="btn ghost" href="#" target="_blank" rel="noopener noreferrer" hidden>Rejoindre le Discord</a>
       <small class="copy">© <span id="year"></span> Noctiloom Studio</small>
+      <button type="button" id="av-desk" class="av-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-profil"></button>
     </div>
   </aside>
 
@@ -58,10 +59,14 @@
         <label class="sr" for="search">Rechercher un jeu</label>
         <input id="search" type="search" placeholder="Rechercher un jeu…" autocomplete="off">
       </form>
+      <button type="button" id="av-mob" class="av-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-profil"></button>
     </header>
     <main id="contenu" tabindex="-1"></main>
   </div>
 </div>
+
+<!-- Menu du profil (ouvert depuis le cercle en haut à droite) -->
+<div id="menu-profil" class="menu-profil" role="menu" hidden></div>
 
 <!-- Visionneuse d'images -->
 <dialog id="lightbox" aria-label="Visionneuse d'images">
@@ -71,7 +76,7 @@
   <button class="lb-nav lb-next" id="lb-next" aria-label="Image suivante">›</button>
 </dialog>
 
-<script src="noctiloom-profil.js?v=20261128u"></script>
-<script src="app.js?v=20261128u"></script>
+<script src="noctiloom-profil.js?v=20261128w"></script>
+<script src="app.js?v=20261128w"></script>
 </body>
 </html>

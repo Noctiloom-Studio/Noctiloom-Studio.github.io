@@ -509,7 +509,94 @@
   /* ---------- Profil et succès (stockés sur l'appareil, partagés avec les jeux) ---------- */
   const NP = window.NoctiloomProfil;
   const fmtJour = (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  const avatarHtml = (p, grand) => `<span class="avatar${grand ? ' grand' : ''}" style="--av:${esc(p.couleur)}" aria-hidden="true">${esc([...p.pseudo][0].toUpperCase())}</span>`;
+  // Avatar rond : la photo du profil si elle existe (image JPEG validée par le module), sinon l'initiale sur la couleur choisie.
+  const avatarHtml = (p, grand) => `<span class="avatar${grand ? ' grand' : ''}" style="--av:${esc(p.couleur)}" aria-hidden="true">${p.photo && NP.photoValide(p.photo) ? `<img src="${p.photo}" alt="">` : esc([...p.pseudo][0].toUpperCase())}</span>`;
+
+  // Réduit une photo choisie par le visiteur : carré centré de 192 px en JPEG (quelques Ko), tout se passe dans le navigateur.
+  function reduirePhoto(fichier) {
+    return new Promise((ok, ko) => {
+      if (!fichier || !/^image\/(jpeg|png|webp|gif)$/.test(fichier.type) || fichier.size > 12e6) { ko(new Error('format')); return; }
+      const url = URL.createObjectURL(fichier);
+      const im = new Image();
+      im.onload = () => {
+        const c = Math.min(im.naturalWidth, im.naturalHeight);
+        const cv = document.createElement('canvas'); cv.width = cv.height = 192;
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#0a2236'; cx.fillRect(0, 0, 192, 192);
+        cx.drawImage(im, (im.naturalWidth - c) / 2, (im.naturalHeight - c) / 2, c, c, 0, 0, 192, 192);
+        URL.revokeObjectURL(url);
+        ok(cv.toDataURL('image/jpeg', 0.82));
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); ko(new Error('lecture')); };
+      im.src = url;
+    });
+  }
+
+  /* ---------- Cercle du profil en haut à droite et son menu ---------- */
+  let demandeEdition = false;   // le menu demande directement le formulaire de modification
+  const menuP = $('#menu-profil');
+  const pastilleVide = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zM4 20c0-3.900 3.600-6.500 8-6.500s8 2.600 8 6.500v.500H4z"/></svg>';
+
+  function majAvatar() {
+    if (!NP) return;
+    const p = NP.obtenir();
+    ['#av-desk', '#av-mob'].forEach((sel) => {
+      const b = $(sel); if (!b) return;
+      b.innerHTML = p ? avatarHtml(p, false) : pastilleVide;
+      b.classList.toggle('vide', !p);
+      b.setAttribute('aria-label', p ? `Profil de ${p.pseudo}` : 'Profil : créer mon profil');
+    });
+    if (!menuP.hidden) ouvrirMenuProfil(null);
+  }
+
+  function fermerMenuProfil() {
+    menuP.hidden = true;
+    ['#av-desk', '#av-mob'].forEach((s) => { const b = $(s); if (b) b.setAttribute('aria-expanded', 'false'); });
+  }
+
+  function ouvrirMenuProfil(bouton) {
+    const p = NP.obtenir();
+    const lien = (onglet, titre, edit) => `<a role="menuitem" href="#/profil" data-go="${onglet}"${edit ? ' data-edit="1"' : ''}>${titre}</a>`;
+    menuP.innerHTML = p
+      ? `<div class="mp-tete">${avatarHtml(p, false)}<div><strong>${esc(p.pseudo)}</strong><small>Profil sur cet appareil</small></div></div>
+         ${lien('profil', 'Modifier mon profil', true)}${lien('succes', 'Mes succès')}${lien('amis', 'Amis')}${lien('tchat', 'Tchat')}${lien('donnees', 'Mes données')}`
+      : `<div class="mp-tete"><div><strong>Pas encore de profil</strong><small>Facultatif et gratuit</small></div></div>
+         ${lien('profil', 'Créer mon profil')}${lien('succes', 'Mes succès')}`;
+    if (bouton) {
+      const r = bouton.getBoundingClientRect();
+      menuP.style.top = Math.round(r.bottom + 8) + 'px';
+      menuP.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+      menuP.dataset.pour = bouton.id;
+    }
+    menuP.hidden = false;
+    const b = $('#' + (menuP.dataset.pour || 'av-desk')); if (b) b.setAttribute('aria-expanded', 'true');
+  }
+
+  ['#av-desk', '#av-mob'].forEach((sel) => {
+    const b = $(sel);
+    if (!b) return;
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!menuP.hidden && menuP.dataset.pour === b.id) { fermerMenuProfil(); return; }
+      ouvrirMenuProfil(b);
+      const premier = $('a', menuP); if (premier) premier.focus();
+    });
+  });
+  menuP.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-go]');
+    if (!a) return;
+    state.profil = a.dataset.go; demandeEdition = !!a.dataset.edit;
+    fermerMenuProfil();
+    if ((location.hash || '') === '#/profil') route();   // déjà sur la page : on la redessine sur le bon onglet
+  });
+  document.addEventListener('click', (e) => { if (!menuP.hidden && !menuP.contains(e.target)) fermerMenuProfil(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menuP.hidden) { const b = $('#' + menuP.dataset.pour); fermerMenuProfil(); if (b) b.focus(); }
+  });
+  // Sur téléphone, la barre d'adresse qui se cache change la hauteur : on ne ferme le menu que si la largeur change.
+  let largeurMenu = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth !== largeurMenu) { largeurMenu = window.innerWidth; fermerMenuProfil(); } });
+  window.addEventListener('noctiloom:succes', majAvatar);
   // Jeux qui déclarent des succès dans le catalogue.
   const jeuxAvecSucces = () => cat.games.filter((g) => Array.isArray(g.succes) && g.succes.length);
   const totalSucces = () => {
@@ -521,6 +608,15 @@
   function formProfilHtml(p) {
     const cur = p ? p.couleur : NP.COULEURS[0];
     return `<form class="form" id="form-profil" novalidate>
+      <div class="photo-ligne">
+        <span id="apercu-photo">${p ? avatarHtml(p, true) : `<span class="avatar grand vide">${pastilleVide}</span>`}</span>
+        <div class="photo-actions">
+          <label class="btn" for="photo">Choisir une photo</label>
+          <input id="photo" type="file" accept="image/*" class="sr">
+          <button class="btn" type="button" id="retirer-photo"${p && p.photo ? '' : ' hidden'}>Retirer la photo</button>
+          <small class="dim">Facultative. Recadrée en carré et gardée sur cet appareil.</small>
+        </div>
+      </div>
       <label for="pseudo">Pseudo <small>(2 à 20 signes : lettres, chiffres, espaces, tiret, point)</small></label>
       <input id="pseudo" name="pseudo" type="text" maxlength="20" autocomplete="nickname" value="${p ? esc(p.pseudo) : ''}" required>
       <fieldset class="couleurs"><legend>Couleur</legend>
@@ -534,13 +630,13 @@
   function viewProfil() {
     document.title = 'Profil · Noctiloom Studio';
     titre.innerHTML = '<h1>Profil</h1>';
-    const onglets = [['profil', 'Mon profil'], ['succes', 'Succès'], ['donnees', 'Mes données']];
+    const onglets = [['profil', 'Mon profil'], ['succes', 'Succès'], ['amis', 'Amis'], ['tchat', 'Tchat'], ['donnees', 'Mes données']];
     if (!onglets.some(([k]) => k === state.profil)) state.profil = 'profil';
     main.innerHTML = `<div class="page list"><div class="below">
       <div class="tabs" role="tablist" id="tabs">${tabsHtml(onglets, state.profil)}<div class="tools" id="outils"></div></div>
       <div class="panel scroll" id="panel"></div>
     </div></div>`;
-    let edition = false;
+    let edition = demandeEdition; demandeEdition = false;
     let jeuSucces = '';
 
     const montrer = () => {
@@ -550,6 +646,8 @@
       const p = NP.obtenir();
       if (state.profil === 'profil') montrerProfil(panel, p);
       else if (state.profil === 'succes') montrerSucces(panel, outils, p);
+      else if (state.profil === 'amis') montrerBientot(panel, p, 'Amis', 'Ajoutez des amis par leur pseudo, comparez vos succès et suivez ce à quoi ils jouent.')
+      else if (state.profil === 'tchat') montrerBientot(panel, p, 'Tchat', 'Un tchat commun à tous les membres, avec des règles claires et une modération.')
       else montrerDonnees(panel);
     };
 
@@ -559,11 +657,28 @@
           ${p ? '' : '<p>Le profil est <strong>facultatif</strong> et gratuit. Il signe vos succès et reste sur cet appareil : rien n\'est envoyé à un serveur.</p>'}
           ${formProfilHtml(p)}</div>`;
         const form = $('#form-profil'), err = $('#err');
+        let photo;   // undefined : inchangée ; '' : retirée ; sinon nouvelle image réduite
+        const apercu = () => {
+          const cour = photo === undefined ? (p ? p.photo : '') : photo;
+          const fictif = { pseudo: form.pseudo.value.trim() || '?', couleur: form.couleur.value, photo: cour };
+          $('#apercu-photo').innerHTML = cour || form.pseudo.value.trim() ? avatarHtml(fictif, true) : `<span class="avatar grand vide">${pastilleVide}</span>`;
+          $('#retirer-photo').hidden = !cour;
+        };
+        $('#photo').addEventListener('change', (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          reduirePhoto(f).then((d) => { photo = d; err.textContent = ''; apercu(); })
+            .catch(() => { err.textContent = 'Image refusée : choisissez une photo JPEG, PNG, WebP ou GIF de moins de 12 Mo.'; });
+        });
+        $('#retirer-photo').addEventListener('click', () => { photo = ''; apercu(); });
+        form.pseudo.addEventListener('input', apercu);
+        form.addEventListener('change', (e) => { if (e.target.name === 'couleur') apercu(); });
         form.addEventListener('submit', (e) => {
           e.preventDefault();
-          const v = NP.enregistrer({ pseudo: form.pseudo.value, couleur: form.couleur.value });
-          if (!v) { err.textContent = 'Pseudo refusé : 2 à 20 signes (lettres, chiffres, espaces, tiret, point).'; form.pseudo.focus(); return; }
-          edition = false; montrer();
+          const champs = { pseudo: form.pseudo.value, couleur: form.couleur.value };
+          if (photo !== undefined) champs.photo = photo;
+          const v = NP.enregistrer(champs);
+          if (!v) { err.textContent = 'Enregistrement refusé : pseudo de 2 à 20 signes (lettres, chiffres, espaces, tiret, point).'; form.pseudo.focus(); return; }
+          edition = false; majAvatar(); montrer();
         });
         const an = $('#annuler'); if (an) an.addEventListener('click', () => { edition = false; montrer(); });
         return;
@@ -607,6 +722,16 @@
             <div><b>${cache ? 'Succès secret' : esc(a.titre)}</b><span>${cache ? 'À découvrir en jouant.' : esc(a.description || '')}</span></div>
             <time>${t ? esc(fmtJour(t)) : 'Verrouillé'}</time></li>`;
         }).join('')}</ul>`;
+    };
+
+    // Amis et tchat : ils demandent un compte en ligne, pas encore ouvert. On l'annonce honnêtement, sans fausse liste.
+    const montrerBientot = (panel, p, titre, texte) => {
+      panel.innerHTML = `<div class="box formbox"><h4>${esc(titre)} : bientôt</h4>
+        <p>${esc(texte)}</p>
+        <p style="margin-top:8px">Cette fonction demande un <strong>compte en ligne gratuit</strong>, qui n'est pas encore ouvert. ${p ? 'Votre profil actuel (pseudo, couleur, photo, succès) sera rattaché à votre compte à ce moment-là.' : 'Vous pouvez déjà créer votre profil : il sera rattaché à votre compte à ce moment-là.'}</p>
+        ${p ? '' : '<p class="act"><button class="btn primary" type="button" id="aller-profil">Créer mon profil</button></p>'}
+      </div>`;
+      const a = $('#aller-profil'); if (a) a.addEventListener('click', () => { state.profil = 'profil'; montrer(); $$('#tabs .tab').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === 'profil'))); });
     };
 
     const montrerDonnees = (panel) => {
@@ -720,6 +845,7 @@
     .then((r) => r.json())
     .then((data) => {
       cat = data;
+      majAvatar();
       if (lienSur(cat.discord)) { const d = $('#discord-link'); d.href = cat.discord; d.hidden = false; }
       if (lienSur(cat.kofi)) { const k = $('#kofi-link'); k.href = cat.kofi; k.hidden = false; }
       window.addEventListener('hashchange', route);
