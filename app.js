@@ -28,7 +28,7 @@
   let cat = null;                       // catalogue chargé
   let query = '';                       // texte de la recherche
   let tagFilter = '';                   // étiquette choisie dans le filtre
-  const state = { accueil: 'jeux', biblio: 'favoris', apropos: 'studio', profil: 'profil', fiche: 'apercu', ficheJeu: '' };
+  const state = { accueil: 'jeux', biblio: 'favoris', biblioJeu: '', apropos: 'studio', profil: 'profil', fiche: 'apercu', ficheJeu: '' };
   let pageIdx = 0;                      // page courante de la liste affichée
   let paged = null;                     // liste paginée affichée : { panel, pager, kind, items, vide }
   let observer = null;                  // surveille la taille du panneau pour recalculer les pages
@@ -379,24 +379,72 @@
     if (e.key === 'ArrowRight') lbShow(lbIndex + 1);
   });
 
-  /* ---------- Bibliothèque, nouveautés, à propos ---------- */
+  /* ---------- Bibliothèque : liste à gauche, détail du jeu choisi à droite ---------- */
+  let biblioRefresh = null;   // redessine la bibliothèque (après un ajout ou un retrait de favori)
+
   function viewBibliotheque() {
     document.title = 'Bibliothèque · Noctiloom Studio';
     titre.innerHTML = '<h1>Bibliothèque</h1>';
     main.innerHTML = `<div class="page list"><div class="below">
       <div class="tabs" role="tablist" id="tabs">
         ${tabsHtml([['favoris', 'Favoris et suivis'], ['recents', 'Joués récemment']], state.biblio)}
-        <div class="tools"><div class="pager" id="pager"></div></div>
       </div>
       <div class="panel" id="panel"></div>
     </div></div>`;
+    const etroit = () => window.matchMedia('(max-width:860px)').matches;
+
     const montrer = () => {
-      const items = (state.biblio === 'favoris' ? favs() : recents().map((r) => r.id)).map(byId).filter(Boolean);
-      const vide = state.biblio === 'favoris'
-        ? '<div class="empty"><strong>Aucun favori pour le moment</strong>Ajoutez un jeu avec le cœur, ou suivez un jeu à venir. Ces listes restent sur cet appareil : rien n\'est envoyé à un serveur.</div>'
-        : '<div class="empty"><strong>Aucun jeu lancé pour le moment</strong>Les jeux auxquels vous jouez depuis la boutique apparaîtront ici.</div>';
-      monterListe({ panel: $('#panel'), pager: $('#pager'), kind: 'cards', items, vide });
+      const panel = $('#panel');
+      const recent = state.biblio === 'recents';
+      const liste = recent ? recents() : favs().map((id) => ({ id }));
+      const items = liste.map((r) => ({ g: byId(r.id), t: r.t })).filter((x) => x.g);
+      if (!items.length) {
+        panel.innerHTML = recent
+          ? '<div class="empty"><strong>Aucun jeu lancé pour le moment</strong>Les jeux auxquels vous jouez depuis la boutique apparaîtront ici.</div>'
+          : '<div class="empty"><strong>Aucun favori pour le moment</strong>Ajoutez un jeu avec le cœur, ou suivez un jeu à venir. Ces listes restent sur cet appareil : rien n\'est envoyé à un serveur.</div>';
+        return;
+      }
+      if (!items.some((x) => x.g.id === state.biblioJeu)) state.biblioJeu = items[0].g.id;
+      const sous = (x) => (recent && x.t ? `Joué le ${new Date(x.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` : (x.g.soon ? 'Bientôt disponible' : 'Gratuit'));
+      const lignes = items.map((x) => `<li><button type="button" class="row" data-id="${esc(x.g.id)}" aria-current="${x.g.id === state.biblioJeu}" style="${themeVars(x.g)}">
+          <img src="${esc(x.g.banner)}" alt="" loading="lazy" style="object-position:${esc(x.g.focus || '50% 50%')}">
+          <span class="nm"><b>${esc(x.g.name)}</b><small>${esc(sous(x))}</small></span></button></li>`).join('');
+      panel.innerHTML = `<div class="biblio"><ul class="bl" aria-label="Mes jeux">${lignes}</ul><div id="detail"></div></div>`;
+      $$('.row', panel).forEach((b) => b.addEventListener('click', () => {
+        if (etroit()) { location.hash = '#/jeu/' + b.dataset.id; return; }
+        state.biblioJeu = b.dataset.id;
+        $$('.row', panel).forEach((x) => x.setAttribute('aria-current', String(x === b)));
+        detail();
+      }));
+      detail();
     };
+
+    const detail = () => {
+      const g = byId(state.biblioJeu), box = $('#detail');
+      if (!g || !box) return;
+      let succes = '';
+      if (NP && Array.isArray(g.succes) && g.succes.length) {
+        const s = NP.succes(g.id), n = g.succes.filter((a) => s[a.id]).length;
+        succes = `<div class="ach-tete"><strong>Succès</strong><span>${n} sur ${g.succes.length}</span><span class="barre"><i style="width:${Math.round(100 * n / g.succes.length)}%"></i></span></div>`;
+      }
+      const favBtn = `<button class="btn fav-btn" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}">${HEART}<span class="lbl">${g.soon ? 'Suivi' : 'Favori'}</span></button>`;
+      box.innerHTML = `<article class="bd" style="${themeVars(g)}">
+        <img class="bd-art" src="${esc(g.banner)}" alt="" style="object-position:${esc(g.focus || '50% 50%')}">
+        <div class="bd-in">
+          <h2>${esc(g.name)}</h2><span class="sub">${esc(g.subtitle || '')}</span>
+          <div class="acts">
+            ${g.soon ? '' : `<a class="btn primary" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer</a>`}
+            <a class="btn" href="#/jeu/${esc(g.id)}">Voir la fiche</a>
+            ${favBtn}
+          </div>
+          <p class="desc">${esc(g.description)}</p>
+          ${tagsHtml(g)}
+          ${succes}
+        </div>
+      </article>`;
+    };
+
+    biblioRefresh = montrer;
     $$('#tabs .tab').forEach((b) => b.addEventListener('click', () => {
       state.biblio = b.dataset.tab;
       $$('#tabs .tab').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
@@ -647,11 +695,7 @@
       if ((location.hash || '').startsWith('#/bibliotheque') && state.biblio === 'favoris') renderListeBiblio();
     }
   });
-  function renderListeBiblio() {
-    if (!paged) return;
-    paged.items = favs().map(byId).filter(Boolean);
-    renderPaged();
-  }
+  function renderListeBiblio() { if (biblioRefresh) biblioRefresh(); }
 
   const searchInput = $('#search');
   $('#search-form').addEventListener('submit', (e) => e.preventDefault());
