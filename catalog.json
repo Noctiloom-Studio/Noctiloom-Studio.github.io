@@ -1,0 +1,29 @@
+{
+  "studio": "Noctiloom Studio",
+  "org": "Noctiloom-Studio",
+  "discord": "",
+  "games": [
+    {
+      "id": "aetherium",
+      "repo": "Aetherium",
+      "name": "Aetherium",
+      "tagline": "Jeu de cartes à collectionner",
+      "description": "Un jeu de cartes à collectionner en français : construis ton deck, affronte tes adversaires et complète ta collection.",
+      "version": "0.1.0",
+      "tags": ["Cartes", "Collection", "Navigateur"],
+      "cover": "covers/aetherium.svg",
+      "status": "Jouable"
+    },
+    {
+      "id": "last-signal",
+      "repo": "Last-Signal",
+      "name": "Last Signal",
+      "tagline": "Survie spatiale en pixel art",
+      "description": "Jeu incrémental de survie spatiale en pixel art, gratuit, avec sauvegarde automatique.",
+      "version": "0.1.0",
+      "tags": ["Pixel art", "Incrémental", "Survie"],
+      "cover": "covers/last-signal.svg",
+      "status": "Jouable"
+    }
+  ]
+}
