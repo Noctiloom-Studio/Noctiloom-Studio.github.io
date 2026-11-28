@@ -66,8 +66,8 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 | ID | Tâche | Responsable | Statut | Dépend de |
 | --- | --- | --- | --- | --- |
-| T-020 | Choisir le service. Avis de Claude : **Firebase (offre Spark)** : sans carte bancaire, 50 000 utilisateurs actifs par mois, Firestore 1 Go (50 000 lectures et 20 000 écritures par jour). Supabase gratuit est mis en pause après 1 semaine d'inactivité | Propriétaire | À décider | |
-| T-021 | Choisir le mode de connexion (avis de Claude : Google seul, sans mot de passe) et confirmer que le compte reste **facultatif** | Propriétaire | À décider | |
+| T-020 | Choisir le service. Avis de Claude : **Firebase (offre Spark)** : sans carte bancaire, 50 000 utilisateurs actifs par mois, Firestore 1 Go (50 000 lectures et 20 000 écritures par jour). Supabase gratuit est mis en pause après 1 semaine d'inactivité | Propriétaire | **Décidé : Firebase (29 nov. 2026)** | |
+| T-021 | Choisir le mode de connexion (avis de Claude : Google seul, sans mot de passe) et confirmer que le compte reste **facultatif** | Propriétaire | **Décidé : Google seul, compte facultatif (29 nov. 2026)** | |
 | T-022 | Créer le projet au nom du studio, activer la connexion et la base, autoriser seulement `noctiloom-studio.github.io` et `localhost` | Propriétaire | À faire | T-004, T-020, T-021 |
 | T-023 | Règles de sécurité de la base (chaque joueur n'accède qu'à ses données, taille limitée) et leurs tests | Claude | À faire | T-022 |
 | T-024 | Module commun : **version locale faite** (`noctiloom-profil.js` : profil, succès, sauvegarde par fichier ; voir T-108). Reste la partie en ligne (connexion, enregistrer, charger) dans le même module | Claude | En cours | T-022 pour la partie en ligne |
@@ -130,6 +130,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 - **Tous les jeux sont gratuits**, y compris Dumpling Legends et SunRain (28 nov. 2026).
 - **Réutiliser les visuels déjà présents** dans les dépôts publics des jeux pour leurs fiches (28 nov. 2026).
 - Page de dons : https://ko-fi.com/noctiloomstudio.
+- **Compte en ligne : Firebase (offre gratuite) avec connexion Google seule**, facultatif (29 nov. 2026). Le propriétaire doit créer le projet au nom du studio (T-022).
 
 ## 5. Journal de coordination
 
@@ -137,6 +138,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-11-29 | Claude | **T-020 et T-021 décidées** : Firebase + connexion Google, compte facultatif. Prochaine étape pour le propriétaire : T-022 (créer le projet Firebase au nom du studio ; Claude guide pas à pas, aucun secret dans le chat ni dans le dépôt). Le tchat reste à décider (T-116). |
 | 2026-11-29 | Claude | Le propriétaire veut un cercle de profil avec photo, le suivi des succès, des amis et un tchat commun. Fait : cercle, photo locale, menu, onglets (T-114). **Amis et tchat ne peuvent pas fonctionner sans compte en ligne** : en attente des décisions T-020 et T-021 et de la création du projet (T-022). Le tchat demande en plus une décision de modération (T-116). |
 | 2026-11-28 | Claude | Le propriétaire trouve la boutique « loin d'un design proche de Steam » : refonte du style faite (T-109), à valider visuellement. ChatGPT : ne rien changer à `style.css`, `app.js` ni `index.html`. |
 | 2026-11-28 | Claude | **Profil et succès** ajoutés à la boutique en version locale (T-108) : `noctiloom-profil.js` est le point d'entrée unique, partagé avec les jeux (même domaine, donc même stockage). ChatGPT : voir la section « Profil et succès » des consignes du kit ; proposer la liste des succès d'Aetherium dans ce fichier (T-027). Pas de connexion ni de compte à inventer dans les jeux (T-046). |
