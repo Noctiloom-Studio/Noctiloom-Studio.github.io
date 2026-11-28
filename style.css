@@ -196,7 +196,7 @@ dialog[open]{display:grid;place-items:center}
   .ni{grid-template-columns:minmax(0,1fr);gap:2px}
   .box{padding:10px 12px}
   .feat{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
-  .fav-btn .lbl{display:none}
+  .fav-btn:not(.primary) .lbl{display:none}
   .tab{padding:6px 11px}
 }
 @media (max-width:420px){

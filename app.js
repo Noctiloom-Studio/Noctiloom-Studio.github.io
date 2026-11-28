@@ -309,9 +309,9 @@
     } else if (state.fiche === 'infos') {
       contenu = `<div class="box" style="height:100%"><dl class="facts">
         <div><dt>Éditeur</dt><dd>Noctiloom Studio</dd></div>
-        <div><dt>Plateforme</dt><dd>Navigateur, installable</dd></div>
+        <div><dt>Plateforme</dt><dd>${esc(g.plateforme || (g.soon ? 'Navigateur' : 'Navigateur, installable'))}</dd></div>
         <div><dt>Langue</dt><dd>Français</dd></div>
-        <div><dt>Prix</dt><dd>Gratuit, sans compte</dd></div>
+        <div><dt>Prix</dt><dd>${esc(g.prix || (g.soon ? 'À préciser' : 'Gratuit, sans compte'))}</dd></div>
         <div><dt>Mises à jour</dt><dd>Automatiques</dd></div>
       </dl></div>`;
     } else if (state.fiche === 'actus') {

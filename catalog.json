@@ -55,13 +55,39 @@
       "soon": true,
       "accent": "#f0b44c",
       "onAccent": "#1a1203",
+      "prix": "Gratuit, sans compte",
       "banner": "covers/outer-reach-banniere.jpg",
       "focus": "55% 50%",
+      "poster": "",
+      "screenshots": []
+    },
+    {
+      "id": "dumpling-legends",
+      "repo": "Dumpling-Legends",
+      "name": "Dumpling Legends",
+      "subtitle": "Héros Dumplings à collectionner",
+      "tagline": "Un RPG de collection de héros Dumplings, pensé pour le mobile.",
+      "description": "RPG de collection de héros Dumplings pour navigateur, conçu en priorité pour les écrans mobiles en portrait. Pixel art HD dans un univers de fantasy asiatique, avec des héros chibi. Le jeu est en cours de développement.",
+      "tags": ["RPG", "Collection", "Fantasy", "Pixel art", "Mobile"],
+      "features": ["Pensé pour le mobile en portrait", "Pixel art HD, héros chibi", "Dans le navigateur", "En cours de développement"],
+      "status": "Bientôt",
+      "soon": true,
+      "accent": "#e3b04b",
+      "onAccent": "#2a1a05",
+      "prix": "À préciser",
+      "banner": "covers/dumpling-legends-banniere.jpg",
+      "focus": "50% 50%",
       "poster": "",
       "screenshots": []
     }
   ],
   "news": [
+    {
+      "date": "2026-11-28",
+      "game": "dumpling-legends",
+      "title": "Bientôt : Dumpling Legends",
+      "text": "Un RPG de collection de héros Dumplings pour navigateur, pensé pour le mobile en portrait, rejoint la boutique. Il est encore en développement : vous pouvez déjà le suivre."
+    },
     {
       "date": "2026-11-28",
       "game": "",

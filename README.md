@@ -35,6 +35,10 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 
 ## Dernières nouveautés
 
+### 28 novembre 2026 · Bientôt : Dumpling Legends
+
+- Un **RPG de collection de héros Dumplings**, pensé pour le mobile en portrait, rejoint la boutique. Il est encore en développement : vous pouvez déjà le **suivre** depuis sa fiche.
+
 ### 28 novembre 2026 · Soutenir le studio sur Ko-fi
 
 - Nos jeux restent **gratuits**. Un **don libre et facultatif** est possible sur notre page [Ko-fi](https://ko-fi.com/noctiloomstudio), aussi accessible depuis la boutique : barre latérale sur ordinateur, « À propos » puis « Communauté » sur tous les appareils.

@@ -29,7 +29,9 @@ Dernière mise à jour : 28 novembre 2026 (Claude).
 | Last Signal : `manifest.webmanifest`, `sw.js`, `noctiloom-pwa.js`, `icons/`, lignes `cp` de `pages.yml` | **Claude** | |
 | Last Signal : moteur, règles, interface, sauvegarde, `index.html`, `LICENSE` | **Propriétaire** | Interdits à l'IA |
 | Workflows `.github/workflows/*` de n'importe quel dépôt | **Propriétaire valide** | Annoncer ici toute modification avant de la faire |
-| **Outer Reach** (dépôt encore hors de l'organisation) | **Propriétaire** | Transfert à décider |
+| **Dumpling Legends** : code du jeu (branche `dev`) | **ChatGPT** (à confirmer par le propriétaire) | En développement ; le dépôt n'a pas encore d'`AGENTS.md` |
+| Dumpling Legends : fichiers d'installation (`sw.js`, `noctiloom-pwa.js`, `manifest.webmanifest`), fiche dans la boutique | **Claude** | |
+| **Outer Reach** et autres jeux encore hors de l'organisation | **Propriétaire** | Transferts annoncés le 28 nov. 2026 |
 | Comptes, secrets GitHub, liens externes (Discord, Ko-fi), décisions juridiques | **Propriétaire** | |
 
 ## 3. Tâches
@@ -80,7 +82,13 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 | ID | Tâche | Responsable | Statut | Notes |
 | --- | --- | --- | --- | --- |
-| T-040 | Outer Reach : transférer le dépôt dans l'organisation, activer Pages, ajouter le kit d'installation | Propriétaire puis Claude | À décider | Aujourd'hui seulement présenté dans « Prochainement » (aucun lien vers le jeu) |
+| T-040 | Outer Reach : transférer le dépôt dans l'organisation, activer Pages, ajouter le kit d'installation | Propriétaire puis Claude | En cours (transfert annoncé) | Aujourd'hui seulement présenté dans « Prochainement » (aucun lien vers le jeu). Après le transfert, Claude passe la fiche en « jouable » et ajoute le kit |
+| T-043 | Jeux de Vaekiel encore hors de l'organisation : lister ceux à transférer (Outer-Reach, et la copie de test Aetherium-7a072 ?) | Propriétaire | En cours | Pour **chaque** jeu transféré, Claude applique la liste de `FONCTIONNEMENT.md` section 3 (fiche dans le catalogue, kit d'installation, renvoi vers ce tableau dans ses consignes) et ajoute une ligne ici |
+| T-044 | Dumpling Legends : la page publiée affiche « v0.1.0 · DEV » et l'écran titre « v0.1.0 (Alpha) », alors que la règle est **aucun numéro de version affiché** | Propriétaire décide, ChatGPT applique | À décider | Acceptable pendant l'alpha ? À trancher avant la sortie. Pour cette raison, l'écran titre complet n'est pas utilisé dans la boutique |
+| T-045 | Dumpling Legends : le prototype est servi depuis la branche `dev` ; `main` ne contient que le `README.md`. Décider quand promouvoir sur `main`, puis ajouter le kit d'installation (service worker hors-ligne, `noctiloom-pwa.js`, icônes) | Propriétaire puis Claude | À décider | Un `manifest.webmanifest` existe déjà. Le workflow de publication n'a pas été examiné |
+| T-046 | Dumpling Legends : le bouton « Compte » est un **profil local** (un nom enregistré dans le navigateur). L'articuler avec les comptes cloud (T-020 à T-029) pour **ne pas créer deux systèmes de connexion** | ChatGPT et Claude | À faire | Ne pas ajouter de vraie connexion dans ce jeu avant T-024 |
+| T-047 | Dumpling Legends : le jeu est-il gratuit, sans compte ? Aujourd'hui la fiche affiche « Prix : à préciser » | Propriétaire | À décider | Champ `prix` du catalogue |
+| T-048 | Dumpling Legends : ajouter `AGENTS.md` avec le renvoi vers ce tableau, et de vraies captures d'écran pour sa fiche | Claude | À faire | Dès que la branche principale contient le jeu |
 | T-041 | Précharger des fichiers dans les `sw.js` pour un mode hors-ligne complet dès l'installation | Claude | À faire | Optimisation, pas urgente |
 | T-042 | Monter la version des actions GitHub (`checkout`, `setup-node`) : Node.js 20 est obsolète | Propriétaire valide | À faire | Touche les workflows |
 
@@ -93,6 +101,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 | T-102 | Interface sobre, sans animation, une page = un écran | 28 nov. 2026 | Vérifié de 320×568 à 1920×1080 et en paysage |
 | T-103 | Kit de jeu aligné sur la documentation : pas de numéro de version affiché | 28 nov. 2026 | Les tags `vX.Y.Z` ne servent qu'aux releases GitHub et à Discord |
 | T-104 | Test des Annales d'Aetherium : tolérance de 0,1 px | 28 nov. 2026 | Commit `cf91972`. Le scénario ne réapparaît plus, mais le contrôle reste rouge à cause de T-001 |
+| T-106 | Dumpling Legends ajouté à la boutique (onglet « Bientôt », fiche, recherche, nouveauté) | 28 nov. 2026 | Bannière recadrée sur les héros à partir de l'écran titre du jeu. Contenu de la fiche tiré du `README.md` du dépôt (rien d'inventé). Testé de 320×568 à 390×844. Non vérifié : le prix (voir T-047) |
 | T-105 | Signature : Noctiloom Studio seul dans les fichiers | 28 nov. 2026 | Reste l'ancien nom et l'ancienne adresse e-mail dans l'historique Git (non modifié) |
 
 ## 4. Décisions du propriétaire
@@ -110,5 +119,6 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-11-28 | Claude | Nouveau dépôt `Dumpling-Legends` repéré dans l'organisation et ajouté à la boutique (T-106). Points à clarifier ouverts : T-044 à T-048. Le propriétaire va transférer d'autres jeux de Vaekiel (T-040, T-043). ChatGPT : ne rien modifier dans `Dumpling-Legends` sans lire T-044 à T-046. |
 | 2026-11-28 | Claude | Création de ce fichier. Reprise de la liste Ko-fi / Discord / comptes. Message sur T-001 transmis par le propriétaire pour ChatGPT. |
 | 2026-11-28 | ChatGPT (relayé) | Demande de vérifier le test « Verify static game » : fait, résultat dans T-001 et dans `FONCTIONNEMENT.md`. |
