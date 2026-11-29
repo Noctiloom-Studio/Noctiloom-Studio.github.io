@@ -24,6 +24,8 @@ service cloud.firestore {
         && d.cle is string && d.cle == d.pseudo.lower()
         && d.couleur is string && d.couleur.size() <= 7
         && d.photo is string && d.photo.size() <= 60000
+        // photo : vide, ou petite image JPEG en « data: » (même contrôle que le site, pour les autres clients)
+        && (d.photo == '' || d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
         && d.cree is number && d.maj is number;
     }
 
@@ -34,7 +36,10 @@ service cloud.firestore {
       // Le pseudo choisi doit avoir été réservé par ce membre dans la même opération.
       allow create, update: if connecte() && request.auth.uid == uid
         && profilValide(request.resource.data)
-        && getAfter(/databases/$(database)/documents/pseudos/$(request.resource.data.cle)).data.uid == request.auth.uid;
+        && getAfter(/databases/$(database)/documents/pseudos/$(request.resource.data.cle)).data.uid == request.auth.uid
+        // Changement de pseudo : l'ancien doit être libéré dans la même opération (sinon on accumulerait des pseudos réservés).
+        && (resource == null || resource.data.cle == request.resource.data.cle
+            || !existsAfter(/databases/$(database)/documents/pseudos/$(resource.data.cle)));
       allow delete: if connecte() && request.auth.uid == uid;
     }
 
@@ -45,7 +50,9 @@ service cloud.firestore {
       allow create: if connecte()
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
-        && cle == cle.lower() && cle.size() >= 2 && cle.size() <= 20;
+        && cle == cle.lower() && cle.size() >= 2 && cle.size() <= 20
+        // Un pseudo ne se réserve qu'avec le profil qui le porte (même opération) : impossible d'en accaparer en masse.
+        && getAfter(/databases/$(database)/documents/profils/$(request.auth.uid)).data.cle == cle;
       allow update: if false;
       allow delete: if connecte() && resource.data.uid == request.auth.uid;
     }
@@ -159,7 +166,8 @@ service cloud.firestore {
                && request.resource.data.n == resource.data.n + 1
                && request.resource.data.n <= 300)
             : (request.resource.data.jour == jourActuel() && request.resource.data.n == 1));
-      allow delete: if connecte() && request.auth.uid == uid;
+      // Pas de suppression par le membre : sinon il pourrait effacer son compteur pour le remettre à zéro.
+      allow delete: if false;
     }
 
     // Limitation des demandes d'amis : même principe que « limites » (3 secondes entre deux demandes, 50 par jour).
@@ -185,7 +193,7 @@ service cloud.firestore {
                && request.resource.data.n == resource.data.n + 1
                && request.resource.data.n <= 50)
             : (request.resource.data.jour == jourActuel() && request.resource.data.n == 1));
-      allow delete: if connecte() && request.auth.uid == uid;
+      allow delete: if false;   // voir « limites » : un compteur ne se supprime pas
     }
 
     // Membres bloqués : liste privée.

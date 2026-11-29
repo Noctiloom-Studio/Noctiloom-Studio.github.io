@@ -170,8 +170,8 @@
         var d = r[0], lot = f.writeBatch(s.db);
         lot.delete(f.doc(s.db, 'profils', uid));
         lot.delete(f.doc(s.db, 'succes', uid));
-        lot.delete(f.doc(s.db, 'limites', uid));
-        lot.delete(f.doc(s.db, 'limitesAmis', uid));
+        // Les compteurs « limites » et « limitesAmis » ne se suppriment pas (sinon on pourrait les remettre à zéro) : ils ne contiennent
+        // qu'une heure et des nombres, rattachés à un identifiant qui n'existe plus.
         if (d.exists() && d.data().cle) lot.delete(f.doc(s.db, 'pseudos', d.data().cle));
         r[1].forEach(function (a) { lot.delete(a.ref); });   // amitiés et demandes
         r[2].forEach(function (b) { lot.delete(b.ref); });   // membres bloqués
