@@ -68,7 +68,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 | --- | --- | --- | --- | --- |
 | T-020 | Choisir le service. Avis de Claude : **Firebase (offre Spark)** : sans carte bancaire, 50 000 utilisateurs actifs par mois, Firestore 1 Go (50 000 lectures et 20 000 écritures par jour). Supabase gratuit est mis en pause après 1 semaine d'inactivité | Propriétaire | **Décidé : Firebase (29 nov. 2026)** | |
 | T-021 | Choisir le mode de connexion (avis de Claude : Google seul, sans mot de passe) et confirmer que le compte reste **facultatif** | Propriétaire | **Décidé : Google seul, compte facultatif (29 nov. 2026)** | |
-| T-022 | Créer le projet au nom du studio, activer la connexion et la base, autoriser seulement `noctiloom-studio.github.io` et `localhost` | Propriétaire | À faire | T-004, T-020, T-021 |
+| T-022 | Créer le projet au nom du studio, activer la connexion et la base, autoriser seulement `noctiloom-studio.github.io` et `localhost` | Propriétaire | **En cours (29 nov. 2026)** | T-004, T-020, T-021 |
 | T-023 | Règles de sécurité de la base (chaque joueur n'accède qu'à ses données, taille limitée) et leurs tests | Claude | À faire | T-022 |
 | T-024 | Module commun : **version locale faite** (`noctiloom-profil.js` : profil, succès, sauvegarde par fichier ; voir T-108). Reste la partie en ligne (connexion, enregistrer, charger) dans le même module | Claude | En cours | T-022 pour la partie en ligne |
 | T-025 | Contrat de **succès** v1 défini et documenté en tête de `noctiloom-profil.js` (clés `noctiloom:profil` et `noctiloom:succes`). Reste : sauvegarde en ligne, versions et conflits entre appareils. ChatGPT valide côté jeu | Claude puis ChatGPT | En cours | T-022 |
