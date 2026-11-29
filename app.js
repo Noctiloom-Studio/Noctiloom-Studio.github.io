@@ -557,11 +557,14 @@
   function ouvrirMenuProfil(bouton) {
     const p = NP.obtenir();
     const lien = (onglet, titre, edit) => `<a role="menuitem" href="#/profil" data-go="${onglet}"${edit ? ' data-edit="1"' : ''}>${titre}</a>`;
+    const C = window.NoctiloomCompte;
+    const en = C ? C.etat().connecte : false;
+    const compte = C ? (en ? '<button type="button" role="menuitem" data-act="deconnecter">Se déconnecter</button>' : '<button type="button" role="menuitem" data-act="connecter">Se connecter avec Google</button>') : '';
     menuP.innerHTML = p
-      ? `<div class="mp-tete">${avatarHtml(p, false)}<div><strong>${esc(p.pseudo)}</strong><small>Profil sur cet appareil</small></div></div>
-         ${lien('profil', 'Modifier mon profil', true)}${lien('succes', 'Mes succès')}${lien('amis', 'Amis')}${lien('tchat', 'Tchat')}${lien('donnees', 'Mes données')}`
+      ? `<div class="mp-tete">${avatarHtml(p, false)}<div><strong>${esc(p.pseudo)}</strong><small>${en ? 'Compte en ligne connecté' : 'Profil sur cet appareil'}</small></div></div>
+         ${lien('profil', 'Modifier mon profil', true)}${lien('succes', 'Mes succès')}${lien('amis', 'Amis')}${lien('tchat', 'Tchat')}${lien('donnees', 'Mes données')}${compte}`
       : `<div class="mp-tete"><div><strong>Pas encore de profil</strong><small>Facultatif et gratuit</small></div></div>
-         ${lien('profil', 'Créer mon profil')}${lien('succes', 'Mes succès')}`;
+         ${lien('profil', 'Créer mon profil')}${lien('succes', 'Mes succès')}${compte}`;
     if (bouton) {
       const r = bouton.getBoundingClientRect();
       menuP.style.top = Math.round(r.bottom + 8) + 'px';
@@ -583,6 +586,7 @@
     });
   });
   menuP.addEventListener('click', (e) => {
+    if (e.target.closest('[data-act]')) { fermerMenuProfil(); return; }   // l'action elle-même est traitée plus bas
     const a = e.target.closest('[data-go]');
     if (!a) return;
     state.profil = a.dataset.go; demandeEdition = !!a.dataset.edit;
@@ -597,6 +601,70 @@
   let largeurMenu = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth !== largeurMenu) { largeurMenu = window.innerWidth; fermerMenuProfil(); } });
   window.addEventListener('noctiloom:succes', majAvatar);
+  window.addEventListener('noctiloom:profil', majAvatar);
+
+  /* ---------- Compte en ligne (connexion Google facultative) ---------- */
+  const NC = window.NoctiloomCompte;
+  let messageCompte = '';          // dernier message (erreur de connexion, de pseudo…) affiché dans le bloc « Compte en ligne »
+  let profilRafraichir = null;     // redessine la page Profil quand l'état du compte change
+  let invitationFaite = false;     // on ne propose la création du profil qu'une fois par visite
+
+  const raisons = {
+    'pseudo-pris': 'Ce pseudo est déjà pris par un autre membre : choisissez-en un autre dans « Modifier le profil ». Vos données restent sur cet appareil en attendant.',
+    bloque: 'La fenêtre de connexion a été bloquée par le navigateur. Autorisez les fenêtres surgissantes pour ce site puis réessayez.',
+    domaine: 'Ce site n\'est pas autorisé pour la connexion Google. Prévenez le studio.',
+    erreur: 'La connexion ou la synchronisation a échoué. Vérifiez votre connexion internet puis réessayez.'
+  };
+
+  function compteHtml() {
+    if (!NC) return '<div class="box"><h4>Compte en ligne</h4><p>Indisponible pour le moment.</p></div>';
+    const e = NC.etat();
+    const msg = messageCompte ? `<p class="err" role="alert">${esc(messageCompte)}</p>` : '';
+    if (!e.connecte) {
+      return `<div class="box compte"><h4>Compte en ligne</h4>
+        <p>Facultatif et gratuit. Connectez-vous avec Google pour retrouver votre profil et vos succès sur tous vos appareils. Votre adresse e-mail est conservée par le service de connexion pour reconnaître votre compte ; elle n'est jamais montrée aux autres membres.</p>
+        <p class="act"><button class="btn primary" type="button" data-act="connecter">Se connecter avec Google</button></p>${msg}</div>`;
+    }
+    const etatTxt = e.synchro === 'en-cours' ? 'Synchronisation en cours…'
+      : e.synchro === 'ok' ? `Synchronisé à ${new Date(e.derniere).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+      : e.synchro === 'erreur' ? 'Dernière synchronisation en échec' : '';
+    const err = e.erreur && raisons[e.erreur] ? `<p class="err" role="alert">${esc(raisons[e.erreur])}</p>` : msg;
+    return `<div class="box compte"><h4>Compte en ligne</h4>
+      <p>Connecté. Votre profil et vos succès se synchronisent avec votre compte. <span class="dim">${esc(etatTxt)}</span></p>
+      <p class="act"><button class="btn" type="button" data-act="sync">Synchroniser maintenant</button> <button class="btn" type="button" data-act="deconnecter">Se déconnecter</button></p>${err}</div>`;
+  }
+
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-act]');
+    if (!b || !NC) return;
+    const act = b.dataset.act;
+    if (act === 'connecter') {
+      messageCompte = '';
+      NC.connecter().then((r) => {
+        if (!r.ok && r.raison !== 'annule') {
+          messageCompte = raisons[r.raison] || raisons.erreur;
+          state.profil = 'profil'; if ((location.hash || '') !== '#/profil') location.hash = '#/profil'; else if (profilRafraichir) profilRafraichir();
+        }
+      });
+    } else if (act === 'deconnecter') {
+      messageCompte = ''; NC.deconnecter();
+    } else if (act === 'sync') {
+      messageCompte = ''; NC.synchroniser();
+    }
+  });
+
+  window.addEventListener('noctiloom:compte', () => {
+    if (!NC) return;
+    majAvatar();
+    const e = NC.etat();
+    // Première connexion sans profil ni sur l'appareil ni en ligne : on propose d'en créer un.
+    if (e.connecte && e.besoinProfil && !NP.obtenir() && !invitationFaite) {
+      invitationFaite = true; state.profil = 'profil'; demandeEdition = true;
+      if ((location.hash || '') === '#/profil') route(); else location.hash = '#/profil';
+      return;
+    }
+    if (profilRafraichir && (location.hash || '') === '#/profil' && !$('#form-profil')) profilRafraichir();
+  });
   // Jeux qui déclarent des succès dans le catalogue.
   const jeuxAvecSucces = () => cat.games.filter((g) => Array.isArray(g.succes) && g.succes.length);
   const totalSucces = () => {
@@ -637,6 +705,7 @@
       <div class="panel scroll" id="panel"></div>
     </div></div>`;
     let edition = demandeEdition; demandeEdition = false;
+    profilRafraichir = () => { if (!$('#form-profil')) montrer(); };
     let jeuSucces = '';
 
     const montrer = () => {
@@ -694,7 +763,8 @@
             <div><strong>${favs().length}</strong><span>Favoris et suivis</span></div>
           </div>
           <div class="acts"><button class="btn" type="button" id="modifier">Modifier le profil</button></div>
-        </div>`;
+        </div>
+        ${compteHtml()}`;
       $('#modifier').addEventListener('click', () => { edition = true; montrer(); });
     };
 
@@ -728,7 +798,7 @@
     const montrerBientot = (panel, p, titre, texte) => {
       panel.innerHTML = `<div class="box formbox"><h4>${esc(titre)} : bientôt</h4>
         <p>${esc(texte)}</p>
-        <p style="margin-top:8px">Cette fonction demande un <strong>compte en ligne gratuit</strong>, qui n'est pas encore ouvert. ${p ? 'Votre profil actuel (pseudo, couleur, photo, succès) sera rattaché à votre compte à ce moment-là.' : 'Vous pouvez déjà créer votre profil : il sera rattaché à votre compte à ce moment-là.'}</p>
+        <p style="margin-top:8px">Cette fonction arrive bientôt et demandera de vous <strong>connecter avec Google</strong> (compte en ligne gratuit et facultatif). ${p ? 'Vous pouvez déjà vous connecter depuis « Mon profil » : votre profil et vos succès seront alors gardés en ligne.' : 'Vous pouvez déjà créer votre profil, puis vous connecter.'}</p>
         ${p ? '' : '<p class="act"><button class="btn primary" type="button" id="aller-profil">Créer mon profil</button></p>'}
       </div>`;
       const a = $('#aller-profil'); if (a) a.addEventListener('click', () => { state.profil = 'profil'; montrer(); $$('#tabs .tab').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === 'profil'))); });
@@ -743,8 +813,19 @@
           <p class="msg" id="msg" role="status"></p></div>
         <div class="box"><h4>Tout effacer</h4><p>Supprime le profil et les succès de cet appareil. Cette action est définitive ; les favoris de la bibliothèque ne sont pas touchés.</p>
           <p class="act"><button class="btn" type="button" id="eff">Effacer mes données</button></p></div>
-        <div class="box"><h4>Sauvegarde en ligne</h4><p>Une connexion gratuite et facultative, pour retrouver vos progrès sur tous vos appareils, est prévue. D'ici là, tout reste sur cet appareil.</p></div>
+        ${compteHtml()}
+        ${NC && NC.etat().connecte ? `<div class="box"><h4>Supprimer mon compte en ligne</h4><p>Supprime votre profil, votre pseudo et vos succès en ligne, puis votre connexion Google associée. Les données de cet appareil sont conservées. Cette action est définitive.</p>
+          <p class="act"><button class="btn" type="button" id="sup-compte">Supprimer mon compte en ligne</button></p><p class="msg" id="msg-sup" role="status"></p></div>` : ''}
       </div>`;
+      const sup = $('#sup-compte');
+      if (sup) sup.addEventListener('click', () => {
+        if (sup.dataset.sur !== '1') { sup.dataset.sur = '1'; sup.textContent = 'Confirmer : supprimer mon compte'; return; }
+        sup.disabled = true;
+        NC.supprimerCompte().then((r) => {
+          if (r.ok) { messageCompte = ''; montrer(); $('#panel').insertAdjacentHTML('afterbegin', '<p class="msg">Compte en ligne supprimé.</p>'); }
+          else { sup.disabled = false; $('#msg-sup').textContent = 'La suppression a échoué (' + (r.raison || 'erreur') + '). Reconnectez-vous puis réessayez.'; }
+        });
+      });
       const msg = $('#msg');
       $('#exp').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(NP.exporter(), null, 2)], { type: 'application/json' });
@@ -766,8 +847,12 @@
       const eff = $('#eff');
       eff.addEventListener('click', () => {
         if (eff.dataset.sur !== '1') { eff.dataset.sur = '1'; eff.textContent = 'Confirmer : tout effacer'; return; }
-        NP.supprimerTout(); edition = false; montrer();
-        $('#panel').insertAdjacentHTML('afterbegin', '<p class="msg">Données effacées.</p>');
+        // Connecté, l'effacement local serait aussitôt refait depuis le compte : on se déconnecte d'abord.
+        const fin = () => {
+          NP.supprimerTout(); edition = false; montrer();
+          $('#panel').insertAdjacentHTML('afterbegin', '<p class="msg">Données de cet appareil effacées.</p>');
+        };
+        if (NC && NC.etat().connecte) NC.deconnecter().then(fin); else fin();
       });
     };
 
@@ -845,6 +930,7 @@
     .then((r) => r.json())
     .then((data) => {
       cat = data;
+      if (NC) NC.init();
       majAvatar();
       if (lienSur(cat.discord)) { const d = $('#discord-link'); d.href = cat.discord; d.hidden = false; }
       if (lienSur(cat.kofi)) { const k = $('#kofi-link'); k.href = cat.kofi; k.hidden = false; }

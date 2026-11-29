@@ -2,19 +2,21 @@
    Tous les jeux et la boutique sont servis depuis la même adresse (noctiloom-studio.github.io) :
    ils partagent donc le même stockage local du navigateur. Un profil créé dans la boutique est
    immédiatement connu des jeux, et un succès débloqué dans un jeu apparaît dans la boutique.
-   Aucune donnée ne quitte l'appareil. Une sauvegarde en ligne (facultative) viendra plus tard :
-   ce module en sera la seule porte d'entrée, les jeux n'auront pas à changer.
+   Les données restent sur l'appareil. Si le joueur se connecte (module noctiloom-compte.js, facultatif),
+   ce même module les synchronise avec son compte en ligne : les jeux n'ont rien à changer.
 
    Contrat de stockage (version 1) :
-     noctiloom:profil  -> { v: 1, pseudo, couleur, cree, photo }     (cree : horodatage en millisecondes ;
-                                                                      photo : petite image JPEG en « data: », facultative)
+     noctiloom:profil  -> { v: 1, pseudo, couleur, cree, maj, photo }  (cree et maj : horodatages en millisecondes ;
+                                                                        photo : petite image JPEG en « data: », facultative)
      noctiloom:succes  -> { "<id-du-jeu>": { "<id-du-succes>": horodatage } }
 
    Utilisation dans un jeu :
      <script src="noctiloom-profil.js"></script>
      NoctiloomProfil.debloquer('aetherium', 'premiere-victoire');   // true si c'est la première fois
    Les identifiants du jeu et des succès : minuscules, chiffres, tirets (« a-z 0-9 - _ »), 48 signes au plus.
-   Le titre et la description de chaque succès sont déclarés dans catalog.json (champ « succes » du jeu). */
+   Le titre et la description de chaque succès sont déclarés dans catalog.json (champ « succes » du jeu).
+
+   Événements envoyés sur window : « noctiloom:succes » (succès modifiés) et « noctiloom:profil » (profil modifié). */
 (function (global) {
   'use strict';
 
@@ -27,11 +29,14 @@
   function lire(cle) { try { var v = localStorage.getItem(cle); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function ecrire(cle, val) { try { localStorage.setItem(cle, JSON.stringify(val)); return true; } catch (e) { return false; } }
   function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) { /* ignoré */ } }
-  function prevenir() { try { global.dispatchEvent(new CustomEvent('noctiloom:succes')); } catch (e) { /* ignoré */ } }
+  function prevenir(nom) { try { global.dispatchEvent(new CustomEvent(nom || 'noctiloom:succes')); } catch (e) { /* ignoré */ } }
 
   // 2 à 20 signes : lettres, chiffres, espaces, tiret, tiret bas, point, apostrophe.
+  // Refusés : un nom fait uniquement de points, ou de la forme « __nom__ » (réservés par la base en ligne).
   function pseudoValide(p) {
-    return typeof p === 'string' && /^[\p{L}\p{N} ._'-]{2,20}$/u.test(p.trim());
+    if (typeof p !== 'string') return false;
+    var t = p.trim();
+    return /^[\p{L}\p{N} ._'-]{2,20}$/u.test(t) && !/^\.+$/.test(t) && !/^__.*__$/.test(t);
   }
 
   // Photo de profil : uniquement une petite image JPEG déjà réduite par la boutique (carré de 192 px), 60 000 signes au plus.
@@ -42,22 +47,33 @@
   function obtenir() {
     var p = lire(CLE_PROFIL);
     if (!p || p.v !== 1 || !pseudoValide(p.pseudo)) return null;
-    return { pseudo: p.pseudo.trim(), couleur: COULEURS.indexOf(p.couleur) >= 0 ? p.couleur : COULEURS[0], cree: Number(p.cree) || Date.now(), photo: photoValide(p.photo) ? p.photo : '' };
+    return {
+      pseudo: p.pseudo.trim().replace(/\s+/g, ' '),
+      couleur: COULEURS.indexOf(p.couleur) >= 0 ? p.couleur : COULEURS[0],
+      cree: Number(p.cree) || Date.now(),
+      maj: Number(p.maj) || 0,
+      photo: photoValide(p.photo) ? p.photo : ''
+    };
   }
 
   // Crée ou modifie le profil. Renvoie null si le pseudo est refusé.
-  function enregistrer(champs) {
+  // options.silencieux : n'envoie pas l'événement (utilisé par la synchronisation) ; options.maj : date à conserver.
+  function enregistrer(champs, options) {
     if (!champs || !pseudoValide(champs.pseudo)) return null;
+    options = options || {};
     var ancien = obtenir();
     var p = {
       v: 1,
       pseudo: champs.pseudo.trim().replace(/\s+/g, ' '),
       couleur: COULEURS.indexOf(champs.couleur) >= 0 ? champs.couleur : COULEURS[0],
-      cree: ancien ? ancien.cree : Date.now(),
+      cree: Number(champs.cree) > 0 ? Number(champs.cree) : (ancien ? ancien.cree : Date.now()),
+      maj: options.maj ? Number(options.maj) : Date.now(),
       // photo : absente = on garde l'ancienne ; chaîne vide = on la retire ; sinon image JPEG réduite (voir photoValide)
       photo: champs.photo === undefined ? (ancien ? ancien.photo : '') : (photoValide(champs.photo) ? champs.photo : '')
     };
-    return ecrire(CLE_PROFIL, p) ? p : null;
+    if (!ecrire(CLE_PROFIL, p)) return null;
+    if (!options.silencieux) prevenir('noctiloom:profil');
+    return p;
   }
 
   function tous() {
@@ -78,19 +94,18 @@
     return true;
   }
 
-  function supprimerProfil() { effacer(CLE_PROFIL); }
-  function supprimerTout() { effacer(CLE_PROFIL); effacer(CLE_SUCCES); prevenir(); }
+  function supprimerProfil() { effacer(CLE_PROFIL); prevenir('noctiloom:profil'); }
+  function supprimerTout() { effacer(CLE_PROFIL); effacer(CLE_SUCCES); prevenir(); prevenir('noctiloom:profil'); }
 
   // Sauvegarde sous forme d'objet (la boutique en fait un fichier à télécharger).
   function exporter() {
     return { noctiloom: 'profil', v: 1, profil: obtenir(), succes: tous() };
   }
 
-  // Restaure une sauvegarde après contrôle strict. Renvoie le nombre de succès retenus, ou -1 si le fichier est refusé.
-  function importer(donnees) {
-    if (!donnees || donnees.noctiloom !== 'profil' || donnees.v !== 1) return -1;
+  // Contrôle strict d'un ensemble de succès venant de l'extérieur (fichier, compte en ligne).
+  function nettoyer(brut) {
     var propre = {}, n = 0, jeux = 0;
-    var brut = donnees.succes && typeof donnees.succes === 'object' ? donnees.succes : {};
+    brut = brut && typeof brut === 'object' ? brut : {};
     Object.keys(brut).forEach(function (j) {
       if (!ID.test(j) || jeux >= 50 || !brut[j] || typeof brut[j] !== 'object') return;
       var liste = {}, k = 0;
@@ -100,16 +115,32 @@
       });
       if (k) { propre[j] = liste; n += k; jeux++; }
     });
-    if (donnees.profil && !enregistrer(donnees.profil)) return -1;
-    // Fusion : on garde la date la plus ancienne si un succès existe déjà.
-    var actuel = tous();
+    return { donnees: propre, nombre: n };
+  }
+
+  // Fusionne des succès extérieurs avec les succès locaux (on garde la date la plus ancienne).
+  // Renvoie l'ensemble fusionné, ou null si l'écriture a échoué. Sans événement si « silencieux ».
+  function fusionner(exterieur, silencieux) {
+    var propre = nettoyer(exterieur).donnees;
+    var actuel = tous(), change = false;
     Object.keys(propre).forEach(function (j) {
       actuel[j] = actuel[j] || {};
       Object.keys(propre[j]).forEach(function (id) {
-        actuel[j][id] = actuel[j][id] ? Math.min(actuel[j][id], propre[j][id]) : propre[j][id];
+        var v = actuel[j][id] ? Math.min(actuel[j][id], propre[j][id]) : propre[j][id];
+        if (actuel[j][id] !== v) { actuel[j][id] = v; change = true; }
       });
     });
-    if (!ecrire(CLE_SUCCES, actuel)) return -1;
+    if (change && !ecrire(CLE_SUCCES, actuel)) return null;
+    if (change && !silencieux) prevenir();
+    return actuel;
+  }
+
+  // Restaure une sauvegarde après contrôle strict. Renvoie le nombre de succès retenus, ou -1 si le fichier est refusé.
+  function importer(donnees) {
+    if (!donnees || donnees.noctiloom !== 'profil' || donnees.v !== 1) return -1;
+    var n = nettoyer(donnees.succes).nombre;
+    if (donnees.profil && !enregistrer(donnees.profil)) return -1;
+    if (fusionner(donnees.succes, true) === null) return -1;
     prevenir();
     return n;
   }
@@ -123,6 +154,7 @@
     succes: succes,
     tous: tous,
     debloquer: debloquer,
+    fusionner: fusionner,
     supprimerProfil: supprimerProfil,
     supprimerTout: supprimerTout,
     exporter: exporter,

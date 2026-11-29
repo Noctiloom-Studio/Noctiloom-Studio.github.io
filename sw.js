@@ -2,11 +2,11 @@
    La boutique est à la racine du domaine : il ne doit toucher ni aux pages des jeux
    (dépôts voisins) ni à leurs caches. */
 const PREFIXE = 'noctiloom-boutique-';
-const CACHE = PREFIXE + 'v4';
-const CORE = ['./', 'index.html', 'style.css', 'app.js', 'noctiloom-profil.js', 'icon.svg', 'catalog.json'];
+const CACHE = PREFIXE + 'v5';
+const CORE = ['./', 'index.html', 'style.css', 'app.js', 'noctiloom-profil.js', 'noctiloom-compte.js', 'icon.svg', 'catalog.json'];
 
 // Fichiers qui appartiennent réellement à la boutique.
-const PROPRES = ['/', '/index.html', '/style.css', '/app.js', '/noctiloom-profil.js', '/icon.svg', '/catalog.json', '/manifest.webmanifest'];
+const PROPRES = ['/', '/index.html', '/style.css', '/app.js', '/noctiloom-profil.js', '/noctiloom-compte.js', '/icon.svg', '/catalog.json', '/manifest.webmanifest'];
 const estProprio = (url) => PROPRES.includes(url.pathname) || url.pathname.startsWith('/covers/');
 
 // Installation : mise en cache des fichiers de base (toujours redemandés au serveur).

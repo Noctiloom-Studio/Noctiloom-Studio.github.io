@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// Règles de sécurité de la base en ligne Noctiloom Studio (Firestore).
+// À copier dans la console Firebase : Firestore Database > Règles > Publier.
+// Principe : tout est interdit sauf ce qui est écrit ici. Seuls les membres connectés (compte Google)
+// ont accès, et chacun ne peut écrire que ses propres données.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connecte() {
+      return request.auth != null;
+    }
+
+    // Profil public d'un membre : lisible par les membres connectés (recherche d'amis), modifiable par lui seul.
+    function profilValide(d) {
+      return d.keys().hasOnly(['pseudo', 'cle', 'couleur', 'photo', 'cree', 'maj'])
+        && d.pseudo is string && d.pseudo.size() >= 2 && d.pseudo.size() <= 20
+        && d.cle is string && d.cle == d.pseudo.lower()
+        && d.couleur is string && d.couleur.size() <= 7
+        && d.photo is string && d.photo.size() <= 60000
+        && d.cree is number && d.maj is number;
+    }
+
+    match /profils/{uid} {
+      allow read: if connecte();
+      // Le pseudo choisi doit avoir été réservé par ce membre dans la même opération.
+      allow create, update: if connecte() && request.auth.uid == uid
+        && profilValide(request.resource.data)
+        && getAfter(/databases/$(database)/documents/pseudos/$(request.resource.data.cle)).data.uid == request.auth.uid;
+      allow delete: if connecte() && request.auth.uid == uid;
+    }
+
+    // Un pseudo = un seul membre. Réservation impossible si le pseudo existe déjà.
+    match /pseudos/{cle} {
+      allow read: if connecte();
+      allow create: if connecte()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && cle == cle.lower() && cle.size() >= 2 && cle.size() <= 20;
+      allow update: if false;
+      allow delete: if connecte() && resource.data.uid == request.auth.uid;
+    }
+
+    // Succès : visibles et modifiables par leur propriétaire seulement.
+    match /succes/{uid} {
+      allow read, delete: if connecte() && request.auth.uid == uid;
+      allow create, update: if connecte() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['jeux', 'maj'])
+        && request.resource.data.jeux is map && request.resource.data.jeux.size() <= 50
+        && request.resource.data.maj is number;
+    }
+
+    // Tout le reste est interdit.
+    match /{autre=**} {
+      allow read, write: if false;
+    }
+  }
+}
