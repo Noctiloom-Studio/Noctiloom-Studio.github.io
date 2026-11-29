@@ -28,7 +28,7 @@
     appId: '1:700434807824:web:9347eb6ef0eea3365a5e95'
   };
   var BASE = 'https://www.gstatic.com/firebasejs/10.14.1/';
-  var CLE_RECAPTCHA = '6LeDojguAAAAALXqOjEsmqpdzq-dqNgxRCG5jZf_';   // clé de SITE reCAPTCHA v3 (publique) ; la clé secrète reste dans la console Firebase
+  var CLE_RECAPTCHA = '6LeDojguAAAAALXqOjEsmqpdzq-dqNgxRCG5jZf_';   // clé de SITE Fraud Defense / reCAPTCHA Enterprise (publique) ; aucune clé secrète n'est nécessaire
   var CLE_ETAT = 'noctiloom:compte';   // « 1 » : le joueur s'est connecté sur cet appareil
   var CLE_UID = 'noctiloom:compte-uid';   // compte auquel appartiennent les données locales (évite de mélanger deux comptes sur un appareil)
 
@@ -52,12 +52,12 @@
       import(BASE + 'firebase-app.js'),
       import(BASE + 'firebase-auth.js'),
       import(BASE + 'firebase-firestore.js'),
-      // App Check (reCAPTCHA v3) : prouve que les requêtes viennent bien de la boutique. S'il ne se charge pas, on continue sans.
+      // App Check (Fraud Defense, ex-reCAPTCHA Enterprise) : prouve que les requêtes viennent bien de la boutique. S'il ne se charge pas, on continue sans.
       import(BASE + 'firebase-app-check.js').catch(function () { return null; })
     ]).then(function (m) {
       var app = m[0].initializeApp(CONFIG);
       if (m[3]) {
-        try { m[3].initializeAppCheck(app, { provider: new m[3].ReCaptchaV3Provider(CLE_RECAPTCHA), isTokenAutoRefreshEnabled: true }); } catch (e) { /* sans App Check */ }
+        try { m[3].initializeAppCheck(app, { provider: new m[3].ReCaptchaEnterpriseProvider(CLE_RECAPTCHA), isTokenAutoRefreshEnabled: true }); } catch (e) { /* sans App Check */ }
       }
       var r = { a: m[1], f: m[2], auth: m[1].getAuth(app), db: m[2].getFirestore(app) };
       r.a.onAuthStateChanged(r.auth, function (u) {

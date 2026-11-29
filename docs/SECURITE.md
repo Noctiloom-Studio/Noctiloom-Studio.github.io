@@ -20,7 +20,7 @@ Portée : `firestore.rules`, `noctiloom-compte.js`, `noctiloom-profil.js`, les �
 - **Succès** : privés, et partagés aux amis seulement si le membre a activé le partage et que l'amitié est acceptée.
 - **Tchat** : lisible et écrivable seulement entre amis acceptés, avec déclaration d'âge ; un message ne s'écrit qu'avec la mise à jour du compteur, avec un identifiant unique par compteur (pas de rafale dans une même opération) ; durée de vie 8 jours au plus, modification interdite, suppression de ses seuls messages.
 - **Affichage (XSS)** : tout texte venant d'un autre membre (pseudo, message) est échappé avant d'entrer dans la page ; les couleurs sont limitées à la palette ; les photos des autres membres sont revalidées avant affichage ; les liens du catalogue ne sont acceptés qu'en `https://`.
-- **App Check (reCAPTCHA v3)** : code ajouté le 29 nov. 2026 (clé de site publique dans le module). **Mode surveillance d'abord** ; l'exigence (« Appliquer » pour Firestore) n'est à activer qu'après vérification des statistiques.
+- **App Check (Fraud Defense, ex-reCAPTCHA Enterprise)** : code ajouté le 29 nov. 2026 (clé de site publique dans le module ; le fournisseur « reCAPTCHA » classique est obsolète et n'a pas pu être configuré). **Mode surveillance d'abord** ; l'exigence (« Appliquer » pour Firestore) n'est à activer qu'après vérification des statistiques.
 - **Aucune clé secrète dans le dépôt** : la configuration web Firebase est publique par conception.
 - **Un autre compte ne reprend pas les données locales** du précédent (identifiant de compte mémorisé, retrait à la déconnexion).
 
