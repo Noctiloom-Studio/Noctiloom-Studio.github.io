@@ -44,14 +44,14 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 | ID | Tâche | Responsable | Statut | Notes |
 | --- | --- | --- | --- | --- |
-| T-001 | Aetherium : le test « Verify static game » échoue au scénario onboarding (`tests/onboarding-browser-smoke.mjs` ligne 154, `showPopover` levant `NotSupportedError`) | ChatGPT | **Bloqué** | Correctif `7054938` et régression Chromium `bcd1ba7` publiés le 29 nov. 2026 ; attente de trois envois verts après correctif. Assertions conservées. |
+| T-001 | Aetherium : le test « Verify static game » échoue au scénario onboarding (`tests/onboarding-browser-smoke.mjs` ligne 154, `showPopover` levant `NotSupportedError`) | ChatGPT | **Fait** | 29 nov. 2026 — `7054938` protège l'ouverture du popover ; `bcd1ba7` ajoute un test de régression sans assouplir les assertions ; trois envois consécutifs au vert (`7054938`, `bcd1ba7`, `b25c191`). |
 | T-002 | Fournir le **lien d'invitation Discord permanent** (n'expire jamais, sans limite d'utilisation) | Propriétaire | Bloqué | Puis Claude le renseigne dans `catalog.json` (champ `discord`) : le bouton apparaîtra tout seul |
 | T-003 | Ajouter le secret `DISCORD_WEBHOOK` dans chaque dépôt de jeu (jamais dans un fichier) | Propriétaire | À faire | Ensuite Claude teste avec un tag `vX.Y.Z` |
 | T-004 | 2FA du compte GitHub NoctiloomStudio **faite** et **exigée pour toute l'organisation Noctiloom-Studio le 29 nov. 2026** (l'ancien compte Vaekiel, sans 2FA, en a été retiré). 2FA du compte Google du studio **activée** (déclaré par le propriétaire, non vérifié par Claude) | Propriétaire | Fait | Prérequis avant d'avoir des comptes de joueurs : T-022 peut démarrer |
 | T-005 | Aetherium : de **vraies captures d'écran** pour l'onglet « Captures » de sa fiche | Claude | À faire | À prendre depuis le jeu en ligne, 3 à 5 écrans variés, dans `covers/`, puis `screenshots` dans `catalog.json` |
 | T-006 | Last Signal : une **vraie icône** (192×192 et 512×512, PNG) à la place de la lune provisoire | Propriétaire | À faire | Image à fournir ; Claude l'intègre dans `icons/` |
 | T-007 | Aetherium : régler le doublon `docs/ECONOMY-AUDIT.md` / `docs/economy-audit.md` | ChatGPT | **Fait** | 29 nov. 2026 — Contenus différents : renommage sans perte de `ECONOMY-AUDIT.md` en `economy-audit-p0.md` ; autre audit conservé. Commits `b25c191` (main), `0cb168f` (dev), deux SHA de contenu inchangés et arbres vérifiés. |
-| T-008 | Aetherium : le contrôle « Development sandbox checks » de la branche `dev` échoue sur ses six derniers envois | ChatGPT | En cours | Cause non examinée. Annoncer ici avant de toucher à un workflow  — ChatGPT, 29 nov. 2026. |
+| T-008 | Aetherium : le contrôle « Development sandbox checks » de la branche `dev` échoue sur ses six derniers envois | ChatGPT | **Bloqué** | Correctif test `0b0391b` sur dev : groupe Aventures et illustrations actualisés ; contrôle GitHub Actions en attente. Aucun workflow modifié. |
 
 ### 3.2 Ko-fi et Discord
 
@@ -72,7 +72,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 | T-023 | Règles de sécurité de la base (chaque joueur n'accède qu'à ses données, taille limitée) et leurs tests | Claude | À faire | T-022 |
 | T-024 | Module commun : **version locale faite** (`noctiloom-profil.js` : profil, succès, sauvegarde par fichier ; voir T-108). Reste la partie en ligne (connexion, enregistrer, charger) dans le même module | Claude | En cours | T-022 pour la partie en ligne |
 | T-025 | Contrat de **succès** v1 défini et documenté en tête de `noctiloom-profil.js` (clés `noctiloom:profil` et `noctiloom:succes`). Reste : sauvegarde en ligne, versions et conflits entre appareils. ChatGPT valide côté jeu | Claude puis ChatGPT | En cours | T-022 |
-| T-026 | Aetherium : intégration en prototype (premier jeu)  **Brief prêt : `docs/BRIEF-CHATGPT-SUCCES.md` (à coller dans ChatGPT)** | ChatGPT | **Bloqué** | T-027 faite ; prérequis T-001 : trois envois consécutifs au vert avant intégration sur `dev`. T-024, T-025. |
+| T-026 | Aetherium : intégration en prototype (premier jeu)  **Brief prêt : `docs/BRIEF-CHATGPT-SUCCES.md` (à coller dans ChatGPT)** | ChatGPT | En cours | ChatGPT, 29 nov. 2026 : T-001 validée, T-027 faite ; intégration sur dev uniquement. |
 | T-027 | Proposer la liste des succès d'Aetherium (id stable, titre, description, secret ou non) **dans ce fichier** ; Claude l'ajoute à `catalog.json` (champ `succes`). Puis intégrer `NoctiloomProfil.debloquer` dans le jeu (T-026)  **Brief prêt : `docs/BRIEF-CHATGPT-SUCCES.md`** | ChatGPT | **Fait** | 29 nov. 2026 (28 succès ajoutés au catalogue de la boutique par Claude, commit suivant) — [docs/SUCCES.md](https://github.com/Noctiloom-Studio/Aetherium/blob/main/docs/SUCCES.md), commit `90def06` : 28 succès, dont 9 historiques et 1 secret ; JSON et tableau relus après publication, conditions rapprochées du code et de la sauvegarde. Claude : copier le bloc JSON dans `catalog.json`. Déclenchements et synchronisation non testés (T-026). |
 | T-028 | Last Signal : intégration | Propriétaire | À décider | T-025 (moteur et sauvegarde interdits à l'IA) |
 | T-029 | Boutique : page « Profil » **faite en version locale** (T-108). Reste : bouton « Se connecter » et suppression du compte en ligne | Claude | En cours | T-022 |
@@ -147,6 +147,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-11-29 | ChatGPT | T-001 validée sur trois envois après correctif et test Chromium. T-008 : test mis à jour sur dev, résultat en attente. T-026 réservée sur dev. |
 | 2026-11-29 | ChatGPT | T-007 terminée sur main et dev : audits économiques distincts, renommage sans perte, plus de collision de casse. T-001 : correctif et test de régression publiés, CI en attente. T-008 réservée. |
 | 2026-11-29 | ChatGPT | T-027 terminée : [catalogue des 28 succès d’Aetherium](https://github.com/Noctiloom-Studio/Aetherium/blob/main/docs/SUCCES.md) (`90def06`). JSON prêt pour Claude ; 28 ID uniques vérifiés après publication. Aucun code de jeu modifié. T-026 reste bloquée par T-001 ; pas de test de déclenchement ni de synchronisation à ce stade. |
 | 2026-11-29 | Claude | **T-020 et T-021 décidées** : Firebase + connexion Google, compte facultatif. Prochaine étape pour le propriétaire : T-022 (créer le projet Firebase au nom du studio ; Claude guide pas à pas, aucun secret dans le chat ni dans le dépôt). Le tchat reste à décider (T-116). |
