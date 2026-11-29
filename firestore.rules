@@ -3,7 +3,8 @@ rules_version = '2';
 // Règles de sécurité de la base en ligne Noctiloom Studio (Firestore).
 // À copier dans la console Firebase : Firestore Database > Règles > Publier.
 // Principe : tout est interdit sauf ce qui est écrit ici. Seuls les membres connectés (compte Google)
-// ont accès, et chacun ne peut écrire que ses propres données.
+// ont accès, chacun n'écrit que ses propres données, et il n'existe aucune liste publique des membres
+// (lecture à l'unité seulement : il faut connaître le pseudo exact ou l'identifiant).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -11,7 +12,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Profil public d'un membre : lisible par les membres connectés (recherche d'amis), modifiable par lui seul.
+    // Identifiant d'une amitié : les deux identifiants de membres triés et séparés par « _ ».
+    function pairId(a, b) {
+      return a < b ? a + '_' + b : b + '_' + a;
+    }
+
     function profilValide(d) {
       return d.keys().hasOnly(['pseudo', 'cle', 'couleur', 'photo', 'cree', 'maj'])
         && d.pseudo is string && d.pseudo.size() >= 2 && d.pseudo.size() <= 20
@@ -21,8 +26,10 @@ service cloud.firestore {
         && d.cree is number && d.maj is number;
     }
 
+    // Profil public d'un membre : lisible à l'unité par les membres connectés, modifiable par lui seul.
     match /profils/{uid} {
-      allow read: if connecte();
+      allow get: if connecte();
+      allow list: if false;
       // Le pseudo choisi doit avoir été réservé par ce membre dans la même opération.
       allow create, update: if connecte() && request.auth.uid == uid
         && profilValide(request.resource.data)
@@ -30,9 +37,10 @@ service cloud.firestore {
       allow delete: if connecte() && request.auth.uid == uid;
     }
 
-    // Un pseudo = un seul membre. Réservation impossible si le pseudo existe déjà.
+    // Un pseudo = un seul membre. Lecture à l'unité (recherche d'un ami par pseudo exact).
     match /pseudos/{cle} {
-      allow read: if connecte();
+      allow get: if connecte();
+      allow list: if false;
       allow create: if connecte()
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
@@ -41,17 +49,60 @@ service cloud.firestore {
       allow delete: if connecte() && resource.data.uid == request.auth.uid;
     }
 
-    // Succès : visibles et modifiables par leur propriétaire seulement.
+    // Succès : à leur propriétaire ; à ses amis seulement s'il a activé le partage.
     match /succes/{uid} {
-      allow read, delete: if connecte() && request.auth.uid == uid;
+      allow get: if connecte() && (
+        request.auth.uid == uid
+        || (resource.data.get('partage', false) == true
+            && exists(/databases/$(database)/documents/amities/$(pairId(request.auth.uid, uid)))
+            && get(/databases/$(database)/documents/amities/$(pairId(request.auth.uid, uid))).data.etat == 'amis'));
+      allow list: if false;
       allow create, update: if connecte() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['jeux', 'maj'])
+        && request.resource.data.keys().hasOnly(['jeux', 'maj', 'partage'])
         && request.resource.data.jeux is map && request.resource.data.jeux.size() <= 50
-        && request.resource.data.maj is number;
+        && request.resource.data.maj is number
+        && (!('partage' in request.resource.data) || request.resource.data.partage is bool);
+      allow delete: if connecte() && request.auth.uid == uid;
+    }
+
+    // Amitiés et demandes d'amis : visibles par les deux membres seulement.
+    match /amities/{pair} {
+      function lAutre(d) {
+        return d.membres[0] == request.auth.uid ? d.membres[1] : d.membres[0];
+      }
+      allow get, list: if connecte() && request.auth.uid in resource.data.membres;
+      // Une demande : membres triés, envoyée par soi, en attente, vers un membre existant qui ne m'a pas bloqué.
+      allow create: if connecte()
+        && request.resource.data.keys().hasOnly(['membres', 'etat', 'demandeur', 'cree'])
+        && request.resource.data.membres.size() == 2
+        && request.resource.data.membres[0] < request.resource.data.membres[1]
+        && request.auth.uid in request.resource.data.membres
+        && pair == request.resource.data.membres[0] + '_' + request.resource.data.membres[1]
+        && request.resource.data.demandeur == request.auth.uid
+        && request.resource.data.etat == 'attente'
+        && request.resource.data.cree is number
+        && exists(/databases/$(database)/documents/profils/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/profils/$(lAutre(request.resource.data)))
+        && !exists(/databases/$(database)/documents/bloques/$(lAutre(request.resource.data))/liste/$(request.auth.uid));
+      // Accepter : seulement le destinataire, et seulement le champ « etat » passe de « attente » à « amis ».
+      allow update: if connecte() && request.auth.uid in resource.data.membres
+        && resource.data.etat == 'attente' && resource.data.demandeur != request.auth.uid
+        && request.resource.data.etat == 'amis'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat']);
+      // Refuser, annuler ou retirer un ami : n'importe lequel des deux membres.
+      allow delete: if connecte() && request.auth.uid in resource.data.membres;
+    }
+
+    // Membres bloqués : liste privée.
+    match /bloques/{uid}/liste/{cible} {
+      allow read, delete: if connecte() && request.auth.uid == uid;
+      allow create: if connecte() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['cree']) && request.resource.data.cree is number;
+      allow update: if false;
     }
 
     // Tout le reste est interdit.
-    match /{autre=**} {
+    match /{tout=**} {
       allow read, write: if false;
     }
   }

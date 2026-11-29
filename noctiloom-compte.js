@@ -6,7 +6,9 @@
    Données en ligne (voir firestore.rules) :
      profils/{uid}  -> pseudo, cle (pseudo en minuscules), couleur, photo, cree, maj   (lisible par les membres connectés)
      pseudos/{cle}  -> { uid }                                                       (un pseudo = un membre)
-     succes/{uid}   -> { jeux: { jeu: { succes: horodatage } }, maj }                (visible par son propriétaire seul)
+     succes/{uid}   -> { jeux: { jeu: { succes: horodatage } }, maj, partage }       (propriétaire ; amis seulement si « partage »)
+     amities/{a_b}  -> { membres, etat (attente ou amis), demandeur, cree }          (visible par les deux membres)
+     bloques/{uid}/liste/{cible} -> { cree }                                         (privé)
    La configuration web ci-dessous n'est pas un secret : la sécurité repose sur les règles de la base et sur
    la liste des domaines autorisés dans la console Firebase. Aucune clé privée ne doit jamais figurer ici.
 
@@ -117,7 +119,7 @@
         }
         etat.besoinProfil = !dist && !local;
         return suite.then(function () {
-          return f.setDoc(refS, { jeux: fusion, maj: Date.now() });
+          return f.setDoc(refS, { jeux: fusion, maj: Date.now() }, { merge: true });   // « merge » : garde le réglage de partage
         }).then(function () { return raison ? { ok: false, raison: raison } : { ok: true }; });
       });
     }).then(function (res) {
@@ -137,11 +139,17 @@
     if (!utilisateur) return Promise.resolve({ ok: false, raison: 'non-connecte' });
     return charger().then(function (s) {
       var f = s.f, uid = utilisateur.uid;
-      return f.getDoc(f.doc(s.db, 'profils', uid)).then(function (d) {
-        var lot = f.writeBatch(s.db);
+      return Promise.all([
+        f.getDoc(f.doc(s.db, 'profils', uid)),
+        f.getDocs(f.query(f.collection(s.db, 'amities'), f.where('membres', 'array-contains', uid))),
+        f.getDocs(f.collection(s.db, 'bloques', uid, 'liste'))
+      ]).then(function (r) {
+        var d = r[0], lot = f.writeBatch(s.db);
         lot.delete(f.doc(s.db, 'profils', uid));
         lot.delete(f.doc(s.db, 'succes', uid));
         if (d.exists() && d.data().cle) lot.delete(f.doc(s.db, 'pseudos', d.data().cle));
+        r[1].forEach(function (a) { lot.delete(a.ref); });   // amitiés et demandes
+        r[2].forEach(function (b) { lot.delete(b.ref); });   // membres bloqués
         return lot.commit();
       }).then(function () {
         return s.a.deleteUser(s.auth.currentUser).catch(function (e) {
@@ -156,6 +164,142 @@
     }).catch(function (e) { return { ok: false, raison: (e && e.code) || 'erreur' }; });
   }
 
+  /* ---------- Amis ----------
+     Une amitié est un document « amities/{uidA_uidB} » (identifiants triés) : état « attente » puis « amis ».
+     La recherche se fait par pseudo exact seulement : il n'existe aucune liste publique des membres. */
+  var cacheProfils = {};
+  function pairId(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+  function publique(uid, d) {
+    return {
+      uid: uid,
+      pseudo: String(d.pseudo || '?').slice(0, 20),
+      couleur: P.COULEURS.indexOf(d.couleur) >= 0 ? d.couleur : P.COULEURS[0],
+      photo: P.photoValide(d.photo) ? d.photo : ''   // la photo d'un autre membre est contrôlée avant affichage
+    };
+  }
+  function profilDe(s, uid) {
+    if (cacheProfils[uid]) return Promise.resolve(cacheProfils[uid]);
+    return s.f.getDoc(s.f.doc(s.db, 'profils', uid)).then(function (d) {
+      var p = d.exists() ? publique(uid, d.data()) : { uid: uid, pseudo: 'Membre inconnu', couleur: P.COULEURS[7], photo: '' };
+      cacheProfils[uid] = p; return p;
+    });
+  }
+  // Toute opération sur les amis demande d'être connecté ; les erreurs deviennent { ok: false, raison }.
+  function opAmi(fn) {
+    if (!utilisateur) return Promise.resolve({ ok: false, raison: 'non-connecte' });
+    return charger().then(function (s) { return fn(s, utilisateur.uid); }).catch(function (e) {
+      return { ok: false, raison: (e && e.code === 'permission-denied') ? 'refuse' : 'erreur' };
+    });
+  }
+  var amis = {
+    // Cherche un membre par son pseudo exact.
+    rechercher: function (pseudo) {
+      return opAmi(function (s, moi) {
+        if (!P.pseudoValide(pseudo)) return { ok: true, trouve: false };
+        var cle = String(pseudo).trim().replace(/\s+/g, ' ').toLowerCase();
+        return s.f.getDoc(s.f.doc(s.db, 'pseudos', cle)).then(function (d) {
+          if (!d.exists()) return { ok: true, trouve: false };
+          var uid = d.data().uid;
+          if (uid === moi) return { ok: true, trouve: true, moi: true };
+          return profilDe(s, uid).then(function (p) {
+            // état actuel de la relation, pour proposer le bon bouton
+            return s.f.getDoc(s.f.doc(s.db, 'amities', pairId(moi, uid))).then(function (a) {
+              var etat = '';
+              if (a.exists()) etat = a.data().etat === 'amis' ? 'amis' : (a.data().demandeur === moi ? 'envoyee' : 'recue');
+              return { ok: true, trouve: true, profil: p, relation: etat };
+            });
+          });
+        });
+      });
+    },
+    // Amis, demandes reçues, demandes envoyées et membres bloqués.
+    lister: function () {
+      return opAmi(function (s, moi) {
+        var f = s.f;
+        return Promise.all([
+          f.getDocs(f.query(f.collection(s.db, 'amities'), f.where('membres', 'array-contains', moi))),
+          f.getDocs(f.collection(s.db, 'bloques', moi, 'liste'))
+        ]).then(function (r) {
+          var items = [];
+          r[0].forEach(function (d) {
+            var x = d.data(), autre = x.membres[0] === moi ? x.membres[1] : x.membres[0];
+            items.push({ uid: autre, genre: x.etat === 'amis' ? 'amis' : (x.demandeur === moi ? 'envoyees' : 'recues') });
+          });
+          r[1].forEach(function (d) { items.push({ uid: d.id, genre: 'bloques' }); });
+          return Promise.all(items.map(function (it) { return profilDe(s, it.uid); })).then(function (profils) {
+            var out = { ok: true, amis: [], recues: [], envoyees: [], bloques: [] };
+            items.forEach(function (it, i) { out[it.genre].push(profils[i]); });
+            ['amis', 'recues', 'envoyees', 'bloques'].forEach(function (k) { out[k].sort(function (a, b) { return a.pseudo.localeCompare(b.pseudo, 'fr'); }); });
+            return out;
+          });
+        });
+      });
+    },
+    // Envoie une demande ; si l'autre membre en avait déjà envoyé une, elle est acceptée.
+    demander: function (uid) {
+      return opAmi(function (s, moi) {
+        var f = s.f, ref = f.doc(s.db, 'amities', pairId(moi, uid));
+        return f.getDoc(ref).then(function (d) {
+          if (d.exists()) {
+            if (d.data().etat === 'attente' && d.data().demandeur !== moi) return f.updateDoc(ref, { etat: 'amis' }).then(function () { return { ok: true, accepte: true }; });
+            return { ok: true, deja: true };
+          }
+          var m = moi < uid ? [moi, uid] : [uid, moi];
+          return f.setDoc(ref, { membres: m, etat: 'attente', demandeur: moi, cree: Date.now() }).then(function () { return { ok: true }; });
+        });
+      });
+    },
+    accepter: function (uid) {
+      return opAmi(function (s, moi) {
+        return s.f.updateDoc(s.f.doc(s.db, 'amities', pairId(moi, uid)), { etat: 'amis' }).then(function () { return { ok: true }; });
+      });
+    },
+    // Refuser une demande, annuler la sienne ou retirer un ami : même opération.
+    retirer: function (uid) {
+      return opAmi(function (s, moi) {
+        return s.f.deleteDoc(s.f.doc(s.db, 'amities', pairId(moi, uid))).then(function () { return { ok: true }; });
+      });
+    },
+    bloquer: function (uid) {
+      return opAmi(function (s, moi) {
+        var f = s.f, ref = f.doc(s.db, 'amities', pairId(moi, uid));
+        return f.getDoc(ref).then(function (d) {
+          var lot = f.writeBatch(s.db);
+          lot.set(f.doc(s.db, 'bloques', moi, 'liste', uid), { cree: Date.now() });
+          if (d.exists()) lot.delete(ref);   // supprimer un document absent ferait refuser tout le lot
+          return lot.commit();
+        }).then(function () { return { ok: true }; });
+      });
+    },
+    debloquer: function (uid) {
+      return opAmi(function (s, moi) {
+        return s.f.deleteDoc(s.f.doc(s.db, 'bloques', moi, 'liste', uid)).then(function () { return { ok: true }; });
+      });
+    },
+    // Réglage : mes amis peuvent-ils voir mes succès ?
+    partage: function () {
+      return opAmi(function (s, moi) {
+        return s.f.getDoc(s.f.doc(s.db, 'succes', moi)).then(function (d) { return { ok: true, actif: d.exists() && d.data().partage === true }; });
+      });
+    },
+    definirPartage: function (actif) {
+      return opAmi(function (s, moi) {
+        return s.f.setDoc(s.f.doc(s.db, 'succes', moi), { jeux: P.tous(), maj: Date.now(), partage: !!actif }, { merge: true }).then(function () { return { ok: true }; });
+      });
+    },
+    // Succès d'un ami (seulement s'il les partage).
+    succesAmi: function (uid) {
+      return opAmi(function (s) {
+        return s.f.getDoc(s.f.doc(s.db, 'succes', uid)).then(function (d) {
+          return { ok: true, jeux: d.exists() ? P.nettoyer(d.data().jeux) : {} };
+        }).catch(function (e) {
+          if (e && e.code === 'permission-denied') return { ok: true, prive: true };
+          throw e;
+        });
+      });
+    }
+  };
+
   // Une modification locale déclenche une synchronisation (si connecté).
   global.addEventListener('noctiloom:succes', function () { planifier(); });
   global.addEventListener('noctiloom:profil', function () { planifier(); });
@@ -167,6 +311,7 @@
     deconnecter: deconnecter,
     synchroniser: synchroniser,
     supprimerCompte: supprimerCompte,
+    amis: amis,
     etat: function () { return { connecte: etat.connecte, synchro: etat.synchro, derniere: etat.derniere, erreur: etat.erreur, besoinProfil: etat.besoinProfil, pret: pret || !marque() }; }
   };
 })(window);

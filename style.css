@@ -361,3 +361,17 @@ dialog[open]{display:grid;place-items:center}
 .menu-profil button:hover,.menu-profil button:focus-visible{background:#126c9066;color:var(--white)}
 .compte{margin-top:10px}
 .compte .act{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---- Amis ---- */
+.resultat-ami{margin-top:8px}
+.sec-ami{margin:10px 0 6px;font-size:14px}
+.sec-ami:first-child{margin-top:0}
+.amis-liste{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ami{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px;background:#00000033;border-radius:var(--radius)}
+.ami .nom{flex:1;min-width:120px;overflow-wrap:anywhere}
+.ami .nom b{color:var(--white)}
+.acts-ami{display:flex;flex-wrap:wrap;gap:6px}
+.acts-ami .btn{padding:5px 11px;font-size:13px}
+.detail-ami{flex-basis:100%;padding:6px 10px;background:#00000040;border-radius:2px;color:var(--text);font-size:13px}
+.detail-ami[hidden]{display:none}
+.coche{display:flex;align-items:center;gap:8px;cursor:pointer}

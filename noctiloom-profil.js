@@ -155,6 +155,7 @@
     tous: tous,
     debloquer: debloquer,
     fusionner: fusionner,
+    nettoyer: function (b) { return nettoyer(b).donnees; },
     supprimerProfil: supprimerProfil,
     supprimerTout: supprimerTout,
     exporter: exporter,

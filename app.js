@@ -705,7 +705,13 @@
       <div class="panel scroll" id="panel"></div>
     </div></div>`;
     let edition = demandeEdition; demandeEdition = false;
-    profilRafraichir = () => { if (!$('#form-profil')) montrer(); };
+    // L'onglet Amis n'est redessiné que si l'état de connexion change (sinon on perdrait la recherche en cours).
+    let amisConnecte = null;
+    profilRafraichir = () => {
+      if ($('#form-profil')) return;
+      if (state.profil === 'amis' && amisConnecte === (NC ? NC.etat().connecte : false)) return;
+      montrer();
+    };
     let jeuSucces = '';
 
     const montrer = () => {
@@ -715,7 +721,7 @@
       const p = NP.obtenir();
       if (state.profil === 'profil') montrerProfil(panel, p);
       else if (state.profil === 'succes') montrerSucces(panel, outils, p);
-      else if (state.profil === 'amis') montrerBientot(panel, p, 'Amis', 'Ajoutez des amis par leur pseudo, comparez vos succès et suivez ce à quoi ils jouent.')
+      else if (state.profil === 'amis') montrerAmis(panel, p)
       else if (state.profil === 'tchat') montrerBientot(panel, p, 'Tchat', 'Un tchat commun à tous les membres, avec des règles claires et une modération.')
       else montrerDonnees(panel);
     };
@@ -802,6 +808,111 @@
         ${p ? '' : '<p class="act"><button class="btn primary" type="button" id="aller-profil">Créer mon profil</button></p>'}
       </div>`;
       const a = $('#aller-profil'); if (a) a.addEventListener('click', () => { state.profil = 'profil'; montrer(); $$('#tabs .tab').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === 'profil'))); });
+    };
+
+    /* ----- Amis : recherche par pseudo exact, demandes, liste, partage des succès ----- */
+    const montrerAmis = (panel, p) => {
+      if (!NC || !NC.etat().connecte) {
+        amisConnecte = false;
+        panel.innerHTML = `<div class="box formbox"><h4>Amis</h4><p>Pour ajouter des amis, connectez-vous avec votre compte Google (gratuit et facultatif).</p>
+          <p class="act"><button class="btn primary" type="button" data-act="connecter">Se connecter avec Google</button></p></div>`;
+        return;
+      }
+      if (!p) {
+        panel.innerHTML = `<div class="box formbox"><h4>Amis</h4><p>Créez d'abord votre profil : vos amis vous reconnaîtront grâce à votre pseudo et à votre photo.</p>
+          <p class="act"><button class="btn primary" type="button" id="aller-profil">Créer mon profil</button></p></div>`;
+        $('#aller-profil').addEventListener('click', () => { state.profil = 'profil'; demandeEdition = true; route(); });
+        return;
+      }
+      amisConnecte = true;
+      const messages = { refuse: 'Action impossible pour ce membre.', erreur: 'Une erreur est survenue. Réessayez dans un instant.', 'non-connecte': 'Vous n\'êtes plus connecté.' };
+      const ligne = (m, actions, detail) => `<li class="ami" data-uid="${esc(m.uid)}">${avatarHtml(m, false)}<span class="nom"><b>${esc(m.pseudo)}</b></span><span class="acts-ami">${actions}</span>${detail ? '<div class="detail-ami" hidden></div>' : ''}</li>`;
+      const btn = (act, uid, texte, primaire) => `<button type="button" class="btn${primaire ? ' primary' : ''}" data-ami="${act}" data-uid="${esc(uid)}">${texte}</button>`;
+      const section = (titre, liste, fabrique) => liste.length ? `<h4 class="sec-ami">${titre} (${liste.length})</h4><ul class="amis-liste">${liste.map(fabrique).join('')}</ul>` : '';
+
+      panel.innerHTML = `<div class="steps">
+          <div class="box"><h4>Ajouter un ami</h4>
+            <form class="form" id="form-ami" novalidate><label for="q-ami">Pseudo exact du membre</label>
+              <input id="q-ami" type="text" maxlength="20" autocomplete="off">
+              <div class="acts"><button class="btn primary" type="submit">Rechercher</button></div></form>
+            <div id="res-ami" role="status" class="resultat-ami"></div></div>
+          <div class="box"><h4>Confidentialité</h4>
+            <label class="coche"><input type="checkbox" id="partage" disabled> Mes amis peuvent voir mes succès</label>
+            <p class="dim" id="msg-partage">Par défaut, vos succès restent privés.</p></div>
+        </div>
+        <div class="box" id="bloc-liste" style="margin-top:10px"><p class="dim">Chargement…</p></div>`;
+
+      const chargerListes = () => NC.amis.lister().then((r) => {
+        const bloc = $('#bloc-liste'); if (!bloc) return;
+        if (!r.ok) { bloc.innerHTML = `<p class="err">${esc(messages[r.raison] || messages.erreur)}</p>`; return; }
+        const vide = !r.amis.length && !r.recues.length && !r.envoyees.length && !r.bloques.length;
+        bloc.innerHTML = vide
+          ? '<p class="dim">Aucun ami pour le moment. Cherchez un membre par son pseudo exact.</p>'
+          : section('Demandes reçues', r.recues, (m) => ligne(m, btn('accepter', m.uid, 'Accepter', true) + btn('retirer', m.uid, 'Refuser') + btn('bloquer', m.uid, 'Bloquer')))
+            + section('Mes amis', r.amis, (m) => ligne(m, btn('succes', m.uid, 'Succès') + btn('retirer', m.uid, 'Retirer') + btn('bloquer', m.uid, 'Bloquer'), true))
+            + section('Demandes envoyées', r.envoyees, (m) => ligne(m, btn('retirer', m.uid, 'Annuler')))
+            + section('Membres bloqués', r.bloques, (m) => ligne(m, btn('debloquer', m.uid, 'Débloquer')));
+      });
+      chargerListes();
+      NC.amis.partage().then((r) => { const c = $('#partage'); if (!c) return; if (r.ok) { c.checked = r.actif; c.disabled = false; } else $('#msg-partage').textContent = 'Réglage indisponible pour le moment.'; });
+      $('#partage').addEventListener('change', (e) => {
+        const c = e.target; c.disabled = true;
+        NC.amis.definirPartage(c.checked).then((r) => {
+          c.disabled = false;
+          $('#msg-partage').textContent = r.ok ? (c.checked ? 'Vos amis peuvent voir vos succès.' : 'Vos succès sont privés.') : 'Le réglage n\'a pas pu être enregistré.';
+          if (!r.ok) c.checked = !c.checked;
+        });
+      });
+
+      const resultat = (r) => {
+        const z = $('#res-ami'); if (!z) return;
+        if (!r.ok) { z.innerHTML = `<p class="err">${esc(messages[r.raison] || messages.erreur)}</p>`; return; }
+        if (!r.trouve) { z.innerHTML = '<p class="dim">Aucun membre avec ce pseudo exact.</p>'; return; }
+        if (r.moi) { z.innerHTML = '<p class="dim">C\'est votre propre pseudo.</p>'; return; }
+        const m = r.profil;
+        const action = r.relation === 'amis' ? '<span class="dim">Déjà amis</span>'
+          : r.relation === 'envoyee' ? '<span class="dim">Demande envoyée</span>'
+          : r.relation === 'recue' ? btn('demander', m.uid, 'Accepter sa demande', true)
+          : btn('demander', m.uid, 'Ajouter en ami', true);
+        z.innerHTML = `<ul class="amis-liste">${ligne(m, action)}</ul>`;
+      };
+      $('#form-ami').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = $('#q-ami').value;
+        if (!NP.pseudoValide(q)) { $('#res-ami').innerHTML = '<p class="err">Pseudo invalide : 2 à 20 signes.</p>'; return; }
+        $('#res-ami').innerHTML = '<p class="dim">Recherche…</p>';
+        NC.amis.rechercher(q).then(resultat);
+      });
+
+      panel.onclick = (ev) => {
+        const b = ev.target.closest('[data-ami]'); if (!b) return;
+        const act = b.dataset.ami, uid = b.dataset.uid;
+        if (act === 'succes') {
+          const li = b.closest('.ami'), d = $('.detail-ami', li);
+          if (!d.hidden) { d.hidden = true; return; }
+          d.hidden = false; d.innerHTML = '<span class="dim">Chargement…</span>';
+          NC.amis.succesAmi(uid).then((r) => {
+            if (!r.ok) { d.textContent = messages[r.raison] || messages.erreur; return; }
+            if (r.prive) { d.textContent = 'Cet ami garde ses succès privés.'; return; }
+            const parJeu = jeuxAvecSucces().map((g) => {
+              const s = r.jeux[g.id] || {}; return `${esc(g.name)} : ${g.succes.filter((a) => s[a.id]).length} sur ${g.succes.length}`;
+            });
+            const total = Object.keys(r.jeux).reduce((n, j) => n + Object.keys(r.jeux[j]).length, 0);
+            d.innerHTML = parJeu.length ? parJeu.join('<br>') : `${total} succès débloqués`;
+          });
+          return;
+        }
+        // Retirer et bloquer : un second appui confirme.
+        if ((act === 'bloquer' || (act === 'retirer' && b.textContent === 'Retirer')) && b.dataset.sur !== '1') { b.dataset.sur = '1'; b.textContent = 'Confirmer'; return; }
+        b.disabled = true;
+        const fin = (r) => {
+          if (!r.ok) { const z = $('#res-ami'); if (z) z.innerHTML = `<p class="err">${esc(messages[r.raison] || messages.erreur)}</p>`; }
+          else if (act === 'demander') { const z = $('#res-ami'); if (z) z.innerHTML = `<p class="dim">${r.accepte ? 'Vous êtes maintenant amis.' : r.deja ? 'Une demande existe déjà.' : 'Demande envoyée.'}</p>`; }
+          chargerListes();
+        };
+        const fn = act === 'demander' ? NC.amis.demander : NC.amis[act];
+        fn(uid).then(fin);
+      };
     };
 
     const montrerDonnees = (panel) => {
