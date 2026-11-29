@@ -1039,7 +1039,7 @@
         let dernier = '';
         zone.innerHTML = liste.length ? liste.map((m) => {
           const j = jour(m.cree), sep = j !== dernier ? `<div class="jour">${esc(j)}</div>` : ''; dernier = j;
-          return `${sep}<div class="msg${m.moi ? ' moi' : ''}"><span class="t-texte">${esc(m.texte)}</span><time>${esc(heure(m.cree))}</time>${m.moi ? `<button type="button" class="t-sup" data-del="${esc(m.id)}" aria-label="Supprimer ce message" title="Supprimer">×</button>` : ''}</div>`;
+          return `${sep}<div class="bulle${m.moi ? ' moi' : ''}"><span class="t-texte">${esc(m.texte)}</span><time>${esc(heure(m.cree))}</time>${m.moi ? `<button type="button" class="t-sup" data-del="${esc(m.id)}" aria-label="Supprimer ce message" title="Supprimer">×</button>` : ''}</div>`;
         }).join('') : '<p class="dim">Aucun message pour le moment. Dites bonjour !</p>';
         if (bas || liste.length < 2) zone.scrollTop = zone.scrollHeight;
       };

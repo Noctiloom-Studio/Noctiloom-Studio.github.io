@@ -191,7 +191,8 @@ main{min-height:0;height:100%;outline:none}
 .box{background:#00000033;border-radius:var(--radius);padding:12px 14px;min-height:0;overflow:auto}
 .box h4{font-size:14px;margin-bottom:6px}
 .box p{margin:0;color:var(--text)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.box .btn{white-space:normal;text-align:center}
 .prose p{margin:0 0 10px;color:var(--text);max-width:70ch}
 
 /* ---- Profil et succès ---- */
@@ -387,10 +388,10 @@ dialog[open]{display:grid;place-items:center}
 .t-messages{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
 .jour{align-self:center;font-size:12px;color:var(--muted);margin:6px 0 2px}
 .jour::first-letter{text-transform:uppercase}
-.msg{max-width:80%;align-self:flex-start;background:#0e3350;border-radius:8px;padding:6px 10px;display:flex;align-items:flex-end;gap:8px;overflow-wrap:anywhere}
-.msg.moi{align-self:flex-end;background:#126c90}
-.msg time{font-size:11px;color:var(--muted);flex:none}
-.msg.moi time{color:#cfe0e8}
+.bulle{max-width:80%;align-self:flex-start;background:#0e3350;border-radius:8px;padding:6px 10px;display:flex;align-items:flex-end;gap:8px;overflow-wrap:anywhere}
+.bulle.moi{align-self:flex-end;background:#126c90}
+.bulle time{font-size:11px;color:var(--muted);flex:none}
+.bulle.moi time{color:#cfe0e8}
 .t-sup{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
 .t-sup:hover{color:var(--white)}
 .t-form{display:flex;gap:8px}
