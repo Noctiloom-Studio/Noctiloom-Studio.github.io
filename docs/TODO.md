@@ -44,13 +44,13 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 | ID | Tâche | Responsable | Statut | Notes |
 | --- | --- | --- | --- | --- |
-| T-001 | Aetherium : le test « Verify static game » échoue au scénario onboarding (`tests/onboarding-browser-smoke.mjs` ligne 154, `showPopover` levant `NotSupportedError`) | ChatGPT | En cours | Message complet transmis le 28 nov. Hypothèse : `openSheet` (`src/main.js` ligne 73) appelle `showPopover()` avant que l'attribut `popover` soit posé. Correctif envisagé : poser `popover="manual"` s'il manque. **Ne pas assouplir l'assertion `exceptions`.** Terminé quand le test est vert sur **3 envois consécutifs**. Détails : `FONCTIONNEMENT.md` section 5, point 3  — ChatGPT, 29 nov. 2026 ; deux derniers envois verts observés, audit de la cause intermittente. |
+| T-001 | Aetherium : le test « Verify static game » échoue au scénario onboarding (`tests/onboarding-browser-smoke.mjs` ligne 154, `showPopover` levant `NotSupportedError`) | ChatGPT | **Bloqué** | Correctif `7054938` et régression Chromium `bcd1ba7` publiés le 29 nov. 2026 ; attente de trois envois verts après correctif. Assertions conservées. |
 | T-002 | Fournir le **lien d'invitation Discord permanent** (n'expire jamais, sans limite d'utilisation) | Propriétaire | Bloqué | Puis Claude le renseigne dans `catalog.json` (champ `discord`) : le bouton apparaîtra tout seul |
 | T-003 | Ajouter le secret `DISCORD_WEBHOOK` dans chaque dépôt de jeu (jamais dans un fichier) | Propriétaire | À faire | Ensuite Claude teste avec un tag `vX.Y.Z` |
 | T-004 | 2FA du compte GitHub NoctiloomStudio **faite** et **exigée pour toute l'organisation Noctiloom-Studio le 29 nov. 2026** (l'ancien compte Vaekiel, sans 2FA, en a été retiré). 2FA du compte Google du studio **activée** (déclaré par le propriétaire, non vérifié par Claude) | Propriétaire | Fait | Prérequis avant d'avoir des comptes de joueurs : T-022 peut démarrer |
 | T-005 | Aetherium : de **vraies captures d'écran** pour l'onglet « Captures » de sa fiche | Claude | À faire | À prendre depuis le jeu en ligne, 3 à 5 écrans variés, dans `covers/`, puis `screenshots` dans `catalog.json` |
 | T-006 | Last Signal : une **vraie icône** (192×192 et 512×512, PNG) à la place de la lune provisoire | Propriétaire | À faire | Image à fournir ; Claude l'intègre dans `icons/` |
-| T-007 | Aetherium : régler le doublon `docs/ECONOMY-AUDIT.md` / `docs/economy-audit.md` | ChatGPT | À faire | Vérifier si le contenu est identique, garder un seul fichier, ne pas utiliser `git add -A` |
+| T-007 | Aetherium : régler le doublon `docs/ECONOMY-AUDIT.md` / `docs/economy-audit.md` | ChatGPT | En cours | Vérifier si le contenu est identique, garder un seul fichier, ne pas utiliser `git add -A`  — ChatGPT, 29 nov. 2026. |
 | T-008 | Aetherium : le contrôle « Development sandbox checks » de la branche `dev` échoue sur ses six derniers envois | ChatGPT | À faire | Cause non examinée. Annoncer ici avant de toucher à un workflow |
 
 ### 3.2 Ko-fi et Discord
