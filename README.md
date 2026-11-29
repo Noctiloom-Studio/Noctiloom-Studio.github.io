@@ -88,4 +88,8 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 
 ---
 
+## Licence
+
+La boutique est publique pour consultation, mais elle n'est **pas libre** : le code, le design, les illustrations et les textes restent la propriété de Noctiloom Studio et ne peuvent être copiés ni réutilisés sans autorisation écrite. Voir le fichier [LICENSE](LICENSE). Chaque jeu a sa propre licence.
+
 © Noctiloom Studio
