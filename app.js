@@ -464,6 +464,55 @@
     monterListe({ panel: $('#panel'), pager: $('#pager'), kind: 'news', items: cat.news, vide: '<div class="empty">Aucune nouveauté pour le moment.</div>' });
   }
 
+  /* ---------- Confidentialité et mentions légales (texte du 29 novembre 2026, à tenir à jour avec docs/CONFIDENTIALITE.md) ---------- */
+  function confidentialiteHtml() {
+    const contact = 'https://github.com/Noctiloom-Studio/Noctiloom-Studio.github.io/issues';
+    return `<div class="prose box legal" style="height:auto">
+      <p class="dim">Dernière mise à jour : 29 novembre 2026.</p>
+
+      <h4>Qui sommes-nous ?</h4>
+      <p>La boutique <strong>Noctiloom Studio</strong> présente des jeux indépendants gratuits créés par Noctiloom Studio, un projet personnel. Pour toute question sur vos données, écrivez-nous via la <a href="${contact}" target="_blank" rel="noopener noreferrer">page de contact du dépôt GitHub</a>. Cette page est publique : n'y publiez ni adresse e-mail ni information personnelle, indiquez seulement votre pseudo et votre demande.</p>
+
+      <h4>Sans compte : tout reste sur votre appareil</h4>
+      <p>Vous pouvez utiliser la boutique et jouer sans compte. Votre profil (pseudo, couleur, photo), vos succès, vos favoris et vos jeux récents sont alors enregistrés uniquement dans votre navigateur. Rien n'est envoyé à un serveur du studio. La boutique n'utilise ni cookie de suivi, ni publicité, ni mesure d'audience. Vous pouvez tout télécharger ou effacer dans <em>Profil &gt; Mes données</em>.</p>
+      <p>La boutique est hébergée par GitHub Pages (GitHub, Inc., États-Unis), qui peut enregistrer des informations techniques de connexion comme l'adresse IP, selon sa propre politique. Certains jeux chargent des éléments extérieurs, par exemple des polices depuis Google Fonts pour Last Signal.</p>
+
+      <h4>Avec un compte (facultatif)</h4>
+      <p>Vous pouvez vous connecter avec Google pour retrouver votre profil et vos succès sur vos appareils, ajouter des amis et écrire à vos amis. Ce service repose sur Google Firebase, avec une base de données hébergée en Europe (Paris). Le studio utilise votre connexion Google uniquement pour vous identifier, jamais pour accéder à vos contacts, votre agenda ou vos autres données Google.</p>
+      <ul class="legal-liste">
+        <li><strong>Adresse e-mail Google et identifiant technique</strong> : pour vous reconnaître. Jamais montrés aux autres membres.</li>
+        <li><strong>Pseudo, couleur, photo, déclaration d'avoir 16 ans ou plus</strong> : visibles par un membre connecté qui connaît votre pseudo exact. Il n'existe aucune liste publique des membres.</li>
+        <li><strong>Succès</strong> : visibles par vous seul, et par vos amis si vous activez « Mes amis peuvent voir mes succès » (désactivé par défaut).</li>
+        <li><strong>Amitiés, demandes et membres bloqués</strong> : visibles par les deux membres concernés (la liste des bloqués : par vous seul).</li>
+        <li><strong>Messages</strong> : visibles par les deux amis concernés. Il n'existe pas de salle ouverte à tous.</li>
+      </ul>
+      <p>Le propriétaire du projet a, par construction technique, accès à la base de données. Le studio ne lit pas les conversations et ne s'en sert pas à d'autres fins. Il n'y a ni publicité, ni revente de données, ni profilage.</p>
+
+      <h4>Combien de temps ?</h4>
+      <p>Les messages sont effacés automatiquement après 7 jours. Le profil, les succès et les amitiés sont conservés tant que vous ne supprimez pas votre compte : il n'y a pas de suppression automatique des comptes inactifs. Si vous supprimez votre compte, vos messages encore présents disparaissent au plus tard sous 7 jours.</p>
+
+      <h4>Vos droits</h4>
+      <ul class="legal-liste">
+        <li><strong>Récupérer vos données</strong> : « Télécharger ma sauvegarde » (profil et succès), dans <em>Profil &gt; Mes données</em>.</li>
+        <li><strong>Corriger votre profil</strong> : « Modifier mon profil ».</li>
+        <li><strong>Supprimer votre compte en ligne</strong> : <em>Profil &gt; Mes données &gt; Supprimer mon compte en ligne</em>. Cela supprime votre profil, votre pseudo, vos succès, vos amitiés, vos blocages et votre connexion Google associée.</li>
+        <li><strong>Effacer les données de votre appareil</strong> : « Effacer mes données ».</li>
+        <li><strong>Autres demandes</strong> (opposition, limitation, retrait de l'accord) : via la page de contact ci-dessus. Vous pouvez aussi saisir la CNIL (cnil.fr).</li>
+      </ul>
+
+      <h4>Mineurs</h4>
+      <p>Le tchat est réservé aux personnes de 16 ans ou plus, sur simple déclaration : le studio ne peut pas vérifier l'âge. Si vous avez moins de 15 ans, demandez l'accord d'un parent ou d'un représentant légal avant de créer un compte. Si vous êtes parent et pensez qu'un mineur a utilisé le service sans accord, contactez-nous et nous supprimerons le compte.</p>
+
+      <h4>Sécurité</h4>
+      <p>Les échanges sont chiffrés (HTTPS). Des règles d'accès limitent chaque membre à ses propres données et à celles qu'on partage avec lui. Les comptes du studio sont protégés par une double authentification. Aucun système n'est parfaitement sûr : en cas de problème touchant vos données, nous vous préviendrons.</p>
+      <p>Google peut traiter certaines informations de connexion hors de l'Union européenne, selon sa propre politique : <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>.</p>
+
+      <h4>Mentions légales</h4>
+      <p><strong>Éditeur</strong> : Noctiloom Studio, projet personnel. <strong>Directeur de la publication</strong> : le responsable de Noctiloom Studio. <strong>Hébergement du site</strong> : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. <strong>Base de données et connexion</strong> : Google LLC (Firebase), Mountain View, CA 94043, États-Unis, données hébergées en Europe (Paris).</p>
+      <p>Le code, le design, les illustrations et les textes de la boutique et des jeux sont protégés : tous droits réservés (voir le fichier LICENSE de chaque dépôt).</p>
+    </div>`;
+  }
+
   function viewAPropos() {
     document.title = 'À propos · Noctiloom Studio';
     titre.innerHTML = '<h1>À propos</h1>';
@@ -472,6 +521,7 @@
     const communaute = lienSur(cat.kofi) || lienSur(cat.discord);
     const onglets = [['studio', 'Le studio'], ['installer', 'Installer un jeu']];
     if (communaute) onglets.push(['communaute', 'Communauté']);
+    onglets.push(['confidentialite', 'Confidentialité']);
     if (!onglets.some(([k]) => k === state.apropos)) state.apropos = 'studio';
     main.innerHTML = `<div class="page list"><div class="below">
       <div class="tabs" role="tablist" id="tabs">${tabsHtml(onglets, state.apropos)}</div>
@@ -484,6 +534,8 @@
             <p>Les mises à jour sont automatiques : vous jouez toujours à la dernière version.</p>
             <p class="dim">© ${new Date().getFullYear()} Noctiloom Studio</p>
           </div>`;
+      } else if (state.apropos === 'confidentialite') {
+        $('#panel').innerHTML = confidentialiteHtml();
       } else if (state.apropos === 'communaute') {
         $('#panel').innerHTML = `<div class="steps">
             ${lienSur(cat.kofi) ? `<div class="box"><h4>Soutenir le studio</h4><p>Nos jeux sont gratuits. Un don est libre et facultatif : il nous aide à continuer.</p><p style="margin-top:10px"><a class="btn primary" href="${esc(cat.kofi)}" target="_blank" rel="noopener noreferrer">Soutenir sur Ko-fi</a></p></div>` : ''}
@@ -624,7 +676,7 @@
     if (!e.connecte) {
       return `<div class="box compte"><h4>Compte en ligne</h4>
         <p>Facultatif et gratuit. Connectez-vous avec Google pour retrouver votre profil et vos succès sur tous vos appareils. Votre adresse e-mail est conservée par le service de connexion pour reconnaître votre compte ; elle n'est jamais montrée aux autres membres.</p>
-        <p class="act"><button class="btn primary" type="button" data-act="connecter">Se connecter avec Google</button></p>${msg}</div>`;
+        <p class="act"><button class="btn primary" type="button" data-act="connecter">Se connecter avec Google</button></p><p class="dim"><a href="#/a-propos" data-apropos="confidentialite">Données et confidentialité</a></p>${msg}</div>`;
     }
     const etatTxt = e.synchro === 'en-cours' ? 'Synchronisation en cours…'
       : e.synchro === 'ok' ? `Synchronisé à ${new Date(e.derniere).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
@@ -635,6 +687,14 @@
       <p class="dim">À la déconnexion, votre profil et vos succès quittent cet appareil (ils restent dans votre compte), pour qu'un autre compte puisse se connecter sans les reprendre.</p>
       <p class="act"><button class="btn" type="button" data-act="sync">Synchroniser maintenant</button> <button class="btn" type="button" data-act="deconnecter">Se déconnecter</button></p>${err}</div>`;
   }
+
+  // Liens « Données et confidentialité » : ouvrent l'onglet Confidentialité de « À propos ».
+  document.addEventListener('click', (ev) => {
+    const l = ev.target.closest('[data-apropos]');
+    if (!l) return;
+    state.apropos = l.dataset.apropos;
+    if ((location.hash || '') === '#/a-propos') { ev.preventDefault(); route(); }
+  });
 
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-act]');
@@ -940,6 +1000,7 @@
         if (!r.actif) {
           boite('Tchat', `<p>Le tchat est réservé aux personnes de <strong>16 ans ou plus</strong>. Vous écrivez en privé à vos amis seulement : il n'y a pas de salle ouverte à tous.</p>
             <p class="dim">Les messages sont effacés automatiquement après 7 jours. Le studio ne lit pas les conversations, mais le propriétaire de la base de données y a techniquement accès. Vous pouvez supprimer vos propres messages, retirer ou bloquer un ami à tout moment.</p>
+            <p class="dim"><a href="#/a-propos" data-apropos="confidentialite">Données et confidentialité</a></p>
             <label class="coche"><input type="checkbox" id="age16"> Je confirme avoir au moins 16 ans.</label>
             <p class="act"><button class="btn primary" type="button" id="ouvrir-tchat" disabled>Accéder au tchat</button></p><p class="err" id="err-tchat" role="alert"></p>`);
           $('#age16').addEventListener('change', (e) => { $('#ouvrir-tchat').disabled = !e.target.checked; });

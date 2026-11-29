@@ -59,6 +59,7 @@ Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer
 - Un onglet **Amis** : recherche par pseudo exact, demandes, liste d'amis, blocage, et partage de vos succès (privés par défaut).
 - Un **tchat privé entre amis**, réservé aux 16 ans et plus, avec des messages effacés au bout de 7 jours.
 - Les données en ligne sont protégées par des règles qui limitent l'accès à vos seules données et à celles que vous partagez. Vous pouvez **supprimer votre compte en ligne** à tout moment depuis « Mes données ».
+- Un onglet **Confidentialité** dans « À propos » explique quelles données sont conservées, pendant combien de temps et comment les supprimer.
 
 ### 28 novembre 2026 · Un profil avec photo
 

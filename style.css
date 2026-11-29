@@ -401,3 +401,11 @@ dialog[open]{display:grid;place-items:center}
   .tchat{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:0}
   .tchat-amis{max-height:130px}
 }
+
+/* ---- Confidentialité ---- */
+.legal h4{margin:14px 0 6px;font-size:15px}
+.legal h4:first-of-type{margin-top:6px}
+.legal p{max-width:78ch}
+.legal a{text-decoration:underline;color:var(--accent)}
+.legal-liste{margin:0 0 10px;padding-left:18px;max-width:78ch;color:var(--text)}
+.legal-liste li{margin-bottom:5px}
