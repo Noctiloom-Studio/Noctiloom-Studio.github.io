@@ -375,3 +375,29 @@ dialog[open]{display:grid;place-items:center}
 .detail-ami{flex-basis:100%;padding:6px 10px;background:#00000040;border-radius:2px;color:var(--text);font-size:13px}
 .detail-ami[hidden]{display:none}
 .coche{display:flex;align-items:center;gap:8px;cursor:pointer}
+
+/* ---- Tchat entre amis ---- */
+.tchat{height:100%;min-height:340px;display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:10px}
+.tchat-amis{min-height:0;overflow:auto}
+.row-ami{width:100%;display:flex;align-items:center;gap:10px;padding:6px 8px;border:0;border-radius:var(--radius);background:#00000040;color:var(--text);text-align:left;cursor:pointer}
+.row-ami:hover{background:#126c9066}
+.row-ami[aria-current="true"]{background:linear-gradient(90deg,#126c90,#0a3a55);color:var(--white)}
+.tchat-fil{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;background:#00000033;border-radius:var(--radius);padding:10px}
+.t-tete{font-weight:600;color:var(--white)}
+.t-messages{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.jour{align-self:center;font-size:12px;color:var(--muted);margin:6px 0 2px}
+.jour::first-letter{text-transform:uppercase}
+.msg{max-width:80%;align-self:flex-start;background:#0e3350;border-radius:8px;padding:6px 10px;display:flex;align-items:flex-end;gap:8px;overflow-wrap:anywhere}
+.msg.moi{align-self:flex-end;background:#126c90}
+.msg time{font-size:11px;color:var(--muted);flex:none}
+.msg.moi time{color:#cfe0e8}
+.t-sup{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+.t-sup:hover{color:var(--white)}
+.t-form{display:flex;gap:8px}
+.t-form input{flex:1;min-width:0;font:inherit;color:var(--white);background:#0e3350;border:1px solid #1d5a7d;border-radius:var(--radius);padding:8px 12px}
+.t-form input:disabled{opacity:.5}
+.t-note{margin:0;font-size:12px}
+@media (max-width:860px){
+  .tchat{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:0}
+  .tchat-amis{max-height:130px}
+}

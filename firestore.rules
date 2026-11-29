@@ -18,7 +18,8 @@ service cloud.firestore {
     }
 
     function profilValide(d) {
-      return d.keys().hasOnly(['pseudo', 'cle', 'couleur', 'photo', 'cree', 'maj'])
+      return d.keys().hasOnly(['pseudo', 'cle', 'couleur', 'photo', 'cree', 'maj', 'age16'])
+        && (!('age16' in d) || d.age16 is bool)
         && d.pseudo is string && d.pseudo.size() >= 2 && d.pseudo.size() <= 20
         && d.cle is string && d.cle == d.pseudo.lower()
         && d.couleur is string && d.couleur.size() <= 7
@@ -94,6 +95,33 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat']);
       // Refuser, annuler ou retirer un ami : n'importe lequel des deux membres.
       allow delete: if connecte() && request.auth.uid in resource.data.membres;
+    }
+
+    // Tchat : messages privés entre deux amis, jamais de salle commune. Réservé aux membres qui ont déclaré
+    // avoir au moins 16 ans (champ « age16 » du profil). Chaque message porte une date d'expiration (7 jours) :
+    // la suppression automatique se règle dans la console (Firestore > Durée de vie / TTL, champ « expire »).
+    match /conversations/{pair}/messages/{msg} {
+      function sontAmisIci() {
+        return exists(/databases/$(database)/documents/amities/$(pair))
+          && get(/databases/$(database)/documents/amities/$(pair)).data.etat == 'amis'
+          && request.auth.uid in get(/databases/$(database)/documents/amities/$(pair)).data.membres;
+      }
+      function majeur() {
+        return get(/databases/$(database)/documents/profils/$(request.auth.uid)).data.get('age16', false) == true;
+      }
+      allow read: if connecte() && sontAmisIci() && majeur();
+      allow create: if connecte() && sontAmisIci() && majeur()
+        && request.resource.data.keys().hasOnly(['de', 'texte', 'cree', 'expire'])
+        && request.resource.data.de == request.auth.uid
+        && request.resource.data.texte is string
+        && request.resource.data.texte.size() >= 1 && request.resource.data.texte.size() <= 500
+        && request.resource.data.cree is number
+        && request.resource.data.expire is timestamp
+        && request.resource.data.expire > request.time
+        && request.resource.data.expire < request.time + duration.value(8, 'd');
+      allow update: if false;
+      // Chacun peut supprimer ses propres messages.
+      allow delete: if connecte() && resource.data.de == request.auth.uid;
     }
 
     // Membres bloqués : liste privée.

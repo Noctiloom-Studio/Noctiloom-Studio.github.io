@@ -607,6 +607,7 @@
   const NC = window.NoctiloomCompte;
   let messageCompte = '';          // dernier message (erreur de connexion, de pseudo…) affiché dans le bloc « Compte en ligne »
   let profilRafraichir = null;     // redessine la page Profil quand l'état du compte change
+  let tchatStop = null;            // arrête l'écoute de la conversation ouverte
   let invitationFaite = false;     // on ne propose la création du profil qu'une fois par visite
 
   const raisons = {
@@ -710,7 +711,7 @@
     let amisConnecte = null;
     profilRafraichir = () => {
       if ($('#form-profil')) return;
-      if (state.profil === 'amis' && amisConnecte === (NC ? NC.etat().connecte : false)) return;
+      if ((state.profil === 'amis' || state.profil === 'tchat') && amisConnecte === (NC ? NC.etat().connecte : false)) return;
       montrer();
     };
     let jeuSucces = '';
@@ -718,12 +719,13 @@
     const montrer = () => {
       const panel = $('#panel'), outils = $('#outils');
       outils.innerHTML = '';
+      if (tchatStop) { tchatStop(); tchatStop = null; }
       if (!NP) { panel.innerHTML = '<div class="empty"><strong>Profil indisponible</strong>Rechargez la page.</div>'; return; }
       const p = NP.obtenir();
       if (state.profil === 'profil') montrerProfil(panel, p);
       else if (state.profil === 'succes') montrerSucces(panel, outils, p);
       else if (state.profil === 'amis') montrerAmis(panel, p)
-      else if (state.profil === 'tchat') montrerBientot(panel, p, 'Tchat', 'Un tchat commun à tous les membres, avec des règles claires et une modération.')
+      else if (state.profil === 'tchat') montrerTchat(panel, p)
       else montrerDonnees(panel);
     };
 
@@ -916,6 +918,94 @@
       };
     };
 
+    /* ----- Tchat : messages privés entre amis, 16 ans et plus, effacés après 7 jours ----- */
+    const montrerTchat = (panel, p) => {
+      const boite = (titre, corps) => { panel.innerHTML = `<div class="box formbox"><h4>${titre}</h4>${corps}</div>`; };
+      if (!NC || !NC.etat().connecte) {
+        amisConnecte = false;
+        boite('Tchat', '<p>Le tchat permet d\'écrire en privé à vos amis. Connectez-vous avec Google pour l\'utiliser.</p><p class="act"><button class="btn primary" type="button" data-act="connecter">Se connecter avec Google</button></p>');
+        return;
+      }
+      if (!p) {
+        boite('Tchat', '<p>Créez d\'abord votre profil : vos amis vous reconnaîtront grâce à votre pseudo.</p><p class="act"><button class="btn primary" type="button" id="aller-profil">Créer mon profil</button></p>');
+        $('#aller-profil').addEventListener('click', () => { state.profil = 'profil'; demandeEdition = true; route(); });
+        return;
+      }
+      amisConnecte = true;
+      boite('Tchat', '<p class="dim">Chargement…</p>');
+      NC.tchat.age16().then((r) => {
+        if (state.profil !== 'tchat' || !$('#panel')) return;
+        if (!r.ok) { boite('Tchat', `<p class="err">${esc((raisons[r.raison] || raisons.erreur) + (r.code ? ' (' + r.code + ')' : ''))}</p>`); return; }
+        if (!r.existe) { boite('Tchat', '<p>Votre profil n\'est pas encore enregistré en ligne. Patientez un instant puis rouvrez cet onglet.</p><p class="act"><button class="btn" type="button" data-act="sync">Synchroniser maintenant</button></p>'); return; }
+        if (!r.actif) {
+          boite('Tchat', `<p>Le tchat est réservé aux personnes de <strong>16 ans ou plus</strong>. Vous écrivez en privé à vos amis seulement : il n'y a pas de salle ouverte à tous.</p>
+            <p class="dim">Les messages sont effacés automatiquement après 7 jours. Le studio ne lit pas les conversations, mais le propriétaire de la base de données y a techniquement accès. Vous pouvez supprimer vos propres messages, retirer ou bloquer un ami à tout moment.</p>
+            <label class="coche"><input type="checkbox" id="age16"> Je confirme avoir au moins 16 ans.</label>
+            <p class="act"><button class="btn primary" type="button" id="ouvrir-tchat" disabled>Accéder au tchat</button></p><p class="err" id="err-tchat" role="alert"></p>`);
+          $('#age16').addEventListener('change', (e) => { $('#ouvrir-tchat').disabled = !e.target.checked; });
+          $('#ouvrir-tchat').addEventListener('click', () => {
+            $('#ouvrir-tchat').disabled = true;
+            NC.tchat.declarerAge16().then((x) => { if (x.ok) montrerTchat(panel, p); else { $('#ouvrir-tchat').disabled = false; $('#err-tchat').textContent = (raisons[x.raison] || raisons.erreur) + (x.code ? ' (' + x.code + ')' : ''); } });
+          });
+          return;
+        }
+        ouvrirTchat(panel);
+      });
+    };
+
+    let tchatAmi = '';
+    const ouvrirTchat = (panel) => {
+      panel.innerHTML = `<div class="tchat">
+        <aside class="tchat-amis"><ul class="amis-liste" id="t-liste" aria-label="Mes amis"><li class="dim">Chargement…</li></ul></aside>
+        <section class="tchat-fil" aria-label="Conversation">
+          <div class="t-tete" id="t-tete">Choisissez un ami pour commencer.</div>
+          <div class="t-messages" id="t-messages" aria-live="polite"></div>
+          <form class="t-form" id="t-form" novalidate><label class="sr" for="t-texte">Votre message</label>
+            <input id="t-texte" type="text" maxlength="500" autocomplete="off" placeholder="Votre message…" disabled>
+            <button class="btn primary" type="submit" disabled>Envoyer</button></form>
+          <p class="dim t-note" id="t-note">Messages privés, effacés après 7 jours.</p>
+        </section></div>`;
+      const zone = $('#t-messages');
+      const jour = (t) => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      const heure = (t) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const rendre = (liste) => {
+        const bas = zone.scrollHeight - zone.scrollTop - zone.clientHeight < 60;
+        let dernier = '';
+        zone.innerHTML = liste.length ? liste.map((m) => {
+          const j = jour(m.cree), sep = j !== dernier ? `<div class="jour">${esc(j)}</div>` : ''; dernier = j;
+          return `${sep}<div class="msg${m.moi ? ' moi' : ''}"><span class="t-texte">${esc(m.texte)}</span><time>${esc(heure(m.cree))}</time>${m.moi ? `<button type="button" class="t-sup" data-del="${esc(m.id)}" aria-label="Supprimer ce message" title="Supprimer">×</button>` : ''}</div>`;
+        }).join('') : '<p class="dim">Aucun message pour le moment. Dites bonjour !</p>';
+        if (bas || liste.length < 2) zone.scrollTop = zone.scrollHeight;
+      };
+      const choisir = (uid, nom) => {
+        if (tchatStop) { tchatStop(); tchatStop = null; }
+        tchatAmi = uid;
+        $$('#t-liste .row-ami').forEach((b) => b.setAttribute('aria-current', String(b.dataset.uid === uid)));
+        $('#t-tete').textContent = 'Conversation avec ' + nom;
+        $('#t-texte').disabled = false; $('#t-form button').disabled = false;
+        zone.innerHTML = '<p class="dim">Chargement…</p>';
+        tchatStop = NC.tchat.ouvrir(uid, rendre, (code) => { zone.innerHTML = `<p class="err">Conversation indisponible (${esc(code)}). Vous n'êtes peut-être plus amis.</p>`; });
+      };
+      NC.amis.lister().then((r) => {
+        const ul = $('#t-liste'); if (!ul) return;
+        if (!r.ok || !r.amis.length) { ul.innerHTML = '<li class="dim">Aucun ami pour le moment. Ajoutez-en depuis l\'onglet Amis.</li>'; return; }
+        ul.innerHTML = r.amis.map((m) => `<li><button type="button" class="row-ami" data-uid="${esc(m.uid)}" data-nom="${esc(m.pseudo)}" aria-current="false">${avatarHtml(m, false)}<span>${esc(m.pseudo)}</span></button></li>`).join('');
+        $$('#t-liste .row-ami').forEach((b) => b.addEventListener('click', () => choisir(b.dataset.uid, b.dataset.nom)));
+        if (tchatAmi && r.amis.some((m) => m.uid === tchatAmi)) { const b = $(`#t-liste .row-ami[data-uid="${CSS.escape(tchatAmi)}"]`); if (b) choisir(b.dataset.uid, b.dataset.nom); }
+      });
+      $('#t-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const champ = $('#t-texte'), texte = champ.value.trim();
+        if (!texte || !tchatAmi) return;
+        champ.value = '';
+        NC.tchat.envoyer(tchatAmi, texte).then((r) => { if (!r.ok) { champ.value = texte; $('#t-note').textContent = 'Message non envoyé : ' + (raisons[r.raison] || raisons.erreur) + (r.code ? ' (' + r.code + ')' : ''); } else $('#t-note').textContent = 'Messages privés, effacés après 7 jours.'; });
+      });
+      zone.addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-del]'); if (!b) return;
+        NC.tchat.supprimer(tchatAmi, b.dataset.del);
+      });
+    };
+
     const montrerDonnees = (panel) => {
       panel.innerHTML = `<div class="steps">
         <div class="box"><h4>Sauvegarder</h4><p>Téléchargez un fichier avec votre profil et vos succès, pour les garder ou les copier sur un autre appareil.</p>
@@ -985,6 +1075,7 @@
 
   /* ---------- Routage ---------- */
   function route() {
+    if (tchatStop) { tchatStop(); tchatStop = null; }
     if (observer) { observer.disconnect(); observer = null; }
     paged = null; pageIdx = 0;
     const parts = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);

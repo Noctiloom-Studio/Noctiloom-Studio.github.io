@@ -9,6 +9,7 @@
      succes/{uid}   -> { jeux: { jeu: { succes: horodatage } }, maj, partage }       (propriétaire ; amis seulement si « partage »)
      amities/{a_b}  -> { membres, etat (attente ou amis), demandeur, cree }          (visible par les deux membres)
      bloques/{uid}/liste/{cible} -> { cree }                                         (privé)
+     conversations/{a_b}/messages/{id} -> { de, texte, cree, expire }                (messages privés entre amis, 7 jours)
    La configuration web ci-dessous n'est pas un secret : la sécurité repose sur les règles de la base et sur
    la liste des domaines autorisés dans la console Firebase. Aucune clé privée ne doit jamais figurer ici.
 
@@ -131,7 +132,8 @@
             lot.set(f.doc(s.db, 'pseudos', cle), { uid: uid });
             if (dist && dist.cle) lot.delete(f.doc(s.db, 'pseudos', dist.cle));
           }
-          lot.set(refP, { pseudo: local.pseudo, cle: cle, couleur: local.couleur, photo: local.photo || '', cree: local.cree, maj: local.maj || Date.now() });
+          // « merge » : garde les champs ajoutés ailleurs (déclaration d'âge pour le tchat)
+          lot.set(refP, { pseudo: local.pseudo, cle: cle, couleur: local.couleur, photo: local.photo || '', cree: local.cree, maj: local.maj || Date.now() }, { merge: true });
           suite = lot.commit().catch(function (e) {
             raison = (e && e.code === 'permission-denied') ? 'pseudo-pris' : 'erreur';
           });
@@ -319,6 +321,62 @@
     }
   };
 
+  /* ---------- Tchat : messages privés entre amis (16 ans et plus, déclaré) ---------- */
+  var JOURS = 7;   // durée de vie d'un message (suppression automatique par la base, voir firestore.rules)
+  var tchat = {
+    // Déclaration d'âge : stockée dans le profil en ligne, vérifiée par les règles de sécurité.
+    age16: function () {
+      return opAmi(function (s, moi) {
+        return s.f.getDoc(s.f.doc(s.db, 'profils', moi)).then(function (d) {
+          return { ok: true, existe: d.exists(), actif: d.exists() && d.data().age16 === true };
+        });
+      });
+    },
+    declarerAge16: function () {
+      return opAmi(function (s, moi) {
+        return s.f.updateDoc(s.f.doc(s.db, 'profils', moi), { age16: true }).then(function () { return { ok: true }; });
+      });
+    },
+    // Écoute la conversation avec un ami : « rappel » reçoit la liste des messages (les plus anciens d'abord).
+    // Renvoie une fonction qui arrête l'écoute (à appeler en quittant la conversation).
+    ouvrir: function (uid, rappel, erreur) {
+      if (!utilisateur) return function () {};
+      var moi = utilisateur.uid, arret = function () {}, annule = false;
+      charger().then(function (s) {
+        if (annule) return;
+        var f = s.f;
+        var q = f.query(f.collection(s.db, 'conversations', pairId(moi, uid), 'messages'),
+          f.where('cree', '>', Date.now() - JOURS * 864e5), f.orderBy('cree', 'asc'), f.limitToLast(200));
+        arret = f.onSnapshot(q, function (snap) {
+          var liste = [];
+          snap.forEach(function (d) {
+            var x = d.data();
+            if (typeof x.texte === 'string' && typeof x.cree === 'number' && (x.de === moi || x.de === uid)) {
+              liste.push({ id: d.id, de: x.de, texte: x.texte.slice(0, 500), cree: x.cree, moi: x.de === moi });
+            }
+          });
+          rappel(liste);
+        }, function (e) { if (erreur) erreur((e && e.code) || 'erreur'); });
+      }).catch(function (e) { if (erreur) erreur((e && e.code) || 'erreur'); });
+      return function () { annule = true; arret(); };
+    },
+    envoyer: function (uid, texte) {
+      return opAmi(function (s, moi) {
+        var t = String(texte || '').trim().slice(0, 500);
+        if (!t) return { ok: false, raison: 'vide' };
+        var f = s.f;
+        return f.addDoc(f.collection(s.db, 'conversations', pairId(moi, uid), 'messages'), {
+          de: moi, texte: t, cree: Date.now(), expire: f.Timestamp.fromMillis(Date.now() + JOURS * 864e5)
+        }).then(function () { return { ok: true }; });
+      });
+    },
+    supprimer: function (uid, id) {
+      return opAmi(function (s, moi) {
+        return s.f.deleteDoc(s.f.doc(s.db, 'conversations', pairId(moi, uid), 'messages', id)).then(function () { return { ok: true }; });
+      });
+    }
+  };
+
   // Une modification locale déclenche une synchronisation (si connecté).
   global.addEventListener('noctiloom:succes', function () { planifier(); });
   global.addEventListener('noctiloom:profil', function () { planifier(); });
@@ -331,6 +389,7 @@
     synchroniser: synchroniser,
     supprimerCompte: supprimerCompte,
     amis: amis,
+    tchat: tchat,
     etat: function () { return { connecte: etat.connecte, synchro: etat.synchro, derniere: etat.derniere, erreur: etat.erreur, besoinProfil: etat.besoinProfil, pret: pret || !marque() }; }
   };
 })(window);
