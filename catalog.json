@@ -50,7 +50,12 @@
         { "id": "vingt-recettes", "titre": "Grimoire arcanique", "description": "Découvrez les 20 recettes d\u0027alchimie.", "secret": false },
         { "id": "serment-secret", "titre": "Le serment silencieux", "description": "Un secret des Marches attend d\u0027être révélé.", "secret": true }
       ],
-      "screenshots": []
+      "screenshots": [
+        { "src": "covers/aetherium-capture-epreuves.jpg", "alt": "Aetherium : les Épreuves des Arcanes, cinq défis à relever pour gagner des Couronnes" },
+        { "src": "covers/aetherium-capture-boosters.jpg", "alt": "Aetherium : les trois boosters de la Saison I, Origines, Reflets brisés et Au-delà du Verre" },
+        { "src": "covers/aetherium-capture-codex.jpg", "alt": "Aetherium : le Codex des Saisons et la progression des archives" },
+        { "src": "covers/aetherium-capture-atelier.jpg", "alt": "Aetherium : l'Atelier des Arcanes et la Forge du Codex" }
+      ]
     },
     {
       "id": "last-signal",
