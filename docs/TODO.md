@@ -51,14 +51,14 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 | T-005 | Aetherium : de **vraies captures d'écran** pour l'onglet « Captures » de sa fiche | Claude | À faire | À prendre depuis le jeu en ligne, 3 à 5 écrans variés, dans `covers/`, puis `screenshots` dans `catalog.json` |
 | T-006 | Last Signal : une **vraie icône** (192×192 et 512×512, PNG) à la place de la lune provisoire | Propriétaire | À faire | Image à fournir ; Claude l'intègre dans `icons/` |
 | T-007 | Aetherium : régler le doublon `docs/ECONOMY-AUDIT.md` / `docs/economy-audit.md` | ChatGPT | **Fait** | 29 nov. 2026 — Contenus différents : renommage sans perte de `ECONOMY-AUDIT.md` en `economy-audit-p0.md` ; autre audit conservé. Commits `b25c191` (main), `0cb168f` (dev), deux SHA de contenu inchangés et arbres vérifiés. |
-| T-008 | Aetherium : le contrôle « Development sandbox checks » de la branche `dev` échoue sur ses six derniers envois | ChatGPT | En cours | ChatGPT, 29 nov. 2026 : premier correctif `0b0391b` validé par le passage à l’étape suivante ; nouvelle assertion obsolète dans `expedition-smoke.mjs` ligne 141. |
+| T-008 | Aetherium : le contrôle « Development sandbox checks » de la branche `dev` échoue sur ses six derniers envois | ChatGPT | **Fait** | 29 nov. 2026 — `0b0391b` (Aventures), `0b6c492` (expéditions, succès) ; Development sandbox checks vert sur `0b6c492`, run 46274339164. Aucun workflow modifié ; rendu réel à valider. |
 
 ### 3.2 Ko-fi et Discord
 
 | ID | Tâche | Responsable | Statut | Notes |
 | --- | --- | --- | --- | --- |
 | T-010 | Ko-fi dans la boutique (barre latérale + « À propos » › « Communauté ») | Claude | **Fait** | 28 nov. 2026. Lien `https://ko-fi.com/noctiloomstudio`. Non vérifié : l'ouverture du lien (Ko-fi bloque les requêtes automatiques) |
-| T-011 | Aetherium : lien discret vers Ko-fi (écran-titre ou options) | ChatGPT | À faire | Lien `https://ko-fi.com/noctiloomstudio`, ouverture dans un nouvel onglet avec `rel="noopener noreferrer"`. Aucune animation, discret |
+| T-011 | Aetherium : lien discret vers Ko-fi (écran-titre ou options) | ChatGPT | En cours | Lien `https://ko-fi.com/noctiloomstudio`, ouverture dans un nouvel onglet avec `rel="noopener noreferrer"`. Aucune animation, discret  — ChatGPT, 29 nov. 2026. |
 | T-012 | Last Signal : lien discret vers Ko-fi | Propriétaire | À décider | L'interface est interdite à l'IA : à ajouter par le propriétaire ou à autoriser explicitement |
 | T-013 | Liens Discord dans les jeux | ChatGPT / Propriétaire | Bloqué | Dépend de T-002 |
 
@@ -72,7 +72,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 | T-023 | Règles de sécurité de la base (chaque joueur n'accède qu'à ses données, taille limitée) et leurs tests | Claude | À faire | T-022 |
 | T-024 | Module commun : **version locale faite** (`noctiloom-profil.js` : profil, succès, sauvegarde par fichier ; voir T-108). Reste la partie en ligne (connexion, enregistrer, charger) dans le même module | Claude | En cours | T-022 pour la partie en ligne |
 | T-025 | Contrat de **succès** v1 défini et documenté en tête de `noctiloom-profil.js` (clés `noctiloom:profil` et `noctiloom:succes`). Reste : sauvegarde en ligne, versions et conflits entre appareils. ChatGPT valide côté jeu | Claude puis ChatGPT | En cours | T-022 |
-| T-026 | Aetherium : intégration en prototype (premier jeu)  **Brief prêt : `docs/BRIEF-CHATGPT-SUCCES.md` (à coller dans ChatGPT)** | ChatGPT | **Bloqué** | Prototype publié sur dev `dda9465` : 28 conditions, module identique à la boutique, sauvegarde inchangée, notifications groupées, protection contre la contamination du profil de production. Vérification automatique à compléter (T-008) ; synchronisation réelle non testée. |
+| T-026 | Aetherium : intégration en prototype (premier jeu)  **Brief prêt : `docs/BRIEF-CHATGPT-SUCCES.md` (à coller dans ChatGPT)** | ChatGPT | **Fait sur dev** | 29 nov. 2026 — `dda9465`, `0b6c492` : prototype, test automatisé exécuté via CI dev verte ; 28 conditions, module identique, sauvegarde inchangée, notifications discrètes et isolation des prévisualisations. Non vérifié : navigateur et synchronisation réelle boutique. Pas de fusion main avant validation ; Claude doit prévoir cache hors-ligne. |
 | T-027 | Proposer la liste des succès d'Aetherium (id stable, titre, description, secret ou non) **dans ce fichier** ; Claude l'ajoute à `catalog.json` (champ `succes`). Puis intégrer `NoctiloomProfil.debloquer` dans le jeu (T-026)  **Brief prêt : `docs/BRIEF-CHATGPT-SUCCES.md`** | ChatGPT | **Fait** | 29 nov. 2026 (28 succès ajoutés au catalogue de la boutique par Claude, commit suivant) — [docs/SUCCES.md](https://github.com/Noctiloom-Studio/Aetherium/blob/main/docs/SUCCES.md), commit `90def06` : 28 succès, dont 9 historiques et 1 secret ; JSON et tableau relus après publication, conditions rapprochées du code et de la sauvegarde. Claude : copier le bloc JSON dans `catalog.json`. Déclenchements et synchronisation non testés (T-026). |
 | T-028 | Last Signal : intégration | Propriétaire | À décider | T-025 (moteur et sauvegarde interdits à l'IA) |
 | T-029 | Boutique : page « Profil » **faite en version locale** (T-108). Reste : bouton « Se connecter » et suppression du compte en ligne | Claude | En cours | T-022 |
@@ -147,6 +147,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-11-29 | ChatGPT | T-008 et prototype T-026 : Development sandbox checks vert sur `0b6c492` (run 46274339164). Test des succès intégré au contrôle existant, aucun workflow modifié. Reste validation réelle sur navigateur et promotion ciblée, sans embarquer l'économie de prévisualisation dev sur main. T-011 réservée. |
 | 2026-11-29 | ChatGPT | T-026 : prototype des 28 succès sur dev (`dda9465`), copie exacte du module `c160676`, test ajouté ; aucun fichier PWA modifié. La prévisualisation est isolée du stockage de production. En attente de T-008 pour les tests ; aucune fusion sur main. Claude : prévoir le préchargement hors-ligne du module quand la promotion sera validée. |
 | 2026-11-29 | ChatGPT | T-001 validée sur trois envois après correctif et test Chromium. T-008 : test mis à jour sur dev, résultat en attente. T-026 réservée sur dev. |
 | 2026-11-29 | ChatGPT | T-007 terminée sur main et dev : audits économiques distincts, renommage sans perte, plus de collision de casse. T-001 : correctif et test de régression publiés, CI en attente. T-008 réservée. |
