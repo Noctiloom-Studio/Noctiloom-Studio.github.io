@@ -484,7 +484,7 @@
         <li><strong>Pseudo, couleur, photo, déclaration d'avoir 16 ans ou plus</strong> : visibles par un membre connecté qui connaît votre pseudo exact. Il n'existe aucune liste publique des membres.</li>
         <li><strong>Succès</strong> : visibles par vous seul, et par vos amis si vous activez « Mes amis peuvent voir mes succès » (désactivé par défaut).</li>
         <li><strong>Amitiés, demandes et membres bloqués</strong> : visibles par les deux membres concernés (la liste des bloqués : par vous seul).</li>
-        <li><strong>Messages</strong> : visibles par les deux amis concernés. Il n'existe pas de salle ouverte à tous.</li>
+        <li><strong>Messages</strong> : visibles par les deux amis concernés. Il n'existe pas de salle ouverte à tous. Pour limiter les abus, un compteur privé garde l'heure de votre dernier message et le nombre de messages du jour (2 secondes minimum entre deux messages, 300 par jour).</li>
       </ul>
       <p>Le propriétaire du projet a, par construction technique, accès à la base de données. Le studio ne lit pas les conversations et ne s'en sert pas à d'autres fins. Il n'y a ni publicité, ni revente de données, ni profilage.</p>
 
@@ -666,6 +666,9 @@
     'pseudo-pris': 'Ce pseudo est déjà pris par un autre membre : choisissez-en un autre dans « Modifier le profil ». Vos données restent sur cet appareil en attendant.',
     bloque: 'La fenêtre de connexion a été bloquée par le navigateur. Autorisez les fenêtres surgissantes pour ce site puis réessayez.',
     domaine: 'Ce site n\'est pas autorisé pour la connexion Google. Prévenez le studio.',
+    'trop-vite': 'Doucement : un message toutes les 2 secondes au maximum.',
+    'limite-jour': 'Limite atteinte : 300 messages par jour. Revenez demain.',
+    vide: 'Le message est vide.',
     erreur: 'La connexion ou la synchronisation a échoué. Vérifiez votre connexion internet puis réessayez.'
   };
 

@@ -18,5 +18,5 @@ Le texte public est affiché dans la boutique, onglet **« Confidentialité » d
 2. **Politique TTL des messages** : sans elle, les messages ne s'effacent pas tout seuls (l'écran n'affiche que les 7 derniers jours). Vérifier dans la console Firebase.
 3. **Mettre à jour le texte avant** toute nouvelle fonction qui touche aux données : statistiques, publicité, notifications, nouveaux champs de profil, signalement, nouveaux jeux avec comptes, changement d'hébergement ou de région.
 4. **Annoncer** tout changement important dans les nouveautés de la boutique.
-5. **Limites techniques connues** : pas de limitation du nombre de demandes ou de messages, pas de signalement ; le propriétaire de la base a un accès technique aux messages ; les messages d'un compte supprimé restent au plus 7 jours.
+5. **Limites techniques connues** : messages limités (2 s entre deux, 300 par jour) mais pas les demandes d'amis ; pas de signalement ; le propriétaire de la base a un accès technique aux messages ; les messages d'un compte supprimé restent au plus 7 jours.
 6. **Jeux** : chaque jeu qui ajoute un service extérieur (polices, statistiques, serveur) doit le mentionner sur sa fiche et dans ce texte.

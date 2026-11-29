@@ -118,10 +118,44 @@ service cloud.firestore {
         && request.resource.data.cree is number
         && request.resource.data.expire is timestamp
         && request.resource.data.expire > request.time
-        && request.resource.data.expire < request.time + duration.value(8, 'd');
+        && request.resource.data.expire < request.time + duration.value(8, 'd')
+        // Limitation : le message doit être envoyé dans la même opération que la mise à jour du compteur de l'expéditeur
+        // (« limites/{uid} »), dont les règles imposent 2 secondes entre deux messages et 300 messages par jour.
+        && getAfter(/databases/$(database)/documents/limites/$(request.auth.uid)).data.t == request.time
+        // Un compteur = un seul message : l'identifiant du message est celui inscrit dans le compteur (« idMsg »),
+        // ce qui empêche d'envoyer plusieurs messages dans une même opération.
+        && msg == getAfter(/databases/$(database)/documents/limites/$(request.auth.uid)).data.idMsg;
       allow update: if false;
       // Chacun peut supprimer ses propres messages.
       allow delete: if connecte() && resource.data.de == request.auth.uid;
+    }
+
+    // Limitation de l'envoi de messages : un compteur par membre (heure du dernier message, jour, nombre du jour).
+    // Il n'est modifiable que par son propriétaire, et seulement en respectant : au moins 2 secondes depuis le
+    // dernier message et au plus 300 messages par jour (jour = jour UTC). L'heure « t » est celle du serveur.
+    match /limites/{uid} {
+      function jourActuel() {
+        return math.floor(request.time.toMillis() / 86400000);
+      }
+      allow get: if connecte() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if connecte() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t', 'jour', 'n', 'idMsg'])
+        && request.resource.data.idMsg is string && request.resource.data.idMsg.size() <= 40
+        && request.resource.data.t == request.time
+        && request.resource.data.jour == jourActuel()
+        && request.resource.data.n == 1;
+      allow update: if connecte() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t', 'jour', 'n', 'idMsg'])
+        && request.resource.data.idMsg is string && request.resource.data.idMsg.size() <= 40
+        && request.resource.data.t == request.time
+        && request.resource.data.t > resource.data.t + duration.value(2, 's')
+        && (resource.data.jour == jourActuel()
+            ? (request.resource.data.jour == resource.data.jour
+               && request.resource.data.n == resource.data.n + 1
+               && request.resource.data.n <= 300)
+            : (request.resource.data.jour == jourActuel() && request.resource.data.n == 1));
+      allow delete: if connecte() && request.auth.uid == uid;
     }
 
     // Membres bloqués : liste privée.

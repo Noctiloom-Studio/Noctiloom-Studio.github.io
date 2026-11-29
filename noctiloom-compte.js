@@ -10,6 +10,7 @@
      amities/{a_b}  -> { membres, etat (attente ou amis), demandeur, cree }          (visible par les deux membres)
      bloques/{uid}/liste/{cible} -> { cree }                                         (privé)
      conversations/{a_b}/messages/{id} -> { de, texte, cree, expire }                (messages privés entre amis, 7 jours)
+     limites/{uid}  -> { t, jour, n, idMsg }                                         (compteur anti-abus des messages, privé)
    La configuration web ci-dessous n'est pas un secret : la sécurité repose sur les règles de la base et sur
    la liste des domaines autorisés dans la console Firebase. Aucune clé privée ne doit jamais figurer ici.
 
@@ -168,6 +169,7 @@
         var d = r[0], lot = f.writeBatch(s.db);
         lot.delete(f.doc(s.db, 'profils', uid));
         lot.delete(f.doc(s.db, 'succes', uid));
+        lot.delete(f.doc(s.db, 'limites', uid));
         if (d.exists() && d.data().cle) lot.delete(f.doc(s.db, 'pseudos', d.data().cle));
         r[1].forEach(function (a) { lot.delete(a.ref); });   // amitiés et demandes
         r[2].forEach(function (b) { lot.delete(b.ref); });   // membres bloqués
@@ -323,6 +325,7 @@
 
   /* ---------- Tchat : messages privés entre amis (16 ans et plus, déclaré) ---------- */
   var JOURS = 7;   // durée de vie d'un message (suppression automatique par la base, voir firestore.rules)
+  var LIMITE_JOUR = 300;   // messages par jour et par membre (appliqué aussi par les règles de sécurité)
   var tchat = {
     // Déclaration d'âge : stockée dans le profil en ligne, vérifiée par les règles de sécurité.
     age16: function () {
@@ -364,10 +367,22 @@
       return opAmi(function (s, moi) {
         var t = String(texte || '').trim().slice(0, 500);
         if (!t) return { ok: false, raison: 'vide' };
-        var f = s.f;
-        return f.addDoc(f.collection(s.db, 'conversations', pairId(moi, uid), 'messages'), {
-          de: moi, texte: t, cree: Date.now(), expire: f.Timestamp.fromMillis(Date.now() + JOURS * 864e5)
-        }).then(function () { return { ok: true }; });
+        var f = s.f, refL = f.doc(s.db, 'limites', moi);
+        // Limitation (appliquée par les règles de sécurité) : 2 secondes entre deux messages, 300 par jour.
+        return f.getDoc(refL).then(function (l) {
+          var jour = Math.floor(Date.now() / 864e5), n = 1;
+          if (l.exists()) {
+            var d = l.data();
+            var dernier = d.t && d.t.toMillis ? d.t.toMillis() : 0;
+            if (Date.now() - dernier < 2000) return { ok: false, raison: 'trop-vite' };
+            if (d.jour === jour) { if (d.n >= LIMITE_JOUR) return { ok: false, raison: 'limite-jour' }; n = d.n + 1; }
+          }
+          var refM = f.doc(f.collection(s.db, 'conversations', pairId(moi, uid), 'messages'));
+          var lot = f.writeBatch(s.db);
+          lot.set(refL, { t: f.serverTimestamp(), jour: jour, n: n, idMsg: refM.id });
+          lot.set(refM, { de: moi, texte: t, cree: Date.now(), expire: f.Timestamp.fromMillis(Date.now() + JOURS * 864e5) });
+          return lot.commit().then(function () { return { ok: true }; });
+        });
       });
     },
     supprimer: function (uid, id) {
