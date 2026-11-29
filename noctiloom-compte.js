@@ -29,6 +29,7 @@
   };
   var BASE = 'https://www.gstatic.com/firebasejs/10.14.1/';
   var CLE_RECAPTCHA = '6LeDojguAAAAALXqOjEsmqpdzq-dqNgxRCG5jZf_';   // clé de SITE Fraud Defense / reCAPTCHA Enterprise (publique) ; aucune clé secrète n'est nécessaire
+  var APP_CHECK = false;   // App Check désactivé le 29 nov. 2026 (erreur 403 non résolue) ; passer à true pour le réactiver
   var CLE_ETAT = 'noctiloom:compte';   // « 1 » : le joueur s'est connecté sur cet appareil
   var CLE_UID = 'noctiloom:compte-uid';   // compte auquel appartiennent les données locales (évite de mélanger deux comptes sur un appareil)
 
@@ -53,7 +54,7 @@
       import(BASE + 'firebase-auth.js'),
       import(BASE + 'firebase-firestore.js'),
       // App Check (Fraud Defense, ex-reCAPTCHA Enterprise) : prouve que les requêtes viennent bien de la boutique. S'il ne se charge pas, on continue sans.
-      import(BASE + 'firebase-app-check.js').catch(function () { return null; })
+      APP_CHECK ? import(BASE + 'firebase-app-check.js').catch(function () { return null; }) : Promise.resolve(null)
     ]).then(function (m) {
       var app = m[0].initializeApp(CONFIG);
       if (m[3]) {
