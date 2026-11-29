@@ -70,7 +70,10 @@ service cloud.firestore {
       function lAutre(d) {
         return d.membres[0] == request.auth.uid ? d.membres[1] : d.membres[0];
       }
-      allow get, list: if connecte() && request.auth.uid in resource.data.membres;
+      // « resource == null » : lire un document qui n'existe pas encore (pour savoir s'il y a déjà une relation) ne révèle rien,
+      // l'identifiant se déduisant des deux membres. Sans cela, la recherche d'un ami échouerait.
+      allow get: if connecte() && (resource == null || request.auth.uid in resource.data.membres);
+      allow list: if connecte() && request.auth.uid in resource.data.membres;
       // Une demande : membres triés, envoyée par soi, en attente, vers un membre existant qui ne m'a pas bloqué.
       allow create: if connecte()
         && request.resource.data.keys().hasOnly(['membres', 'etat', 'demandeur', 'cree'])

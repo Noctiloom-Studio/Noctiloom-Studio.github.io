@@ -207,7 +207,7 @@
   function opAmi(fn) {
     if (!utilisateur) return Promise.resolve({ ok: false, raison: 'non-connecte' });
     return charger().then(function (s) { return fn(s, utilisateur.uid); }).catch(function (e) {
-      return { ok: false, raison: (e && e.code === 'permission-denied') ? 'refuse' : 'erreur' };
+      return { ok: false, raison: (e && e.code === 'permission-denied') ? 'refuse' : 'erreur', code: (e && e.code) || '' };
     });
   }
   var amis = {

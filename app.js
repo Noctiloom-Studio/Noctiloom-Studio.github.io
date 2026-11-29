@@ -845,7 +845,7 @@
 
       const chargerListes = () => NC.amis.lister().then((r) => {
         const bloc = $('#bloc-liste'); if (!bloc) return;
-        if (!r.ok) { bloc.innerHTML = `<p class="err">${esc(messages[r.raison] || messages.erreur)}</p>`; return; }
+        if (!r.ok) { bloc.innerHTML = `<p class="err">${esc((messages[r.raison] || messages.erreur) + (r.code ? ' (' + r.code + ')' : ''))}</p>`; return; }
         const vide = !r.amis.length && !r.recues.length && !r.envoyees.length && !r.bloques.length;
         bloc.innerHTML = vide
           ? '<p class="dim">Aucun ami pour le moment. Cherchez un membre par son pseudo exact.</p>'
@@ -867,7 +867,7 @@
 
       const resultat = (r) => {
         const z = $('#res-ami'); if (!z) return;
-        if (!r.ok) { z.innerHTML = `<p class="err">${esc(messages[r.raison] || messages.erreur)}</p>`; return; }
+        if (!r.ok) { z.innerHTML = `<p class="err">${esc((messages[r.raison] || messages.erreur) + (r.code ? ' (' + r.code + ')' : ''))}</p>`; return; }
         if (!r.trouve) { z.innerHTML = '<p class="dim">Aucun membre avec ce pseudo exact.</p>'; return; }
         if (r.moi) { z.innerHTML = '<p class="dim">C\'est votre propre pseudo.</p>'; return; }
         const m = r.profil;
@@ -907,7 +907,7 @@
         if ((act === 'bloquer' || (act === 'retirer' && b.textContent === 'Retirer')) && b.dataset.sur !== '1') { b.dataset.sur = '1'; b.textContent = 'Confirmer'; return; }
         b.disabled = true;
         const fin = (r) => {
-          if (!r.ok) { const z = $('#res-ami'); if (z) z.innerHTML = `<p class="err">${esc(messages[r.raison] || messages.erreur)}</p>`; }
+          if (!r.ok) { const z = $('#res-ami'); if (z) z.innerHTML = `<p class="err">${esc((messages[r.raison] || messages.erreur) + (r.code ? ' (' + r.code + ')' : ''))}</p>`; }
           else if (act === 'demander') { const z = $('#res-ami'); if (z) z.innerHTML = `<p class="dim">${r.accepte ? 'Vous êtes maintenant amis.' : r.deja ? 'Une demande existe déjà.' : 'Demande envoyée.'}</p>`; }
           chargerListes();
         };
