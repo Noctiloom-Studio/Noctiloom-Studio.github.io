@@ -25,7 +25,9 @@ Les mises à jour sont automatiques : vous jouez toujours à la dernière versio
 - **Bibliothèque** : vos favoris et suivis, et les jeux auxquels vous avez joué récemment, avec le détail du jeu choisi.
 - **Profil** (facultatif) : un pseudo, une couleur et une **photo** si vous le souhaitez, affichés dans le cercle en haut à droite de la boutique. Vos **succès** s'y affichent jeu par jeu, avec votre progression.
 - **Vos données restent chez vous** : profil, photo, favoris et succès sont gardés sur votre appareil. Vous pouvez télécharger une sauvegarde, la restaurer ou tout effacer.
-- **À venir** : une connexion gratuite et facultative pour retrouver vos progrès sur tous vos appareils, puis des amis et un tchat entre membres.
+- **Compte en ligne (facultatif)** : connectez-vous avec Google pour retrouver votre profil et vos succès sur tous vos appareils.
+- **Amis** : cherchez un membre par son pseudo exact, envoyez une demande, et choisissez si vos amis peuvent voir vos succès.
+- **Tchat privé** entre amis, pour les 16 ans et plus ; les messages sont effacés au bout de 7 jours.
 
 ## Nos jeux
 
@@ -50,6 +52,13 @@ Les mises à jour sont automatiques : vous jouez toujours à la dernière versio
 Vous pouvez aussi installer la boutique elle-même avec le bouton **« Installer la boutique »** en haut de la page.
 
 ## Dernières nouveautés
+
+### 29 novembre 2026 · Compte en ligne, amis et tchat
+
+- Une **connexion Google facultative** garde votre profil et vos succès sur tous vos appareils. Sans compte, tout continue de fonctionner sur votre appareil.
+- Un onglet **Amis** : recherche par pseudo exact, demandes, liste d'amis, blocage, et partage de vos succès (privés par défaut).
+- Un **tchat privé entre amis**, réservé aux 16 ans et plus, avec des messages effacés au bout de 7 jours.
+- Les données en ligne sont protégées par des règles qui limitent l'accès à vos seules données et à celles que vous partagez. Vous pouvez **supprimer votre compte en ligne** à tout moment depuis « Mes données ».
 
 ### 28 novembre 2026 · Un profil avec photo
 
