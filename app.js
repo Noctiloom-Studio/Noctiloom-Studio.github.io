@@ -631,6 +631,7 @@
     const err = e.erreur && raisons[e.erreur] ? `<p class="err" role="alert">${esc(raisons[e.erreur])}</p>` : msg;
     return `<div class="box compte"><h4>Compte en ligne</h4>
       <p>Connecté. Votre profil et vos succès se synchronisent avec votre compte. <span class="dim">${esc(etatTxt)}</span></p>
+      <p class="dim">À la déconnexion, votre profil et vos succès quittent cet appareil (ils restent dans votre compte), pour qu'un autre compte puisse se connecter sans les reprendre.</p>
       <p class="act"><button class="btn" type="button" data-act="sync">Synchroniser maintenant</button> <button class="btn" type="button" data-act="deconnecter">Se déconnecter</button></p>${err}</div>`;
   }
 

@@ -26,6 +26,7 @@
   };
   var BASE = 'https://www.gstatic.com/firebasejs/10.14.1/';
   var CLE_ETAT = 'noctiloom:compte';   // « 1 » : le joueur s'est connecté sur cet appareil
+  var CLE_UID = 'noctiloom:compte-uid';   // compte auquel appartiennent les données locales (évite de mélanger deux comptes sur un appareil)
 
   var P = global.NoctiloomProfil;
   var sdk = null, utilisateur = null, pret = false;
@@ -34,6 +35,10 @@
 
   function prevenir() { try { global.dispatchEvent(new CustomEvent('noctiloom:compte')); } catch (e) { /* ignoré */ } }
   function marquer(v) { try { if (v) localStorage.setItem(CLE_ETAT, '1'); else localStorage.removeItem(CLE_ETAT); } catch (e) { /* ignoré */ } }
+  function lireUid() { try { return localStorage.getItem(CLE_UID) || ''; } catch (e) { return ''; } }
+  function ecrireUid(v) { try { if (v) localStorage.setItem(CLE_UID, v); else localStorage.removeItem(CLE_UID); } catch (e) { /* ignoré */ } }
+  // Google propose toujours le choix du compte (sans cela, le navigateur reprend silencieusement le dernier).
+  function fournisseur(s) { var p = new s.a.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; }
   function marque() { try { return localStorage.getItem(CLE_ETAT) === '1'; } catch (e) { return false; } }
 
   // Charge Firebase à la demande (une seule fois).
@@ -47,6 +52,12 @@
       var app = m[0].initializeApp(CONFIG);
       var r = { a: m[1], f: m[2], auth: m[1].getAuth(app), db: m[2].getFirestore(app) };
       r.a.onAuthStateChanged(r.auth, function (u) {
+        if (u) {
+          // Les données locales d'un autre compte ne doivent jamais être envoyées vers celui-ci.
+          var prec = lireUid();
+          if (prec && prec !== u.uid) { P.supprimerTout(); cacheProfils = {}; }
+          ecrireUid(u.uid);
+        }
         utilisateur = u || null;
         etat.connecte = !!u;
         if (u) { marquer(true); planifier(300); } else { etat.synchro = 'inactive'; etat.besoinProfil = false; }
@@ -62,7 +73,7 @@
 
   function connecter() {
     return charger().then(function (s) {
-      return s.a.signInWithPopup(s.auth, new s.a.GoogleAuthProvider());
+      return s.a.signInWithPopup(s.auth, fournisseur(s));
     }).then(function () { return { ok: true }; }).catch(function (e) {
       var c = (e && e.code) || '';
       if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return { ok: false, raison: 'annule' };
@@ -72,9 +83,17 @@
     });
   }
 
+  // Déconnexion : dernière synchronisation, puis le profil et les succès du compte quittent cet appareil
+  // (ils restent dans le compte). Ainsi, le compte suivant ne reprend jamais les données du précédent.
   function deconnecter() {
-    return charger().then(function (s) { return s.a.signOut(s.auth); }).then(function () {
-      marquer(false); utilisateur = null; etat.connecte = false; etat.synchro = 'inactive'; prevenir(); return { ok: true };
+    var derniere = utilisateur
+      ? Promise.race([synchroniser(), new Promise(function (r) { setTimeout(r, 6000); })]).catch(function () { /* hors connexion : tant pis */ })
+      : Promise.resolve();
+    return derniere.then(function () { return charger(); }).then(function (s) { return s.a.signOut(s.auth); }).then(function () {
+      utilisateur = null; etat.connecte = false; etat.synchro = 'inactive'; etat.besoinProfil = false;
+      marquer(false); ecrireUid(''); cacheProfils = {};
+      P.supprimerTout();
+      prevenir(); return { ok: true };
     }).catch(function () { return { ok: false }; });
   }
 
@@ -154,13 +173,13 @@
       }).then(function () {
         return s.a.deleteUser(s.auth.currentUser).catch(function (e) {
           if (e && e.code === 'auth/requires-recent-login') {
-            return s.a.reauthenticateWithPopup(s.auth.currentUser, new s.a.GoogleAuthProvider()).then(function () { return s.a.deleteUser(s.auth.currentUser); });
+            return s.a.reauthenticateWithPopup(s.auth.currentUser, fournisseur(s)).then(function () { return s.a.deleteUser(s.auth.currentUser); });
           }
           throw e;
         });
       });
     }).then(function () {
-      marquer(false); utilisateur = null; etat.connecte = false; etat.synchro = 'inactive'; prevenir(); return { ok: true };
+      marquer(false); ecrireUid(''); cacheProfils = {}; utilisateur = null; etat.connecte = false; etat.synchro = 'inactive'; prevenir(); return { ok: true };
     }).catch(function (e) { return { ok: false, raison: (e && e.code) || 'erreur' }; });
   }
 
