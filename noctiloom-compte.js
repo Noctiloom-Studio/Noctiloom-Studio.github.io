@@ -11,6 +11,7 @@
      bloques/{uid}/liste/{cible} -> { cree }                                         (privé)
      conversations/{a_b}/messages/{id} -> { de, texte, cree, expire }                (messages privés entre amis, 7 jours)
      limites/{uid}  -> { t, jour, n, idMsg }                                         (compteur anti-abus des messages, privé)
+     limitesAmis/{uid} -> { t, jour, n, idPair }                                     (compteur anti-abus des demandes d'amis, privé)
    La configuration web ci-dessous n'est pas un secret : la sécurité repose sur les règles de la base et sur
    la liste des domaines autorisés dans la console Firebase. Aucune clé privée ne doit jamais figurer ici.
 
@@ -170,6 +171,7 @@
         lot.delete(f.doc(s.db, 'profils', uid));
         lot.delete(f.doc(s.db, 'succes', uid));
         lot.delete(f.doc(s.db, 'limites', uid));
+        lot.delete(f.doc(s.db, 'limitesAmis', uid));
         if (d.exists() && d.data().cle) lot.delete(f.doc(s.db, 'pseudos', d.data().cle));
         r[1].forEach(function (a) { lot.delete(a.ref); });   // amitiés et demandes
         r[2].forEach(function (b) { lot.delete(b.ref); });   // membres bloqués
@@ -190,6 +192,7 @@
   /* ---------- Amis ----------
      Une amitié est un document « amities/{uidA_uidB} » (identifiants triés) : état « attente » puis « amis ».
      La recherche se fait par pseudo exact seulement : il n'existe aucune liste publique des membres. */
+  var LIMITE_DEMANDES = 50;   // demandes d'amis par jour et par membre (appliqué aussi par les règles de sécurité)
   var cacheProfils = {};
   function pairId(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
   function publique(uid, d) {
@@ -267,8 +270,20 @@
             if (d.data().etat === 'attente' && d.data().demandeur !== moi) return f.updateDoc(ref, { etat: 'amis' }).then(function () { return { ok: true, accepte: true }; });
             return { ok: true, deja: true };
           }
-          var m = moi < uid ? [moi, uid] : [uid, moi];
-          return f.setDoc(ref, { membres: m, etat: 'attente', demandeur: moi, cree: Date.now() }).then(function () { return { ok: true }; });
+          // Limitation (appliquée par les règles de sécurité) : 3 secondes entre deux demandes, 50 par jour.
+          var refL = f.doc(s.db, 'limitesAmis', moi), m = moi < uid ? [moi, uid] : [uid, moi];
+          return f.getDoc(refL).then(function (l) {
+            var jour = Math.floor(Date.now() / 864e5), n = 1;
+            if (l.exists()) {
+              var x = l.data(), dernier = x.t && x.t.toMillis ? x.t.toMillis() : 0;
+              if (Date.now() - dernier < 3000) return { ok: false, raison: 'trop-vite-demande' };
+              if (x.jour === jour) { if (x.n >= LIMITE_DEMANDES) return { ok: false, raison: 'limite-jour-demande' }; n = x.n + 1; }
+            }
+            var lot = f.writeBatch(s.db);
+            lot.set(refL, { t: f.serverTimestamp(), jour: jour, n: n, idPair: ref.id });
+            lot.set(ref, { membres: m, etat: 'attente', demandeur: moi, cree: Date.now() });
+            return lot.commit().then(function () { return { ok: true }; });
+          });
         });
       });
     },

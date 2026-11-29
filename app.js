@@ -485,6 +485,7 @@
         <li><strong>Succès</strong> : visibles par vous seul, et par vos amis si vous activez « Mes amis peuvent voir mes succès » (désactivé par défaut).</li>
         <li><strong>Amitiés, demandes et membres bloqués</strong> : visibles par les deux membres concernés (la liste des bloqués : par vous seul).</li>
         <li><strong>Messages</strong> : visibles par les deux amis concernés. Il n'existe pas de salle ouverte à tous. Pour limiter les abus, un compteur privé garde l'heure de votre dernier message et le nombre de messages du jour (2 secondes minimum entre deux messages, 300 par jour).</li>
+        <li><strong>Demandes d'amis</strong> : de la même façon, un compteur privé limite l'envoi à une demande toutes les 3 secondes et 50 par jour.</li>
       </ul>
       <p>Le propriétaire du projet a, par construction technique, accès à la base de données. Le studio ne lit pas les conversations et ne s'en sert pas à d'autres fins. Il n'y a ni publicité, ni revente de données, ni profilage.</p>
 
@@ -891,7 +892,7 @@
         return;
       }
       amisConnecte = true;
-      const messages = { refuse: 'Action impossible pour ce membre.', erreur: 'Une erreur est survenue. Réessayez dans un instant.', 'non-connecte': 'Vous n\'êtes plus connecté.' };
+      const messages = { 'trop-vite-demande': 'Doucement : une demande toutes les 3 secondes au maximum.', 'limite-jour-demande': 'Limite atteinte : 50 demandes par jour.', refuse: 'Action impossible pour ce membre.', erreur: 'Une erreur est survenue. Réessayez dans un instant.', 'non-connecte': 'Vous n\'êtes plus connecté.' };
       const ligne = (m, actions, detail) => `<li class="ami" data-uid="${esc(m.uid)}">${avatarHtml(m, false)}<span class="nom"><b>${esc(m.pseudo)}</b></span><span class="acts-ami">${actions}</span>${detail ? '<div class="detail-ami" hidden></div>' : ''}</li>`;
       const btn = (act, uid, texte, primaire) => `<button type="button" class="btn${primaire ? ' primary' : ''}" data-ami="${act}" data-uid="${esc(uid)}">${texte}</button>`;
       const section = (titre, liste, fabrique) => liste.length ? `<h4 class="sec-ami">${titre} (${liste.length})</h4><ul class="amis-liste">${liste.map(fabrique).join('')}</ul>` : '';

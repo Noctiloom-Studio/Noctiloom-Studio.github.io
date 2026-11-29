@@ -87,7 +87,11 @@ service cloud.firestore {
         && request.resource.data.cree is number
         && exists(/databases/$(database)/documents/profils/$(request.auth.uid))
         && exists(/databases/$(database)/documents/profils/$(lAutre(request.resource.data)))
-        && !exists(/databases/$(database)/documents/bloques/$(lAutre(request.resource.data))/liste/$(request.auth.uid));
+        && !exists(/databases/$(database)/documents/bloques/$(lAutre(request.resource.data))/liste/$(request.auth.uid))
+        // Limitation : la demande accompagne la mise à jour du compteur « limitesAmis » (3 secondes entre deux demandes,
+        // 50 par jour) et son identifiant est celui inscrit dans ce compteur : une seule demande par mise à jour.
+        && getAfter(/databases/$(database)/documents/limitesAmis/$(request.auth.uid)).data.t == request.time
+        && pair == getAfter(/databases/$(database)/documents/limitesAmis/$(request.auth.uid)).data.idPair;
       // Accepter : seulement le destinataire, et seulement le champ « etat » passe de « attente » à « amis ».
       allow update: if connecte() && request.auth.uid in resource.data.membres
         && resource.data.etat == 'attente' && resource.data.demandeur != request.auth.uid
@@ -154,6 +158,32 @@ service cloud.firestore {
             ? (request.resource.data.jour == resource.data.jour
                && request.resource.data.n == resource.data.n + 1
                && request.resource.data.n <= 300)
+            : (request.resource.data.jour == jourActuel() && request.resource.data.n == 1));
+      allow delete: if connecte() && request.auth.uid == uid;
+    }
+
+    // Limitation des demandes d'amis : même principe que « limites » (3 secondes entre deux demandes, 50 par jour).
+    match /limitesAmis/{uid} {
+      function jourActuel() {
+        return math.floor(request.time.toMillis() / 86400000);
+      }
+      allow get: if connecte() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if connecte() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t', 'jour', 'n', 'idPair'])
+        && request.resource.data.idPair is string && request.resource.data.idPair.size() <= 80
+        && request.resource.data.t == request.time
+        && request.resource.data.jour == jourActuel()
+        && request.resource.data.n == 1;
+      allow update: if connecte() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t', 'jour', 'n', 'idPair'])
+        && request.resource.data.idPair is string && request.resource.data.idPair.size() <= 80
+        && request.resource.data.t == request.time
+        && request.resource.data.t > resource.data.t + duration.value(3, 's')
+        && (resource.data.jour == jourActuel()
+            ? (request.resource.data.jour == resource.data.jour
+               && request.resource.data.n == resource.data.n + 1
+               && request.resource.data.n <= 50)
             : (request.resource.data.jour == jourActuel() && request.resource.data.n == 1));
       allow delete: if connecte() && request.auth.uid == uid;
     }
