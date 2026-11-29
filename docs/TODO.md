@@ -76,7 +76,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 | T-027 | Proposer la liste des succès d'Aetherium (id stable, titre, description, secret ou non) **dans ce fichier** ; Claude l'ajoute à `catalog.json` (champ `succes`). Puis intégrer `NoctiloomProfil.debloquer` dans le jeu (T-026) | ChatGPT | À faire | Consignes du kit, section « Profil et succès » |
 | T-028 | Last Signal : intégration | Propriétaire | À décider | T-025 (moteur et sauvegarde interdits à l'IA) |
 | T-029 | Boutique : page « Profil » **faite en version locale** (T-108). Reste : bouton « Se connecter » et suppression du compte en ligne | Claude | En cours | T-022 |
-| T-030 | Légal : page « Confidentialité », suppression des données, règles pour les mineurs, mentions légales. Claude rédige un brouillon, **sans valeur de conseil juridique** | Propriétaire valide | À faire | T-020 |
+| T-030 | Légal : page « Confidentialité », suppression des données, règles pour les mineurs, mentions légales. Claude rédige un brouillon, **sans valeur de conseil juridique** | Propriétaire valide | **Brouillon rédigé le 29 nov. 2026 : `docs/CONFIDENTIALITE-BROUILLON.md`** (à compléter, relire et valider ; puis Claude l'intègre dans « À propos » et le relie à la connexion et au tchat) | T-020 |
 | T-031 | Tests : deux appareils, hors-ligne, conflit de sauvegarde, dépassement de quota ; alerte de quota | Claude | À faire | T-026 |
 | T-032 | Mettre à jour `CONSIGNES-CHATGPT.md`, les `AGENTS.md` et la documentation | Claude | À faire | À chaque étape |
 
