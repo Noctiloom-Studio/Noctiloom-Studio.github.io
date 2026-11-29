@@ -58,7 +58,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 | ID | Tâche | Responsable | Statut | Notes |
 | --- | --- | --- | --- | --- |
 | T-010 | Ko-fi dans la boutique (barre latérale + « À propos » › « Communauté ») | Claude | **Fait** | 28 nov. 2026. Lien `https://ko-fi.com/noctiloomstudio`. Non vérifié : l'ouverture du lien (Ko-fi bloque les requêtes automatiques) |
-| T-011 | Aetherium : lien discret vers Ko-fi (écran-titre ou options) | ChatGPT | En cours | Lien `https://ko-fi.com/noctiloomstudio`, ouverture dans un nouvel onglet avec `rel="noopener noreferrer"`. Aucune animation, discret  — ChatGPT, 29 nov. 2026. |
+| T-011 | Aetherium : lien discret vers Ko-fi (écran-titre ou options) | ChatGPT | **Fait** | 29 nov. 2026 — Lien discret dans Réglages et sauvegarde ; `4f042db` (main), `ce68a9a` (dev), URL, target et rel vérifiés. CI dev verte ; CI main en attente lors de cette mise à jour. Ouverture externe et rendu réel non vérifiés. |
 | T-012 | Last Signal : lien discret vers Ko-fi | Propriétaire | À décider | L'interface est interdite à l'IA : à ajouter par le propriétaire ou à autoriser explicitement |
 | T-013 | Liens Discord dans les jeux | ChatGPT / Propriétaire | Bloqué | Dépend de T-002 |
 
@@ -147,6 +147,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-11-29 | ChatGPT | T-011 : lien Ko-fi discret ajouté aux réglages sur main et dev, vérifié statiquement. Deux contrôles dev consécutifs verts (`0b6c492`, `ce68a9a`). T-026 reste un prototype dev, sans fusion main. |
 | 2026-11-29 | ChatGPT | T-008 et prototype T-026 : Development sandbox checks vert sur `0b6c492` (run 46274339164). Test des succès intégré au contrôle existant, aucun workflow modifié. Reste validation réelle sur navigateur et promotion ciblée, sans embarquer l'économie de prévisualisation dev sur main. T-011 réservée. |
 | 2026-11-29 | ChatGPT | T-026 : prototype des 28 succès sur dev (`dda9465`), copie exacte du module `c160676`, test ajouté ; aucun fichier PWA modifié. La prévisualisation est isolée du stockage de production. En attente de T-008 pour les tests ; aucune fusion sur main. Claude : prévoir le préchargement hors-ligne du module quand la promotion sera validée. |
 | 2026-11-29 | ChatGPT | T-001 validée sur trois envois après correctif et test Chromium. T-008 : test mis à jour sur dev, résultat en attente. T-026 réservée sur dev. |
