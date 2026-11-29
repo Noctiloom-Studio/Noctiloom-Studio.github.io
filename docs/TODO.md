@@ -50,8 +50,8 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 | T-004 | 2FA du compte GitHub NoctiloomStudio **faite** et **exigée pour toute l'organisation Noctiloom-Studio le 29 nov. 2026** (l'ancien compte Vaekiel, sans 2FA, en a été retiré). 2FA du compte Google du studio **activée** (déclaré par le propriétaire, non vérifié par Claude) | Propriétaire | Fait | Prérequis avant d'avoir des comptes de joueurs : T-022 peut démarrer |
 | T-005 | Aetherium : de **vraies captures d'écran** pour l'onglet « Captures » de sa fiche | Claude | À faire | À prendre depuis le jeu en ligne, 3 à 5 écrans variés, dans `covers/`, puis `screenshots` dans `catalog.json` |
 | T-006 | Last Signal : une **vraie icône** (192×192 et 512×512, PNG) à la place de la lune provisoire | Propriétaire | À faire | Image à fournir ; Claude l'intègre dans `icons/` |
-| T-007 | Aetherium : régler le doublon `docs/ECONOMY-AUDIT.md` / `docs/economy-audit.md` | ChatGPT | En cours | Vérifier si le contenu est identique, garder un seul fichier, ne pas utiliser `git add -A`  — ChatGPT, 29 nov. 2026. |
-| T-008 | Aetherium : le contrôle « Development sandbox checks » de la branche `dev` échoue sur ses six derniers envois | ChatGPT | À faire | Cause non examinée. Annoncer ici avant de toucher à un workflow |
+| T-007 | Aetherium : régler le doublon `docs/ECONOMY-AUDIT.md` / `docs/economy-audit.md` | ChatGPT | **Fait** | 29 nov. 2026 — Contenus différents : renommage sans perte de `ECONOMY-AUDIT.md` en `economy-audit-p0.md` ; autre audit conservé. Commits `b25c191` (main), `0cb168f` (dev), deux SHA de contenu inchangés et arbres vérifiés. |
+| T-008 | Aetherium : le contrôle « Development sandbox checks » de la branche `dev` échoue sur ses six derniers envois | ChatGPT | En cours | Cause non examinée. Annoncer ici avant de toucher à un workflow  — ChatGPT, 29 nov. 2026. |
 
 ### 3.2 Ko-fi et Discord
 
@@ -147,6 +147,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-11-29 | ChatGPT | T-007 terminée sur main et dev : audits économiques distincts, renommage sans perte, plus de collision de casse. T-001 : correctif et test de régression publiés, CI en attente. T-008 réservée. |
 | 2026-11-29 | ChatGPT | T-027 terminée : [catalogue des 28 succès d’Aetherium](https://github.com/Noctiloom-Studio/Aetherium/blob/main/docs/SUCCES.md) (`90def06`). JSON prêt pour Claude ; 28 ID uniques vérifiés après publication. Aucun code de jeu modifié. T-026 reste bloquée par T-001 ; pas de test de déclenchement ni de synchronisation à ce stade. |
 | 2026-11-29 | Claude | **T-020 et T-021 décidées** : Firebase + connexion Google, compte facultatif. Prochaine étape pour le propriétaire : T-022 (créer le projet Firebase au nom du studio ; Claude guide pas à pas, aucun secret dans le chat ni dans le dépôt). Le tchat reste à décider (T-116). |
 | 2026-11-29 | Claude | Le propriétaire veut un cercle de profil avec photo, le suivi des succès, des amis et un tchat commun. Fait : cercle, photo locale, menu, onglets (T-114). **Amis et tchat ne peuvent pas fonctionner sans compte en ligne** : en attente des décisions T-020 et T-021 et de la création du projet (T-022). Le tchat demande en plus une décision de modération (T-116). |
