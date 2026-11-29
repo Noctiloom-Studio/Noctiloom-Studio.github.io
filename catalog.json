@@ -86,8 +86,7 @@
       "description": "Jeu de prospection et de minage spatial en pixel art. Pilotez votre vaisseau, explorez les Marches d'Orée et enrichissez votre soute au fil des expéditions.",
       "tags": ["Prospection", "Minage", "Science-fiction", "Pixel art"],
       "features": ["100 % gratuit", "Sans compte", "Solo, hors-ligne", "PC, tablette et mobile"],
-      "status": "Bientôt",
-      "soon": true,
+      "status": "Jouable",
       "accent": "#f0b44c",
       "onAccent": "#1a1203",
       "prix": "Gratuit, sans compte",
@@ -146,6 +145,12 @@
     }
   ],
   "news": [
+    {
+      "date": "2026-11-29",
+      "game": "outer-reach",
+      "title": "Outer Reach est disponible",
+      "text": "Le jeu de prospection et de minage spatial en pixel art rejoint la boutique : gratuit, sans compte, jouable dans le navigateur et installable. Il se joue en solo et fonctionne hors ligne."
+    },
     {
       "date": "2026-11-28",
       "game": "",
