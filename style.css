@@ -361,6 +361,7 @@ dialog[open]{display:grid;place-items:center}
 .menu-profil button{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:2px;background:transparent;color:var(--text);font:inherit;cursor:pointer;border-top:1px solid var(--line);margin-top:4px}
 .menu-profil button:hover,.menu-profil button:focus-visible{background:#126c9066;color:var(--white)}
 .compte{margin-top:10px}
+.steps .compte{margin-top:0}
 .compte .act{display:flex;flex-wrap:wrap;gap:8px}
 
 /* ---- Amis ---- */
