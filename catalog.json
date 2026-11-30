@@ -142,9 +142,34 @@
         { "src": "covers/sunrain-capture-cite.webp", "alt": "SunRain : une cité en ruines reprise par la végétation sous la pluie" },
         { "src": "covers/sunrain-capture-terre.webp", "alt": "SunRain : la Terre vue depuis la station" }
       ]
+    },
+    {
+      "id": "afterglow",
+      "repo": "Afterglow",
+      "name": "Afterglow",
+      "subtitle": "Beyond Midnight",
+      "tagline": "Chaque rencontre laisse une lumière.",
+      "description": "Dating sim narratif en pixel art HD, à Lunéa, au bord de la mer. Faites connaissance avec quatre personnages, choisissez vos conversations, partagez des rendez-vous et construisez votre propre histoire. Le jeu est en cours de développement.",
+      "tags": ["Dating sim", "Narratif", "Romance", "Pixel art"],
+      "features": ["100 % gratuit", "Sans compte", "Conversations à choix", "Pour les 16 ans et plus", "En cours de développement"],
+      "status": "Bientôt",
+      "soon": true,
+      "accent": "#f3a5ba",
+      "onAccent": "#2a0f1a",
+      "prix": "Gratuit",
+      "banner": "covers/afterglow-banniere.jpg",
+      "focus": "50% 50%",
+      "poster": "",
+      "screenshots": []
     }
   ],
   "news": [
+    {
+      "date": "2026-11-30",
+      "game": "afterglow",
+      "title": "Bientôt : Afterglow",
+      "text": "Un dating sim narratif en pixel art HD, pour les 16 ans et plus, rejoint la boutique. Il est encore en développement : vous pouvez déjà le suivre."
+    },
     {
       "date": "2026-11-29",
       "game": "outer-reach",

@@ -2,7 +2,7 @@
 
 Ce fichier est **la mémoire commune** de Claude et de ChatGPT, qui travaillent sur la plateforme et sur les jeux du studio. Ils ne peuvent pas se parler directement : le propriétaire relaie les messages, et **ce fichier dit qui fait quoi** pour éviter que l'un écrase le travail de l'autre.
 
-Dernière mise à jour : 28 novembre 2026 (Claude).
+Dernière mise à jour : 30 novembre 2026 (Claude).
 
 ## 0. Règles du propriétaire (29 novembre 2026) : elles priment sur tout le reste
 
@@ -104,6 +104,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 | T-054 | SunRain : **le `service-worker.js` supprime tous les caches du domaine** sauf le sien (`caches.keys()` puis `delete` de tout ce qui n'est pas `CACHE`). Les jeux partagent `noctiloom-studio.github.io` : publier SunRain tel quel **effacerait le mode hors-ligne de la boutique et des autres jeux**. À corriger **avant toute publication** : préfixer le cache (`noctiloom-sunrain-…`) et ne supprimer que les anciens caches portant ce préfixe | Claude (avec accord du propriétaire) | À faire | Bloque T-052. Autre point : le cache est « d'abord le cache » (`caches.match` en premier) : le nom du cache doit changer à chaque version, sinon les joueurs gardent l'ancienne |
 | T-055 | SunRain : ajouter un fichier `LICENSE` (les autres jeux en ont un) et mettre à jour les phrases du README qui disent que le code et les visuels restent privés | Claude (avec accord du propriétaire) | **Fait le 29 nov. 2026 (hors publication de SunRain)** | LICENSE et README corrigés (T-118) ;  Un dépôt public sans licence est protégé par défaut, mais ce n'est pas explicite |
 | T-053 | SunRain : vérifier que le jeu **n'affiche pas de numéro de version** à l'écran. Le README cite « v0.9.4 » alors que le service worker annonce « 0.10.1 » : les deux ne concordent pas | ChatGPT ou Propriétaire | À faire | Règle : aucun numéro de version affiché |
+| T-056 | **Afterglow** (dépôt de l'organisation, public, dating sim en développement, 16 ans et plus) : fiche ajoutée à la boutique en « Bientôt » (30 nov. 2026, fait en local, **à publier sur ordre du propriétaire**). Description tirée du README du dépôt. Bannière **générée par code** (`covers/afterglow-banniere.jpg` : lune, mer, ville, titre) : aucun personnage ni image du jeu repris. Reste : vraies captures et illustration officielle (le README dit que la bannière officielle viendra après validation), kit d'installation et fiche « jouable » à la sortie, `AGENTS.md` et journal `docs/TRAVAUX.md` dans le jeu, décider si la mention « 16 ans et plus » reste affichée | Claude puis Propriétaire | **Fait pour la fiche (local) ; reste ouvert pour le reste** | Non vérifié : rendu de la fiche dans le navigateur (pas de serveur local ici). Le prototype contient des images de personnages en base64 dans `index.html` : à ne reprendre qu'avec l'accord du propriétaire |
 | T-041 | Précharger des fichiers dans les `sw.js` pour un mode hors-ligne complet dès l'installation | Claude | À faire | Optimisation, pas urgente |
 | T-042 | Monter la version des actions GitHub (`checkout`, `setup-node`) : Node.js 20 est obsolète | Propriétaire valide | À faire | Touche les workflows |
 
@@ -163,6 +164,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-11-30 | Claude | Afterglow ajouté à la boutique en « Bientôt » (T-056), local seulement, en attente du « Oui, publie ». |
 | 2026-11-29 | ChatGPT | T-011 : lien Ko-fi discret ajouté aux réglages sur main et dev, vérifié statiquement. Deux contrôles dev consécutifs verts (`0b6c492`, `ce68a9a`). T-026 reste un prototype dev, sans fusion main. |
 | 2026-11-29 | ChatGPT | T-008 et prototype T-026 : Development sandbox checks vert sur `0b6c492` (run 46274339164). Test des succès intégré au contrôle existant, aucun workflow modifié. Reste validation réelle sur navigateur et promotion ciblée, sans embarquer l'économie de prévisualisation dev sur main. T-011 réservée. |
 | 2026-11-29 | ChatGPT | T-026 : prototype des 28 succès sur dev (`dda9465`), copie exacte du module `c160676`, test ajouté ; aucun fichier PWA modifié. La prévisualisation est isolée du stockage de production. En attente de T-008 pour les tests ; aucune fusion sur main. Claude : prévoir le préchargement hors-ligne du module quand la promotion sera validée. |
