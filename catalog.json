@@ -160,7 +160,10 @@
       "banner": "covers/afterglow-banniere.jpg",
       "focus": "50% 50%",
       "poster": "",
-      "screenshots": []
+      "screenshots": [
+        { "src": "covers/afterglow-illustration.jpg", "alt": "Illustration d'Afterglow : les quatre personnages sur une terrasse de Lunéa, face à la mer sous la pleine lune" },
+        { "src": "covers/afterglow-scene.jpg", "alt": "Afterglow, Beyond Midnight : une soirée à Lunéa, entre cocktail, café et livres" }
+      ]
     }
   ],
   "news": [

@@ -164,6 +164,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-11-30 | Claude | Afterglow : nouvelles images en boutique (bannière 1280×549, illustration 880×1100, scène 1280×720) et bannière du README du dépôt Afterglow (`docs/banniere.jpg`). Commits locaux, en attente du « Oui, publie ». |
 | 2026-11-30 | Claude | Afterglow ajouté à la boutique en « Bientôt » (T-056), local seulement, en attente du « Oui, publie ». |
 | 2026-11-29 | ChatGPT | T-011 : lien Ko-fi discret ajouté aux réglages sur main et dev, vérifié statiquement. Deux contrôles dev consécutifs verts (`0b6c492`, `ce68a9a`). T-026 reste un prototype dev, sans fusion main. |
 | 2026-11-29 | ChatGPT | T-008 et prototype T-026 : Development sandbox checks vert sur `0b6c492` (run 46274339164). Test des succès intégré au contrôle existant, aucun workflow modifié. Reste validation réelle sur navigateur et promotion ciblée, sans embarquer l'économie de prévisualisation dev sur main. T-011 réservée. |
