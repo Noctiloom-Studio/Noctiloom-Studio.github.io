@@ -16,6 +16,7 @@
   const SEUIL_CATALOGUE = 4;
 
   // Échappe le texte venant du catalogue avant de l'insérer dans la page.
+  const artImg = (g, cls, attrs) => (g.banner ? `<img${cls ? ` class="${cls}"` : ''} src="${esc(g.banner)}" alt="" ${attrs || ''} style="object-position:${esc(g.focus || '50% 50%')}">` : '');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -72,7 +73,7 @@
     return `<article class="card${g.soon ? ' soon' : ''}" style="${themeVars(g)}">
       <a class="card-link" href="#/jeu/${esc(g.id)}" aria-label="${esc(g.name)} : voir la fiche">
         <div class="art">
-          <img src="${esc(g.banner)}" alt="" loading="lazy" style="object-position:${esc(g.focus || '50% 50%')}">
+          ${artImg(g, '', 'loading="lazy"')}
         </div>
         <div class="tx">
           <div class="tt"><h3>${esc(g.name)}</h3><p>${esc(g.tagline)}</p></div>
@@ -184,7 +185,7 @@
     const multi = hero.length > 1;
     const slides = hero.map((g, i, all) => `
       <div class="slide${i === 0 ? ' on' : ''}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${all.length}" style="${themeVars(g)}">
-        <img class="art" src="${esc(g.banner)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} style="object-position:${esc(g.focus || '50% 50%')}">
+        ${artImg(g, 'art', i === 0 ? 'fetchpriority="high"' : 'loading="lazy"')}
         <div class="in">
           <span class="eb">À la une</span>
           <h2>${esc(g.name)}</h2>
@@ -214,7 +215,7 @@
         </div>` : ''}
       </section>
       ${multi ? `<ul class="fl${hero.length > 3 ? ' dense' : ''}" id="fl" aria-label="Jeux à la une">${hero.map((g, i) => `<li><button type="button" data-n="${i}" aria-current="${i === 0}" style="${themeVars(g)}">
-          <img src="${esc(g.banner)}" alt="" loading="lazy" style="object-position:${esc(g.focus || '50% 50%')}">
+          ${artImg(g, '', 'loading="lazy"')}
           <span class="nm"><b>${esc(g.name)}</b><small>${esc(g.subtitle || '')}</small></span><span class="prix">Gratuit</span></button></li>`).join('')}</ul>` : ''}
       </div>` : '<div></div>'}
       <div class="below">
@@ -296,7 +297,7 @@
 
     const actus = cat.news.filter((n) => n.game === g.id);
     // Médias : la bannière, les vraies captures du jeu, puis l'affiche s'il y en a une.
-    const medias = [{ src: g.banner, alt: `Bannière de ${g.name}` }, ...(g.screenshots || []),
+    const medias = [...(g.banner ? [{ src: g.banner, alt: `Bannière de ${g.name}` }] : []), ...(g.screenshots || []),
       ...(g.poster && !g.soon ? [{ src: g.poster, alt: `Affiche de ${g.name}` }] : [])];
     const onglets = [['apercu', 'Aperçu']];
     if (actus.length) onglets.push(['actus', 'Nouveautés']);
@@ -313,7 +314,7 @@
     if (state.fiche === 'apercu') {
       contenu = `<div class="steam">
         <div class="media" data-shots>
-          <button class="shot-main" type="button" id="shot-main" aria-label="Agrandir l'image"><img src="${esc(medias[0].src)}" alt="${esc(medias[0].alt)}"></button>
+          ${medias.length ? `<button class="shot-main" type="button" id="shot-main" aria-label="Agrandir l'image"><img src="${esc(medias[0].src)}" alt="${esc(medias[0].alt)}"></button>` : '<div></div>'}
           ${medias.length > 1 ? `<div class="thumbs">${medias.map((s, i) => `<button class="shot-thumb" type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="Image ${i + 1} sur ${medias.length}"><img src="${esc(s.src)}" alt=""></button>`).join('')}</div>` : '<div></div>'}
         </div>
         <div class="cote">
@@ -333,7 +334,7 @@
 
     main.innerHTML = `<div class="fiche${onglets.length > 1 ? '' : ' sans-onglets'}" style="${themeVars(g)}">
       <header class="f-tete" aria-label="${esc(g.name)}">
-        <img class="art" src="${esc(g.banner)}" alt="" style="object-position:${esc(g.focus || '50% 50%')}">
+        ${artImg(g, 'art')}
         <div class="t"><h2>${esc(g.name)}</h2><span class="sub">${esc(g.subtitle || '')}</span></div>
         <div class="achat"><span class="prix${g.soon ? ' soon' : ''}">${g.soon ? 'Bientôt' : 'Gratuit'}</span><div class="acts">${actions}</div></div>
       </header>
@@ -407,7 +408,7 @@
       if (!items.some((x) => x.g.id === state.biblioJeu)) state.biblioJeu = items[0].g.id;
       const sous = (x) => (recent && x.t ? `Joué le ${new Date(x.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` : (x.g.soon ? 'Bientôt disponible' : 'Gratuit'));
       const lignes = items.map((x) => `<li><button type="button" class="row" data-id="${esc(x.g.id)}" aria-current="${x.g.id === state.biblioJeu}" style="${themeVars(x.g)}">
-          <img src="${esc(x.g.banner)}" alt="" loading="lazy" style="object-position:${esc(x.g.focus || '50% 50%')}">
+          ${artImg(x.g, '', 'loading="lazy"')}
           <span class="nm"><b>${esc(x.g.name)}</b><small>${esc(sous(x))}</small></span></button></li>`).join('');
       panel.innerHTML = `<div class="biblio"><ul class="bl" aria-label="Mes jeux">${lignes}</ul><div id="detail"></div></div>`;
       $$('.row', panel).forEach((b) => b.addEventListener('click', () => {
@@ -429,7 +430,7 @@
       }
       const favBtn = `<button class="btn fav-btn" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}">${HEART}<span class="lbl">${g.soon ? 'Suivi' : 'Favori'}</span></button>`;
       box.innerHTML = `<article class="bd" style="${themeVars(g)}">
-        <img class="bd-art" src="${esc(g.banner)}" alt="" style="object-position:${esc(g.focus || '50% 50%')}">
+        ${artImg(g, 'bd-art')}
         <div class="bd-in">
           <h2>${esc(g.name)}</h2><span class="sub">${esc(g.subtitle || '')}</span>
           <div class="acts">

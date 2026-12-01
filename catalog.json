@@ -66,16 +66,13 @@
       "description": "Jeu incrémental de survie spatiale en pixel art. Récupérez des débris, construisez des modules, explorez les secteurs et maintenez l'ARCHE-09 en état de marche.",
       "tags": ["Incrémental", "Survie", "Science-fiction", "Pixel art"],
       "features": ["100 % gratuit", "Sans compte", "Sauvegarde automatique", "Jouable hors-ligne"],
-      "status": "Jouable",
-      "featured": true,
+      "status": "Bientôt",
+      "soon": true,
       "accent": "#46d8ff",
       "onAccent": "#04121a",
-      "banner": "covers/last-signal-banniere.jpg?v=2",
-      "focus": "20% 50%",
-      "poster": "covers/last-signal-affiche.jpg?v=2",
-      "screenshots": [
-        { "src": "covers/last-signal-capture.png", "alt": "Capture de Last Signal : le vaisseau ARCHE-09, les modules et le journal de bord" }
-      ]
+      "banner": "",
+      "poster": "",
+      "screenshots": []
     },
     {
       "id": "outer-reach",
@@ -86,16 +83,14 @@
       "description": "Jeu de prospection et de minage spatial en pixel art. Pilotez votre vaisseau, explorez les Marches d'Orée et enrichissez votre soute au fil des expéditions.",
       "tags": ["Prospection", "Minage", "Science-fiction", "Pixel art"],
       "features": ["100 % gratuit", "Sans compte", "Solo, hors-ligne", "PC, tablette et mobile"],
-      "status": "Jouable",
+      "status": "Bientôt",
+      "soon": true,
       "accent": "#f0b44c",
       "onAccent": "#1a1203",
       "prix": "Gratuit, sans compte",
-      "banner": "covers/outer-reach-banniere.jpg",
-      "focus": "55% 50%",
+      "banner": "",
       "poster": "",
-      "screenshots": [
-        { "src": "covers/outer-reach-illustration.jpg", "alt": "Illustration de Outer Reach : prospecteurs, vaisseau et astéroïdes riches en cristaux" }
-      ]
+      "screenshots": []
     },
     {
       "id": "dumpling-legends",
@@ -111,12 +106,9 @@
       "accent": "#e3b04b",
       "onAccent": "#2a1a05",
       "prix": "Gratuit",
-      "banner": "covers/dumpling-legends-banniere.jpg",
-      "focus": "50% 50%",
+      "banner": "",
       "poster": "",
-      "screenshots": [
-        { "src": "covers/dumpling-legends-illustration.jpg", "alt": "Illustration de Dumpling Legends : héros Dumplings dans un jardin de cerisiers" }
-      ]
+      "screenshots": []
     },
     {
       "id": "sunrain",
@@ -132,16 +124,9 @@
       "accent": "#3ed6a8",
       "onAccent": "#052018",
       "prix": "Gratuit",
-      "banner": "covers/sunrain-banniere.jpg",
-      "focus": "50% 50%",
+      "banner": "",
       "poster": "",
-      "screenshots": [
-        { "src": "covers/sunrain-illustration.jpg", "alt": "Illustration de SunRain : la nature reprend ses droits sur la Terre" },
-        { "src": "covers/sunrain-capture-station.webp", "alt": "SunRain : la station, avec le laboratoire biologique et le centre d'analyse" },
-        { "src": "covers/sunrain-capture-jardin.webp", "alt": "SunRain : le jardin restauré, avec sa mousse, ses fougères et sa cascade" },
-        { "src": "covers/sunrain-capture-cite.webp", "alt": "SunRain : une cité en ruines reprise par la végétation sous la pluie" },
-        { "src": "covers/sunrain-capture-terre.webp", "alt": "SunRain : la Terre vue depuis la station" }
-      ]
+      "screenshots": []
     },
     {
       "id": "afterglow",
@@ -157,13 +142,9 @@
       "accent": "#f3a5ba",
       "onAccent": "#2a0f1a",
       "prix": "Gratuit",
-      "banner": "covers/afterglow-banniere.jpg?v=2",
-      "focus": "50% 50%",
+      "banner": "",
       "poster": "",
-      "screenshots": [
-        { "src": "covers/afterglow-illustration.jpg", "alt": "Illustration d'Afterglow : les quatre personnages sur une terrasse de Lunéa, face à la mer sous la pleine lune" },
-        { "src": "covers/afterglow-scene.jpg", "alt": "Afterglow, Beyond Midnight : une soirée à Lunéa, entre cocktail, café et livres" }
-      ]
+      "screenshots": []
     }
   ],
   "news": [
