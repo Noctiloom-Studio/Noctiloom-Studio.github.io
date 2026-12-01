@@ -469,7 +469,7 @@
   function confidentialiteHtml() {
     const contact = 'https://github.com/Noctiloom-Studio/Noctiloom-Studio.github.io/issues';
     return `<div class="prose box legal" style="height:auto">
-      <p class="dim">Dernière mise à jour : 29 novembre 2026.</p>
+      <p class="dim">Dernière mise à jour : 1 décembre 2026.</p>
 
       <h4>Qui sommes-nous ?</h4>
       <p>La boutique <strong>Noctiloom Studio</strong> présente des jeux indépendants gratuits créés par Noctiloom Studio, un projet personnel. Pour toute question sur vos données, écrivez-nous via la <a href="${contact}" target="_blank" rel="noopener noreferrer">page de contact du dépôt GitHub</a>. Cette page est publique : n'y publiez ni adresse e-mail ni information personnelle, indiquez seulement votre pseudo et votre demande.</p>
@@ -484,6 +484,7 @@
         <li><strong>Adresse e-mail Google et identifiant technique</strong> : pour vous reconnaître. Jamais montrés aux autres membres.</li>
         <li><strong>Pseudo, couleur, photo, déclaration d'avoir 16 ans ou plus</strong> : visibles par un membre connecté qui connaît votre pseudo exact. Il n'existe aucune liste publique des membres.</li>
         <li><strong>Succès</strong> : visibles par vous seul, et par vos amis si vous activez « Mes amis peuvent voir mes succès » (désactivé par défaut).</li>
+        <li><strong>Parties de jeu</strong> (facultatif, par exemple la progression d'Aetherium) : le fichier de sauvegarde du jeu est copié dans votre compte pour reprendre votre partie sur un autre appareil. Visible par vous seul, jamais par vos amis ; supprimé avec votre compte.</li>
         <li><strong>Amitiés, demandes et membres bloqués</strong> : visibles par les deux membres concernés (la liste des bloqués : par vous seul).</li>
         <li><strong>Messages</strong> : visibles par les deux amis concernés. Il n'existe pas de salle ouverte à tous. Pour limiter les abus, un compteur privé garde l'heure de votre dernier message et le nombre de messages du jour (2 secondes minimum entre deux messages, 300 par jour). Ces compteurs, qui ne contiennent que des nombres et une heure, ne sont pas supprimés avec le compte : ils restent rattachés à un identifiant qui n'existe plus.</li>
         <li><strong>Demandes d'amis</strong> : de la même façon, un compteur privé limite l'envoi à une demande toutes les 3 secondes et 50 par jour.</li>

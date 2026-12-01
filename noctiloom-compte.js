@@ -12,6 +12,7 @@
      conversations/{a_b}/messages/{id} -> { de, texte, cree, expire }                (messages privés entre amis, 7 jours)
      limites/{uid}  -> { t, jour, n, idMsg }                                         (compteur anti-abus des messages, privé)
      limitesAmis/{uid} -> { t, jour, n, idPair }                                     (compteur anti-abus des demandes d'amis, privé)
+     parties/{uid}/jeux/{jeu} -> { contenu, maj }                                    (sauvegarde d'un jeu, propriétaire seul)
    La configuration web ci-dessous n'est pas un secret : la sécurité repose sur les règles de la base et sur
    la liste des domaines autorisés dans la console Firebase. Aucune clé privée ne doit jamais figurer ici.
 
@@ -172,7 +173,8 @@
       return Promise.all([
         f.getDoc(f.doc(s.db, 'profils', uid)),
         f.getDocs(f.query(f.collection(s.db, 'amities'), f.where('membres', 'array-contains', uid))),
-        f.getDocs(f.collection(s.db, 'bloques', uid, 'liste'))
+        f.getDocs(f.collection(s.db, 'bloques', uid, 'liste')),
+        f.getDocs(f.collection(s.db, 'parties', uid, 'jeux'))
       ]).then(function (r) {
         var d = r[0], lot = f.writeBatch(s.db);
         lot.delete(f.doc(s.db, 'profils', uid));
@@ -182,6 +184,7 @@
         if (d.exists() && d.data().cle) lot.delete(f.doc(s.db, 'pseudos', d.data().cle));
         r[1].forEach(function (a) { lot.delete(a.ref); });   // amitiés et demandes
         r[2].forEach(function (b) { lot.delete(b.ref); });   // membres bloqués
+        r[3].forEach(function (p) { lot.delete(p.ref); });   // parties de jeu
         return lot.commit();
       }).then(function () {
         return s.a.deleteUser(s.auth.currentUser).catch(function (e) {
@@ -414,6 +417,35 @@
     }
   };
 
+  /* ---------- Parties de jeu ----------
+     Un jeu peut déposer sa sauvegarde dans le compte du joueur (parties/{uid}/jeux/{jeu} -> { contenu, maj })
+     pour la reprendre sur un autre appareil. Le module ne décide jamais seul : le jeu choisit quand lire,
+     quand écrire et comment résoudre un conflit. Les identifiants de jeu suivent la règle « a-z 0-9 - _ ». */
+  var ID_JEU = /^[a-z0-9_-]{1,48}$/;
+  var partie = {
+    lire: function (jeu) {
+      if (!utilisateur) return Promise.resolve({ ok: false, raison: 'non-connecte' });
+      if (!ID_JEU.test(String(jeu))) return Promise.resolve({ ok: false, raison: 'jeu' });
+      return charger().then(function (s) {
+        return s.f.getDoc(s.f.doc(s.db, 'parties', utilisateur.uid, 'jeux', jeu)).then(function (d) {
+          if (!d.exists()) return { ok: true, existe: false, uid: utilisateur.uid };
+          var v = d.data();
+          return { ok: true, existe: true, uid: utilisateur.uid, contenu: String(v.contenu || ''), maj: Number(v.maj) || 0 };
+        });
+      }).catch(function (e) { return { ok: false, raison: (e && e.code) || 'erreur' }; });
+    },
+    ecrire: function (jeu, contenu) {
+      if (!utilisateur) return Promise.resolve({ ok: false, raison: 'non-connecte' });
+      if (!ID_JEU.test(String(jeu)) || typeof contenu !== 'string') return Promise.resolve({ ok: false, raison: 'jeu' });
+      var maj = Date.now();
+      return charger().then(function (s) {
+        return s.f.setDoc(s.f.doc(s.db, 'parties', utilisateur.uid, 'jeux', jeu), { contenu: contenu, maj: maj }).then(function () {
+          return { ok: true, uid: utilisateur.uid, maj: maj };
+        });
+      }).catch(function (e) { return { ok: false, raison: (e && e.code) || 'erreur' }; });
+    }
+  };
+
   // Une modification locale déclenche une synchronisation (si connecté).
   global.addEventListener('noctiloom:succes', function () { planifier(); });
   global.addEventListener('noctiloom:profil', function () { planifier(); });
@@ -426,6 +458,7 @@
     synchroniser: synchroniser,
     supprimerCompte: supprimerCompte,
     amis: amis,
+    partie: partie,
     tchat: tchat,
     etat: function () { return { connecte: etat.connecte, synchro: etat.synchro, derniere: etat.derniere, erreur: etat.erreur, besoinProfil: etat.besoinProfil, pret: pret || !marque() }; }
   };

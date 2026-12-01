@@ -20,3 +20,7 @@ Le texte public est affiché dans la boutique, onglet **« Confidentialité » d
 4. **Annoncer** tout changement important dans les nouveautés de la boutique.
 5. **Limites techniques connues** : messages limités (2 s entre deux, 300 par jour) et demandes d'amis limitées (3 s, 50 par jour) ; pas de signalement ; le propriétaire de la base a un accès technique aux messages ; les messages d'un compte supprimé restent au plus 7 jours.
 6. **Jeux** : chaque jeu qui ajoute un service extérieur (polices, statistiques, serveur) doit le mentionner sur sa fiche et dans ce texte.
+
+## Parties de jeu dans le compte (1 décembre 2026)
+
+Aetherium peut copier sa sauvegarde dans le compte du joueur connecté (collection `parties/{uid}/jeux/{jeu}`), pour reprendre la partie sur un autre appareil. Visible par le joueur seul, supprimée avec le compte. Texte ajouté à la page Confidentialité (`app.js`). Les règles Firestore correspondantes sont dans `firestore.rules` : le propriétaire doit les publier dans la console Firebase avant usage.

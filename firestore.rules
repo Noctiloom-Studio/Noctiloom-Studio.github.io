@@ -204,6 +204,18 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Parties de jeu sauvegardées dans le compte (reprise sur un autre appareil) : à leur propriétaire seul, jamais aux amis.
+    // Le contenu est le fichier de sauvegarde du jeu (déjà validé et signé côté jeu) ; taille limitée.
+    match /parties/{uid}/jeux/{jeu} {
+      allow get, list: if connecte() && request.auth.uid == uid;   // « list » : nécessaire à la suppression du compte
+      allow create, update: if connecte() && request.auth.uid == uid
+        && jeu.matches('^[a-z0-9_-]{1,48}$')
+        && request.resource.data.keys().hasOnly(['contenu', 'maj'])
+        && request.resource.data.contenu is string && request.resource.data.contenu.size() <= 900000
+        && request.resource.data.maj is number;
+      allow delete: if connecte() && request.auth.uid == uid;
+    }
+
     // Tout le reste est interdit.
     match /{tout=**} {
       allow read, write: if false;
