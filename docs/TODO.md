@@ -164,6 +164,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-12-02 | Claude | Icônes PNG de la boutique (192 et 512, tirées de `icon.svg`) ajoutées au manifeste et à `index.html` : l’appli installée avait l’icône d’Afterglow, Chrome ne sachant pas utiliser l’icône SVG seule. Non publié ; l’appli déjà installée devra peut-être être réinstallée. |
 | 2026-12-02 | Claude | Manifeste de la boutique : adresse d’icône rétablie (`icon.svg` sans paramètre) après un signalement « la boutique n’est plus installable ». Le paramètre `?v=` reste sur l’icône de l’onglet seulement. Cause non prouvée ; non publié. |
 | 2026-12-02 | Claude | Icône de l’onglet : le lien `icon.svg` de la boutique et du manifeste reçoit `?v=20261202` pour forcer Chrome à recharger l’icône (un cache gardait celle d’Afterglow). Cause exacte non prouvée côté site ; non publié. |
 | 2026-12-02 | Claude | Kit commun : `noctiloom-pwa.js` propose « Installer le jeu » dès `?install=1` (invite native, sinon explication, y compris dans la fenêtre d’une appli installée) ; modèle de manifeste avec plein écran en premier. Aucun jeu modifié ; les jeux le reprendront à leur sortie. Non publié. |
