@@ -307,7 +307,7 @@
     const favBtn = `<button class="btn fav-btn${g.soon ? ' primary' : ''}" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}" aria-label="${g.soon ? 'Suivre ce jeu' : 'Ajouter aux favoris'}">${HEART}<span class="lbl">${favLabel}</span></button>`;
     const actions = g.soon ? favBtn : `
       <a class="btn primary" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer</a>
-      <a class="btn" href="${esc(gameUrl(g))}?install=1" target="_blank" rel="noopener" data-play="${esc(g.id)}" title="Ouvre le jeu avec le bouton « Installer le jeu » sur l'écran d'accueil">Installer</a>
+      <a class="btn" href="${esc(gameUrl(g))}?install=1" target="_blank" rel="noopener" data-play="${esc(g.id)}" data-install-manifest="${esc(gameUrl(g))}manifest.webmanifest" data-install-id="/${esc(g.repo)}/" title="Ouvre le jeu avec le bouton « Installer le jeu » sur l'écran d'accueil">Installer</a>
       ${favBtn}`;
 
     let contenu = '';
@@ -1165,6 +1165,15 @@
   document.addEventListener('click', (e) => {
     const play = e.target.closest('[data-play]');
     if (play) pushRecent(play.dataset.play);
+
+    // Installation directe (API Web Install, encore expérimentale) : seulement si le navigateur la propose ;
+    // sinon, ou en cas d'échec, le lien ouvre le jeu avec son bouton « Installer le jeu ».
+    const inst = e.target.closest('[data-install-manifest]');
+    if (inst && typeof navigator.install === 'function') {
+      e.preventDefault();
+      navigator.install({ manifest: inst.dataset.installManifest, manifestId: inst.dataset.installId })
+        .catch((err) => { if (!err || err.name !== 'AbortError') window.open(inst.href, '_blank', 'noopener'); });
+    }
 
     const fav = e.target.closest('[data-fav]');
     if (fav) {
