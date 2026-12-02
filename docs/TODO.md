@@ -164,6 +164,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-12-02 | Claude | Kit commun : `noctiloom-pwa.js` propose « Installer le jeu » dès `?install=1` (invite native, sinon explication, y compris dans la fenêtre d’une appli installée) ; modèle de manifeste avec plein écran en premier. Aucun jeu modifié ; les jeux le reprendront à leur sortie. Non publié. |
 | 2026-12-02 | Claude | Bouton Installer : si le navigateur propose `navigator.install()` (API expérimentale), il installe directement le jeu depuis la boutique ; sinon ou en cas d’échec, il ouvre le jeu comme avant. Non testé dans un navigateur qui la propose ; non publié. |
 | 2026-12-02 | Claude | Installer Aetherium : le bouton de la fiche ouvre le jeu (`?install=1`), qui propose l’installation ou explique la marche à suivre ; correctif commité sur `dev` d’Aetherium, non publié. Jouer et Installer restent deux choix distincts. |
 | 2026-12-01 | Claude | Boutique : Last Signal et Outer Reach passent en « Bientôt » (fiche sans bouton Jouer, sans aucun accès au jeu). Toutes les illustrations (bannières, affiches, captures) retirées pour tous les jeux sauf Aetherium : références supprimées du catalogue et fichiers de `covers/` supprimés (récupérables dans l'historique Git). `app.js` : une fiche sans bannière s'affiche sans image (aide `artImg`). `?v=` passé à 20261201a. Commit local, en attente du « Oui, publie ». Non vérifié : rendu dans le navigateur (pas de serveur local). |
