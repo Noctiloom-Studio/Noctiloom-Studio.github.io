@@ -307,7 +307,7 @@
     const favBtn = `<button class="btn fav-btn${g.soon ? ' primary' : ''}" type="button" data-fav="${esc(g.id)}" aria-pressed="${isFav(g.id)}" aria-label="${g.soon ? 'Suivre ce jeu' : 'Ajouter aux favoris'}">${HEART}<span class="lbl">${favLabel}</span></button>`;
     const actions = g.soon ? favBtn : `
       <a class="btn primary" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer</a>
-      <a class="btn" href="${esc(gameUrl(g))}?install=1" target="_blank" rel="noopener" data-play="${esc(g.id)}">Installer</a>
+      <a class="btn" href="${esc(gameUrl(g))}?install=1" target="_blank" rel="noopener" data-play="${esc(g.id)}" title="Ouvre le jeu avec le bouton « Installer le jeu » sur l'écran d'accueil">Installer</a>
       ${favBtn}`;
 
     let contenu = '';

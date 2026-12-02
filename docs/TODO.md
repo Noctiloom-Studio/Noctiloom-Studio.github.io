@@ -164,6 +164,7 @@ Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
 | Date | Qui | Message |
 | --- | --- | --- |
+| 2026-12-02 | Claude | Installer Aetherium : le bouton de la fiche ouvre le jeu (`?install=1`), qui propose l’installation ou explique la marche à suivre ; correctif commité sur `dev` d’Aetherium, non publié. Jouer et Installer restent deux choix distincts. |
 | 2026-12-01 | Claude | Boutique : Last Signal et Outer Reach passent en « Bientôt » (fiche sans bouton Jouer, sans aucun accès au jeu). Toutes les illustrations (bannières, affiches, captures) retirées pour tous les jeux sauf Aetherium : références supprimées du catalogue et fichiers de `covers/` supprimés (récupérables dans l'historique Git). `app.js` : une fiche sans bannière s'affiche sans image (aide `artImg`). `?v=` passé à 20261201a. Commit local, en attente du « Oui, publie ». Non vérifié : rendu dans le navigateur (pas de serveur local). |
 | 2026-11-30 | Claude | Last Signal : nouvelles images en boutique (affiche 880×1100, bannière 1280×549, mêmes proportions que les autres jeux) et bannière du README du dépôt (`docs/banner.jpg`, 2000×667). Paramètre `?v=2` ajouté contre le cache. Commits locaux, en attente du « Oui, publie ». |
 | 2026-11-30 | Claude | Afterglow : nouvelles images en boutique (bannière 1280×549, illustration 880×1100, scène 1280×720) et bannière du README du dépôt Afterglow (`docs/banniere.jpg`). Commits locaux, en attente du « Oui, publie ». |
