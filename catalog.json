@@ -12,8 +12,8 @@
       "tagline": "Collectionnez les cartes, percez les secrets des Arcanes.",
       "description": "Jeu de collection fantasy en pixel art HD. Affrontez les épreuves, ouvrez des boosters, forgez vos cartes et enrichissez votre Codex pour dévoiler les mystères des Archives.",
       "tags": ["Cartes", "Collection", "Fantasy", "Pixel art"],
-      "features": ["100 % gratuit", "Sans compte", "Sauvegarde exportable", "Jouable hors-ligne"],
-      "status": "Jouable",
+      "features": ["Version complète 1.0", "100 % gratuit", "Sans compte", "Sauvegarde exportable", "Jouable hors-ligne"],
+      "status": "Release 1.0",
       "featured": true,
       "accent": "#7a5cf5",
       "onAccent": "#ffffff",
@@ -148,6 +148,7 @@
     }
   ],
   "news": [
+    {"date":"2026-12-07","game":"aetherium","title":"Aetherium — Sortie officielle 1.0","text":"Aetherium quitte sa phase de bêta. Les Marches de Verre, première saison complète, proposent 72 cartes, cinq mini-jeux, des aventures, le Codex, la Forge et une ambiance sonore. Votre progression est conservée. Le jeu reste gratuit, sans compte obligatoire."},
     {
       "date": "2026-11-30",
       "game": "afterglow",

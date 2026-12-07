@@ -33,7 +33,7 @@ Les mises à jour sont automatiques : vous jouez toujours à la dernière versio
 
 | Jeu | En bref |
 | --- | --- |
-| **[Aetherium](https://noctiloom-studio.github.io/Aetherium/)** | Jeu de collection de cartes fantasy : épreuves, boosters et codex. |
+| **[Aetherium](https://noctiloom-studio.github.io/Aetherium/)** | Jeu de collection de cartes fantasy : épreuves, boosters et codex. **Release 1.0** (7 décembre 2026). |
 | **[Last Signal](https://noctiloom-studio.github.io/Last-Signal/)** | Survie spatiale incrémentale en pixel art, avec sauvegarde automatique. |
 | **[Outer Reach](https://noctiloom-studio.github.io/Outer-Reach/)** | Prospection et minage spatial en pixel art, en solo et hors ligne. |
 
