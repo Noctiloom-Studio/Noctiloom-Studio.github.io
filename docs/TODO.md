@@ -52,7 +52,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
-Actualisation Aetherium — En cours, 08/12/2026, ChatGPT : six captures réelles de la recette, description, fonctionnalités et succès accessibles de la saison. Préparation sur `aetherium-actualisation` ; publication bloquée jusqu’à la recette complète et au déploiement du jeu.
+Actualisation Aetherium — Préparée, 08/12/2026, ChatGPT : six captures Chromium 390 × 844 copiées à l’identique (empreintes Git vérifiées), description, fonctionnalités, trois succès de Confrontations et brouillon d’actualité. Publication bloquée jusqu’à la recette complète et au déploiement du jeu ; illustration promotionnelle à valider.
 
 | ID | Tâche | Responsable | Statut | Notes |
 | --- | --- | --- | --- | --- |
