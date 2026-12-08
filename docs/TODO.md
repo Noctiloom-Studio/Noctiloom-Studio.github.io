@@ -52,7 +52,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
-- **T-133 — Fait sur dev** (ChatGPT, 08/12/2026) : le visuel principal couvre désormais 100 % du cadre sans étirement (`object-fit: cover`, recadrage possible selon le ratio). Titre et commandes superposés sur un dégradé inférieur. Deux cartes et rotation inchangées. Maquette Chromium avec image de substitution : cadre entièrement couvert et commandes visibles à 320×568, 360×640, 390×844, 430×932, 844×390, 768×1024, 1024×768, 1280×720, 1366×768 et 1920×1080. Non vérifié : rendu du site complet avec le visuel original ; aucune publication main.
+- **T-133 — Fait, publication main autorisée le 08/12/2026** (ChatGPT, 08/12/2026) : le visuel principal couvre désormais 100 % du cadre sans étirement (`object-fit: cover`, recadrage possible selon le ratio). Titre et commandes superposés sur un dégradé inférieur. Deux cartes et rotation inchangées. Maquette Chromium avec image de substitution : cadre entièrement couvert et commandes visibles à 320×568, 360×640, 390×844, 430×932, 844×390, 768×1024, 1024×768, 1280×720, 1366×768 et 1920×1080. Avant publication : syntaxe JavaScript, couverture du cadre, superposition, rotation inchangée et invalidation du cache vérifiées statiquement. Non vérifié : rendu du site complet avec le visuel original. Aucun workflow de test sur dev ; déploiement Pages sur main.
 
 - **T-132 — Fait, publication main autorisée le 08/12/2026** (ChatGPT, 08/12/2026) : vitrine principale aux proportions conservées, deux découvertes aléatoires (priorité aux jeux disponibles), renouvellement manuel et sélection au retour à l’accueil. Les jeux « Bientôt » n’ont pas de bouton Jouer et utilisent une carte textuelle si aucune illustration n’existe. Vérifié avant publication : syntaxe JavaScript, 6 418 assertions de sélection et de rendu HTML sur le catalogue actuel et les catalogues simulés de 0 à 11 jeux, absence de doublons, priorité aux jeux disponibles, statuts et paramètres de cache. Non vérifié : rendu visuel navigateur ; aucun workflow de test sur dev, le workflow Pages se déclenche sur main.
 
@@ -166,7 +166,7 @@ Actualisation Aetherium — Validée pour publication, 08/12/2026, ChatGPT : six
 
 ## 5. Journal de coordination
 
-| 2026-12-08 | ChatGPT | T-133 : agrandissement du visuel à la totalité du cadre, texte en superposition, cache CSS renouvelé. Maquette Chromium vérifiée à dix résolutions ; visuel original et site complet non vérifiés. Dev uniquement. |
+| 2026-12-08 | ChatGPT | T-133 : agrandissement du visuel à la totalité du cadre, texte en superposition, cache CSS renouvelé. Maquette Chromium vérifiée à dix résolutions ; visuel original et site complet non vérifiés. Publication main autorisée le 08/12/2026 ; contrôles statiques réussis. |
 
 | 2026-12-08 | ChatGPT | T-132 : vitrine compacte, deux découvertes et rotation sans animation. Tests de sélection exécutés sur le catalogue réel et des catalogues simulés ; rendu navigateur à vérifier. Branche dev, publication main autorisée par le propriétaire le 08/12/2026. |
 
