@@ -52,6 +52,8 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
+- **T-137 — En cours** (ChatGPT, 08/12/2026) : intégrer la bannière Afterglow originale dans `covers/`, renseigner `catalog.json` et vérifier avant publication autorisée sur `main`.
+
 - **T-136 — Fait, publication main autorisée le 08/12/2026** (ChatGPT) : première bannière SunRain validée, PNG original 1916 × 821, 2 967 944 octets, `covers/sunrain-banniere.png`. Empreinte Git identique au fichier original (`f488a54f2eca3f8d3a02f4ab18fc0cd94d0846d0`), catalogue JSON vérifié, seul le champ `banner` de SunRain est modifié. Statut « Bientôt » conservé. Non vérifié : rendu du navigateur ; déploiement Pages sur main.
 
 - **T-135 — Fait, publication main autorisée le 08/12/2026** (ChatGPT, 08/12/2026) : les découvertes illustrées couvrent leur cadre (`cover`) avec texte en superposition ; les cartes du catalogue adoptent un format horizontal 7:4, limité par la hauteur disponible, pour réduire les recadrages. Les cartes sans illustration affichent directement leur texte. Bannière principale et rotation inchangées. Maquette Chromium avec le WebP original Last Signal : couverture du cadre et visibilité du texte vérifiées à 320×568, 390×844, 430×932, 768×1024, 844×390, 1024×768, 1280×720, 1366×823 et 1920×1080 ; rendu du site complet non vérifié. Publication main autorisée le 08/12/2026 ; contrôles statiques du cadrage, de la rotation, du cache et de la syntaxe JavaScript réussis. Aucun workflow de test sur dev ; déploiement Pages sur main.
