@@ -52,6 +52,8 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
+- **T-133 — En cours** (ChatGPT, 08/12/2026, `dev`) : agrandir le visuel principal dans son cadre après retour du propriétaire, sans modifier la rotation ni les cartes latérales (`style.css`, `index.html`).
+
 - **T-132 — Fait, publication main autorisée le 08/12/2026** (ChatGPT, 08/12/2026) : vitrine principale aux proportions conservées, deux découvertes aléatoires (priorité aux jeux disponibles), renouvellement manuel et sélection au retour à l’accueil. Les jeux « Bientôt » n’ont pas de bouton Jouer et utilisent une carte textuelle si aucune illustration n’existe. Vérifié avant publication : syntaxe JavaScript, 6 418 assertions de sélection et de rendu HTML sur le catalogue actuel et les catalogues simulés de 0 à 11 jeux, absence de doublons, priorité aux jeux disponibles, statuts et paramètres de cache. Non vérifié : rendu visuel navigateur ; aucun workflow de test sur dev, le workflow Pages se déclenche sur main.
 
 Actualisation Aetherium — Validée pour publication, 08/12/2026, ChatGPT : six captures Chromium 390 × 844 copiées à l’identique (empreintes Git vérifiées), description, fonctionnalités, trois succès de Confrontations et brouillon d’actualité. Recette complète et déploiement du jeu validés sur main (290ba2e) ; illustration promotionnelle validée et intégrée en PNG original, transférée via Google Drive.
