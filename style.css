@@ -77,10 +77,14 @@ main{min-height:0;height:100%;outline:none}
 /* ---- Vitrine : jeu principal et deux découvertes ---- */
 .vitrine{min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .vitrine.multi{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
-.hero{position:relative;min-height:0;min-width:0;border-radius:var(--radius);overflow:hidden;background:var(--panel);display:grid;grid-template-rows:minmax(0,1fr) auto;box-shadow:0 0 12px #000a}
-.hero>.art{width:100%;height:100%;min-height:0;object-fit:contain;display:block;background:#06121f}
-.hero:not(:has(>.art)) .in{grid-row:2}
-.hero .in{padding:clamp(7px,1.3vh,12px) clamp(10px,1.6vw,18px);display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--panel)}
+/* Le visuel occupe tout le cadre ; les commandes restent superposées en bas. */
+.hero{position:relative;min-height:0;min-width:0;border-radius:var(--radius);overflow:hidden;background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr);align-items:end;isolation:isolate;box-shadow:0 0 12px #000a}
+.hero>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:-1}
+.hero .in{padding:clamp(7px,1.3vh,12px) clamp(10px,1.6vw,18px);display:flex;flex-direction:column;gap:3px;min-width:0;background:linear-gradient(0deg,#030a12f5 0%,#030a12d9 62%,#030a1200 100%);box-shadow:0 16px 0 #030a12f5;text-shadow:0 1px 5px #000}
+.hero:has(>.art) .in{padding-top:clamp(18px,4vh,40px)}
+.hero .in .btn{text-shadow:none}
+.hero .in .btn:not(.primary){background:#06121fdb;color:var(--white)}
+.hero .in .btn:not(.primary):hover{background:#0e3350}
 .eb{color:#9fc3d1;font-size:12px;font-weight:600}
 .hero h2{font-size:clamp(19px,3.2vh,30px);line-height:1.1}
 .hero .sub{color:#dbe9ef;font-weight:600}
@@ -257,6 +261,7 @@ dialog[open]{display:grid;place-items:center}
   .decouvertes-entete{min-height:24px}
   .rotation-vitrine{height:24px;width:28px}
   .hero .in{padding:6px 8px;gap:2px}
+  .hero:has(>.art) .in{padding-top:12px}
   .hero .eb,.hero .sub{display:none}
   .hero .btn{font-size:12px;padding:5px 8px}
   .hero p{display:none}
@@ -406,5 +411,5 @@ dialog[open]{display:grid;place-items:center}
 .legal-liste li{margin-bottom:5px}
 
 /* Sur écran peu haut, priorité à l'illustration et aux deux actions utiles. */
-@media (max-height:700px){.hero .eb,.hero .sub,.hero p{display:none}}
-@media (max-height:520px) and (orientation:landscape){.decouvertes{grid-template-rows:auto 44px}.hero h2{font-size:16px}.hero .acts{gap:4px;margin-top:0}.hero .btn{padding:4px 6px;font-size:11px}.hero .in{padding:4px 6px}}
+@media (max-height:700px){.hero .eb,.hero .sub,.hero p{display:none}.hero:has(>.art) .in{padding-top:12px}}
+@media (max-height:520px) and (orientation:landscape){.decouvertes{grid-template-rows:auto 44px}.hero h2{font-size:16px}.hero .acts{gap:4px;margin-top:0}.hero .btn{padding:4px 6px;font-size:11px}.hero .in{padding:4px 6px}.hero:has(>.art) .in{padding-top:8px}}

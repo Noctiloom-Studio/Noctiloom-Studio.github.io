@@ -52,7 +52,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
-- **T-133 — En cours** (ChatGPT, 08/12/2026, `dev`) : agrandir le visuel principal dans son cadre après retour du propriétaire, sans modifier la rotation ni les cartes latérales (`style.css`, `index.html`).
+- **T-133 — Fait sur dev** (ChatGPT, 08/12/2026) : le visuel principal couvre désormais 100 % du cadre sans étirement (`object-fit: cover`, recadrage possible selon le ratio). Titre et commandes superposés sur un dégradé inférieur. Deux cartes et rotation inchangées. Maquette Chromium avec image de substitution : cadre entièrement couvert et commandes visibles à 320×568, 360×640, 390×844, 430×932, 844×390, 768×1024, 1024×768, 1280×720, 1366×768 et 1920×1080. Non vérifié : rendu du site complet avec le visuel original ; aucune publication main.
 
 - **T-132 — Fait, publication main autorisée le 08/12/2026** (ChatGPT, 08/12/2026) : vitrine principale aux proportions conservées, deux découvertes aléatoires (priorité aux jeux disponibles), renouvellement manuel et sélection au retour à l’accueil. Les jeux « Bientôt » n’ont pas de bouton Jouer et utilisent une carte textuelle si aucune illustration n’existe. Vérifié avant publication : syntaxe JavaScript, 6 418 assertions de sélection et de rendu HTML sur le catalogue actuel et les catalogues simulés de 0 à 11 jeux, absence de doublons, priorité aux jeux disponibles, statuts et paramètres de cache. Non vérifié : rendu visuel navigateur ; aucun workflow de test sur dev, le workflow Pages se déclenche sur main.
 
@@ -165,6 +165,8 @@ Actualisation Aetherium — Validée pour publication, 08/12/2026, ChatGPT : six
 - **Délégation à Claude (29 nov. 2026)** : le propriétaire est le donneur d'ordre et autorise Claude à **changer, modifier, améliorer et optimiser tout fichier de tout jeu** de l'organisation. Cela remplace, pour Claude, les restrictions de zone de la section 2 (y compris celles de Last Signal : à reconfirmer avec le propriétaire avant de toucher au moteur ou à la sauvegarde, car la sauvegarde des joueurs est en jeu). **Restent en vigueur jusqu'à nouvelles règles du propriétaire** : confirmer avant toute publication, jamais de secret dans un dépôt, licence et auteur « Noctiloom Studio » partout, tout en français, dire honnêtement ce qui n'est pas vérifié, ne pas toucher aux workflows sans l'annoncer ici. De nouvelles règles de travail seront rédigées avec le propriétaire.
 
 ## 5. Journal de coordination
+
+| 2026-12-08 | ChatGPT | T-133 : agrandissement du visuel à la totalité du cadre, texte en superposition, cache CSS renouvelé. Maquette Chromium vérifiée à dix résolutions ; visuel original et site complet non vérifiés. Dev uniquement. |
 
 | 2026-12-08 | ChatGPT | T-132 : vitrine compacte, deux découvertes et rotation sans animation. Tests de sélection exécutés sur le catalogue réel et des catalogues simulés ; rendu navigateur à vérifier. Branche dev, publication main autorisée par le propriétaire le 08/12/2026. |
 
