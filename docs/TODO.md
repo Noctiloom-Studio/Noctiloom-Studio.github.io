@@ -52,6 +52,8 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
+- **T-135 — En cours** (ChatGPT, 08/12/2026, `dev`) : corriger les bandes vides des découvertes et limiter les recadrages des cartes du catalogue ; conserver la vitrine principale (`style.css`, `index.html`, `app.js` si nécessaire).
+
 - **T-134 — Fait, publication main autorisée le 08/12/2026** (ChatGPT) : bannière Last Signal originale WebP 1915 × 821, 477 796 octets, `covers/last-signal-banniere.webp`. Empreinte Git identique au fichier fourni (`4684ad5e394b93da961f7a7d89bbb8d929cca2d3`), catalogue JSON vérifié, seul le champ `banner` de Last Signal est modifié. Statut « Bientôt » conservé. Non vérifié : rendu du navigateur ; déploiement Pages sur main.
 
 - **T-133 — Fait, publication main autorisée le 08/12/2026** (ChatGPT, 08/12/2026) : le visuel principal couvre désormais 100 % du cadre sans étirement (`object-fit: cover`, recadrage possible selon le ratio). Titre et commandes superposés sur un dégradé inférieur. Deux cartes et rotation inchangées. Maquette Chromium avec image de substitution : cadre entièrement couvert et commandes visibles à 320×568, 360×640, 390×844, 430×932, 844×390, 768×1024, 1024×768, 1280×720, 1366×768 et 1920×1080. Avant publication : syntaxe JavaScript, couverture du cadre, superposition, rotation inchangée et invalidation du cache vérifiées statiquement. Non vérifié : rendu du site complet avec le visuel original. Aucun workflow de test sur dev ; déploiement Pages sur main.
