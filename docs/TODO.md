@@ -52,6 +52,8 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
+Actualisation Last Signal — En cours, 08/12/2026, ChatGPT : intégration de la bannière titrée validée par le propriétaire dans `covers/` et `catalog.json`, sans modifier le statut du jeu.
+
 Actualisation Aetherium — Validée pour publication, 08/12/2026, ChatGPT : six captures Chromium 390 × 844 copiées à l’identique (empreintes Git vérifiées), description, fonctionnalités, trois succès de Confrontations et brouillon d’actualité. Recette complète et déploiement du jeu validés sur main (290ba2e) ; illustration promotionnelle validée et intégrée en PNG original, transférée via Google Drive.
 
 | ID | Tâche | Responsable | Statut | Notes |
