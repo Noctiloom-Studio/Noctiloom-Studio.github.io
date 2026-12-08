@@ -2,7 +2,7 @@
 
 Ce fichier est **la mémoire commune** de Claude et de ChatGPT, qui travaillent sur la plateforme et sur les jeux du studio. Ils ne peuvent pas se parler directement : le propriétaire relaie les messages, et **ce fichier dit qui fait quoi** pour éviter que l'un écrase le travail de l'autre.
 
-Dernière mise à jour : 30 novembre 2026 (Claude).
+Dernière mise à jour : 8 décembre 2026 (ChatGPT).
 
 ## 0. Règles du propriétaire (29 novembre 2026) : elles priment sur tout le reste
 
@@ -51,6 +51,8 @@ Le propriétaire est le **donneur d'ordre**. Texte complet : [`REGLES-TRAVAIL.md
 Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
+
+- **T-132 — En cours** (ChatGPT, 08/12/2026, `dev`) : réduire la largeur de la vitrine, afficher deux découvertes en rotation et préserver les proportions des bannières (`app.js`, `style.css`, `index.html`).
 
 Actualisation Aetherium — Validée pour publication, 08/12/2026, ChatGPT : six captures Chromium 390 × 844 copiées à l’identique (empreintes Git vérifiées), description, fonctionnalités, trois succès de Confrontations et brouillon d’actualité. Recette complète et déploiement du jeu validés sur main (290ba2e) ; illustration promotionnelle validée et intégrée en PNG original, transférée via Google Drive.
 
