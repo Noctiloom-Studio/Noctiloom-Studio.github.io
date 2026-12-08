@@ -52,6 +52,8 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
+- **T-138 — En cours** (ChatGPT, 08/12/2026) : intégrer la bannière originale Outer Reach dans `covers/`, renseigner `catalog.json`, vérifier les deux branches et publier sur `main` sur ordre du propriétaire.
+
 - **T-137 — Fait, publication main autorisée le 08/12/2026** (ChatGPT) : bannière Afterglow originale PNG 1915 × 821, 2 592 707 octets, `covers/afterglow-banniere.png`, titre et accroche intégrés. Empreinte Git identique à l'original (`d6a2085126d04ba1e87af3c36f41bc0f04e3e5e4`), catalogue JSON validé : seul le champ `banner` d'Afterglow change, statut « Bientôt » conservé. Aucun workflow de test sur dev ; rendu navigateur non vérifié. Déploiement Pages sur main.
 
 - **T-136 — Fait, publication main autorisée le 08/12/2026** (ChatGPT) : première bannière SunRain validée, PNG original 1916 × 821, 2 967 944 octets, `covers/sunrain-banniere.png`. Empreinte Git identique au fichier original (`f488a54f2eca3f8d3a02f4ab18fc0cd94d0846d0`), catalogue JSON vérifié, seul le champ `banner` de SunRain est modifié. Statut « Bientôt » conservé. Non vérifié : rendu du navigateur ; déploiement Pages sur main.
