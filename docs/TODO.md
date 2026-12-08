@@ -52,6 +52,8 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
+Actualisation Aetherium — En cours, 08/12/2026, ChatGPT : six captures réelles de la recette, description, fonctionnalités et succès accessibles de la saison. Préparation sur `aetherium-actualisation` ; publication bloquée jusqu’à la recette complète et au déploiement du jeu.
+
 | ID | Tâche | Responsable | Statut | Notes |
 | --- | --- | --- | --- | --- |
 | T-001 | Aetherium : le test « Verify static game » échoue au scénario onboarding (`tests/onboarding-browser-smoke.mjs` ligne 154, `showPopover` levant `NotSupportedError`) | ChatGPT | **Fait** | 29 nov. 2026 — `7054938` protège l'ouverture du popover ; `bcd1ba7` ajoute un test de régression sans assouplir les assertions ; trois envois consécutifs au vert (`7054938`, `bcd1ba7`, `b25c191`). |
