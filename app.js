@@ -12,7 +12,7 @@
   const main = $('#contenu');
   const titre = $('#titre');
 
-  // En dessous de ce nombre de jeux jouables : un seul jeu à la une sans carrousel, et pas de filtre.
+  // En dessous de ce nombre de jeux jouables : pas de filtre.
   const SEUIL_CATALOGUE = 4;
 
   // Échappe le texte venant du catalogue avant de l'insérer dans la page.
@@ -179,24 +179,9 @@
     titre.innerHTML = '<h1>Boutique</h1>';
     const live = liveGames();
     const grand = live.length >= SEUIL_CATALOGUE;
-    const featured = live.filter((g) => g.featured).slice(0, 5);
-    // Jeux à la une : plusieurs jeux = vitrine avec liste à droite (comme une boutique de jeux), changement manuel.
-    const hero = featured.length ? featured : [live[0]].filter(Boolean);
-    const multi = hero.length > 1;
-    const slides = hero.map((g, i, all) => `
-      <div class="slide${i === 0 ? ' on' : ''}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${all.length}" style="${themeVars(g)}">
-        ${artImg(g, 'art', i === 0 ? 'fetchpriority="high"' : 'loading="lazy"')}
-        <div class="in">
-          <span class="eb">À la une</span>
-          <h2>${esc(g.name)}</h2>
-          <span class="sub">${esc(g.subtitle || '')}</span>
-          <p>${esc(g.tagline)}</p>
-          <div class="acts">
-            <a class="btn primary" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer</a>
-            <a class="btn" href="#/jeu/${esc(g.id)}">Voir la fiche</a>
-          </div>
-        </div>
-      </div>`).join('');
+    const selection = creerSelectionVitrine(cat.games);
+    const principal = selection.principal;
+    const autres = selection.suivants();
 
     const onglets = [['jeux', 'Nos jeux']];
     if (soonGames().length) onglets.push(['bientot', 'Bientôt']);
@@ -205,18 +190,12 @@
     const tags = [...new Set(live.flatMap((g) => g.tags))].sort((a, b) => a.localeCompare(b, 'fr'));
 
     main.innerHTML = `<div class="page">
-      ${hero.length ? `<div class="vitrine${multi ? ' multi' : ''}">
-      <section class="hero${multi ? ' has-controls' : ''}" ${multi ? 'aria-roledescription="carrousel"' : ''} aria-label="Jeu à la une" id="hero">
-        ${slides}
-        ${multi ? `<div class="hero-controls">
-          <button class="hero-nav hero-prev" type="button" aria-label="Jeu précédent">‹</button>
-          <div class="dots" id="dots"></div>
-          <button class="hero-nav hero-next" type="button" aria-label="Jeu suivant">›</button>
-        </div>` : ''}
-      </section>
-      ${multi ? `<ul class="fl${hero.length > 3 ? ' dense' : ''}" id="fl" aria-label="Jeux à la une">${hero.map((g, i) => `<li><button type="button" data-n="${i}" aria-current="${i === 0}" style="${themeVars(g)}">
-          ${artImg(g, '', 'loading="lazy"')}
-          <span class="nm"><b>${esc(g.name)}</b><small>${esc(g.subtitle || '')}</small></span><span class="prix">Gratuit</span></button></li>`).join('')}</ul>` : ''}
+      ${principal ? `<div class="vitrine${autres.length ? ' multi' : ''}">
+        ${banniereVitrine(principal)}
+        ${autres.length ? `<aside class="decouvertes" aria-label="Autres jeux">
+          <div class="decouvertes-entete"><span>À découvrir</span>${selection.rotation ? '<button class="rotation-vitrine" type="button" aria-label="Afficher une autre sélection" title="Autres jeux">↻</button>' : ''}</div>
+          <ul class="decouvertes-liste" aria-live="polite">${autres.map(carteVitrine).join('')}</ul>
+        </aside>` : ''}
       </div>` : '<div></div>'}
       <div class="below">
         <div class="tabs" role="tablist" id="tabs">
@@ -234,7 +213,10 @@
     clavierOnglets($('#tabs'));
     const f = $('#filtre');
     if (f) f.addEventListener('change', () => { tagFilter = f.value; majListeAccueil(); });
-    initHero();
+    const rotation = $('.rotation-vitrine');
+    if (rotation) rotation.addEventListener('click', () => {
+      $('.decouvertes-liste').innerHTML = selection.suivants().map(carteVitrine).join('');
+    });
     majOngletsAccueil();
     majListeAccueil();
   }
@@ -263,25 +245,59 @@
     monterListe({ panel: $('#panel'), pager: $('#pager'), kind, items, vide });
   }
 
-  /* ---------- Carrousel (changement manuel, sans défilement automatique) ---------- */
-  function initHero() {
-    const hero = $('#hero');
-    if (!hero) return;
-    const slides = $$('.slide', hero);
-    const dots = $('#dots');
-    if (slides.length < 2 || !dots) return;   // un seul jeu à la une : rien à piloter
-    let i = 0;
-    const show = (n) => {
-      i = (n + slides.length) % slides.length;
-      slides.forEach((s, k) => s.classList.toggle('on', k === i));
-      $$('button', dots).forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
-      $$('#fl button').forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+  /* ---------- Sélection de la vitrine ---------- */
+  function creerSelectionVitrine(jeux, alea = Math.random) {
+    const disponibles = jeux.filter(g => !g.soon);
+    const principal = disponibles.find(g => g.featured) || disponibles[0] || jeux[0];
+    const melanger = liste => {
+      const copie = [...liste];
+      for (let i = copie.length - 1; i > 0; i--) {
+        const j = Math.floor(alea() * (i + 1));
+        [copie[i], copie[j]] = [copie[j], copie[i]];
+      }
+      return copie;
     };
-    $$('#fl button').forEach((d, k) => { d.addEventListener('click', () => show(k)); d.addEventListener('mouseenter', () => show(k)); });
-    dots.innerHTML = slides.map((_, k) => `<button type="button" aria-label="Aller au jeu ${k + 1}" aria-current="${k === 0}"></button>`).join('');
-    $$('button', dots).forEach((d, k) => d.addEventListener('click', () => show(k)));
-    $('.hero-prev', hero).addEventListener('click', () => show(i - 1));
-    $('.hero-next', hero).addEventListener('click', () => show(i + 1));
+    const autres = jeux.filter(g => g.id !== principal?.id);
+    const jouables = melanger(autres.filter(g => !g.soon));
+    const futurs = melanger(autres.filter(g => g.soon));
+    const nbJouables = Math.min(2, jouables.length);
+    const nbFuturs = Math.min(2 - nbJouables, futurs.length);
+    const rotation = jouables.length > nbJouables || (nbFuturs > 0 && futurs.length > nbFuturs);
+    let indexJouables = 0, indexFuturs = 0;
+    const prendre = (liste, debut, nombre) => Array.from({ length: nombre }, (_, i) => liste[(debut + i) % liste.length]);
+    return {
+      principal,
+      rotation,
+      suivants() {
+        const cartes = [...prendre(jouables, indexJouables, nbJouables), ...prendre(futurs, indexFuturs, nbFuturs)];
+        if (jouables.length) indexJouables = (indexJouables + nbJouables) % jouables.length;
+        if (futurs.length) indexFuturs = (indexFuturs + nbFuturs) % futurs.length;
+        return cartes;
+      }
+    };
+  }
+
+  function carteVitrine(g) {
+    return `<li><a class="decouverte${g.banner ? ' avec-visuel' : ''}" href="#/jeu/${esc(g.id)}" style="${themeVars(g)}" aria-label="${esc(g.name)} : ${g.soon ? 'Bientôt' : 'Disponible'}, voir la fiche">
+      ${artImg(g, 'decouverte-art', 'loading="lazy"')}
+      <span class="decouverte-txt"><strong>${esc(g.name)}</strong><small>${g.soon ? 'Bientôt' : 'Disponible · Gratuit'}</small></span>
+    </a></li>`;
+  }
+
+  function banniereVitrine(g) {
+    return `<section class="hero" aria-label="Jeu à la une" id="hero" style="${themeVars(g)}">
+      ${artImg(g, 'art', 'fetchpriority="high"')}
+      <div class="in">
+        <span class="eb">${g.soon ? 'Bientôt' : 'À la une'}</span>
+        <h2>${esc(g.name)}</h2>
+        <span class="sub">${esc(g.subtitle || '')}</span>
+        <p>${esc(g.tagline)}</p>
+        <div class="acts">
+          ${g.soon ? '' : `<a class="btn primary" href="${esc(gameUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">▶ Jouer</a>`}
+          <a class="btn" href="#/jeu/${esc(g.id)}">Voir la fiche</a>
+        </div>
+      </div>
+    </section>`;
   }
 
   /* ---------- Fiche d'un jeu ---------- */

@@ -74,46 +74,32 @@ main{min-height:0;height:100%;outline:none}
 .fiche{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:4px clamp(12px,2vw,28px) 12px}
 .fiche.sans-onglets{grid-template-rows:auto minmax(0,1fr)}
 
-/* ---- Vitrine : jeu à la une et liste à droite ---- */
-.vitrine{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.vitrine.multi{grid-template-columns:minmax(0,1fr) clamp(250px,24vw,380px)}
-.hero{position:relative;min-height:0;border-radius:var(--radius);overflow:hidden;background:var(--panel);display:flex;align-items:flex-end;isolation:isolate;box-shadow:0 0 12px #000a}
-.hero>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.slide{position:absolute;inset:0;display:flex;align-items:flex-end;opacity:0;visibility:hidden}
-.slide.on{opacity:1;visibility:visible}
-.slide::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#030a12f2 0%,#030a1280 38%,#030a1200 70%)}
-.slide>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.in{padding:clamp(12px,2.4vh,24px) clamp(14px,2.4vw,26px);display:flex;flex-direction:column;gap:4px;max-width:640px}
-.hero.has-controls .in{padding-bottom:clamp(54px,8vh,64px)}
-.eb{color:#9fc3d1;font-size:13px;font-weight:600}
-.hero h2{font-size:clamp(24px,5vh,42px);line-height:1.1;text-shadow:0 2px 14px #000c}
+/* ---- Vitrine : jeu principal et deux découvertes ---- */
+.vitrine{min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.vitrine.multi{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.hero{position:relative;min-height:0;min-width:0;border-radius:var(--radius);overflow:hidden;background:var(--panel);display:grid;grid-template-rows:minmax(0,1fr) auto;box-shadow:0 0 12px #000a}
+.hero>.art{width:100%;height:100%;min-height:0;object-fit:contain;display:block;background:#06121f}
+.hero:not(:has(>.art)) .in{grid-row:2}
+.hero .in{padding:clamp(7px,1.3vh,12px) clamp(10px,1.6vw,18px);display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--panel)}
+.eb{color:#9fc3d1;font-size:12px;font-weight:600}
+.hero h2{font-size:clamp(19px,3.2vh,30px);line-height:1.1}
 .hero .sub{color:#dbe9ef;font-weight:600}
-.hero p{margin:0;color:#cfe0e8}
+.hero p{margin:0;color:#cfe0e8;font-size:13px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.hero-controls{position:absolute;right:14px;bottom:12px;z-index:3;display:flex;align-items:center;gap:10px}
-.dots{display:flex;gap:8px}
-.dots button{width:10px;height:10px;padding:0;border-radius:999px;border:0;background:#ffffff55;cursor:pointer}
-.dots button[aria-current="true"]{width:24px;background:var(--accent)}
-.hero-nav{width:32px;height:32px;border-radius:var(--radius);border:0;background:#030a12bb;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
-.hero-nav:hover{background:#030a12f0}
-.fl{list-style:none;margin:0;padding:0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:4px}
-.fl li{min-height:0}
-.fl button{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:0;padding:0;border:0;border-radius:var(--radius);background:#00000040;text-align:left;cursor:pointer;overflow:hidden;position:relative}
-.fl button:hover{background:#126c9066}
-.fl button[aria-current="true"]{background:linear-gradient(90deg,#126c90,#0a3a55)}
-.fl img{width:100%;height:100%;object-fit:cover;min-height:0}
-.fl .nm{display:flex;flex-direction:column;justify-content:center;padding:6px 10px;min-width:0}
-.fl .nm b{color:var(--white);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fl .nm small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fl .prix{position:absolute;right:6px;bottom:6px}
-.fl button[aria-current="true"] .nm small{color:#cfe0e8}
-
-/* Sur grand écran, la liste de droite remplace les flèches et les points du carrousel. */
-@media (min-width:861px){
-  .vitrine.multi .hero-controls{display:none}
-  .vitrine.multi .hero.has-controls .in{padding-bottom:clamp(12px,2.4vh,24px)}
-}
-
+.decouvertes{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px}
+.decouvertes-entete{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:600;color:var(--muted);min-height:28px}
+.rotation-vitrine{width:28px;height:28px;flex:none;border:0;border-radius:var(--radius);background:#35c6c933;color:var(--accent);cursor:pointer;font-size:20px;line-height:1}
+.rotation-vitrine:hover{background:#35c6c966}
+.decouvertes-liste{list-style:none;padding:0;margin:0;min-height:0;min-width:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:8px}
+.decouvertes-liste li{min-height:0;min-width:0}
+.decouverte{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;align-content:end;height:100%;min-width:0;overflow:hidden;border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:var(--radius);background:var(--panel);color:var(--white);text-decoration:none}
+.decouverte:hover,.decouverte:focus-visible{border-color:var(--ac);background:#0e3350}
+.decouverte-art{width:100%;height:100%;min-height:0;object-fit:contain;background:#06121f}
+.decouverte-txt{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px 10px}
+.decouverte:not(.avec-visuel) .decouverte-txt{grid-row:1 / -1;align-self:center}
+.decouverte-txt strong{font-size:clamp(13px,1.3vw,18px);line-height:1.15;overflow-wrap:anywhere}
+.decouverte-txt small{font-size:12px;color:var(--muted)}
+ 
 /* ---- Onglets et pagination ---- */
 .tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;border-bottom:1px solid var(--line)}
 .tab{border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:var(--muted);padding:7px 14px;border-radius:0;cursor:pointer;white-space:nowrap;font-weight:600}
@@ -249,7 +235,7 @@ dialog[open]{display:grid;place-items:center}
   .steam{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 }
 
-/* ---- Téléphone et tablette étroite : barre du bas, vitrine sans liste ---- */
+/* ---- Téléphone et tablette étroite : barre du bas, découvertes compactes ---- */
 @media (max-width:860px){
   .shell{grid-template-rows:minmax(0,1fr) auto}
   .col{grid-row:1}
@@ -260,8 +246,19 @@ dialog[open]{display:grid;place-items:center}
   .nav a svg{display:block}
   .nav a[aria-current="page"]{color:var(--accent)}
   .search{width:min(240px,58%)}
-  .vitrine.multi{grid-template-columns:minmax(0,1fr)}
-  .fl{display:none}
+  .vitrine.multi{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px}
+  .decouvertes{grid-template-rows:auto 56px;gap:4px}
+  .decouvertes-liste{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:6px}
+  .decouverte{grid-template-rows:minmax(0,1fr)}
+  .decouverte.avec-visuel{grid-template-columns:minmax(0,35%) minmax(0,1fr)}
+  .decouverte-txt{justify-content:center;padding:4px 6px;gap:2px}
+  .decouverte-txt strong{font-size:12px}
+  .decouverte-txt small{font-size:10px}
+  .decouvertes-entete{min-height:24px}
+  .rotation-vitrine{height:24px;width:28px}
+  .hero .in{padding:6px 8px;gap:2px}
+  .hero .eb,.hero .sub{display:none}
+  .hero .btn{font-size:12px;padding:5px 8px}
   .hero p{display:none}
   .f-tete{padding:10px 12px}
   .achat{width:100%;justify-content:space-between}
@@ -328,10 +325,6 @@ dialog[open]{display:grid;place-items:center}
 
 /* Vitrine : sur un grand écran, avec peu de jeux à la une, chaque jeu devient une vignette (image au-dessus, titre dessous). */
 @media (min-width:861px) and (min-height:820px){
-  .fl:not(.dense) button{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-  .fl:not(.dense) img{width:100%;height:100%}
-  .fl:not(.dense) .nm{padding:8px 10px}
-  .fl:not(.dense) .prix{top:8px;right:8px;bottom:auto}
 }
 
 /* ---- Cercle du profil (en haut à droite) et son menu ---- */
@@ -411,3 +404,7 @@ dialog[open]{display:grid;place-items:center}
 .legal a{text-decoration:underline;color:var(--accent)}
 .legal-liste{margin:0 0 10px;padding-left:18px;max-width:78ch;color:var(--text)}
 .legal-liste li{margin-bottom:5px}
+
+/* Sur écran peu haut, priorité à l'illustration et aux deux actions utiles. */
+@media (max-height:700px){.hero .eb,.hero .sub,.hero p{display:none}}
+@media (max-height:520px) and (orientation:landscape){.decouvertes{grid-template-rows:auto 44px}.hero h2{font-size:16px}.hero .acts{gap:4px;margin-top:0}.hero .btn{padding:4px 6px;font-size:11px}.hero .in{padding:4px 6px}}

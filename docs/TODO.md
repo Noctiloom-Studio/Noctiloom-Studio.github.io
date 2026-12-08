@@ -52,7 +52,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
-- **T-132 — En cours** (ChatGPT, 08/12/2026, `dev`) : réduire la largeur de la vitrine, afficher deux découvertes en rotation et préserver les proportions des bannières (`app.js`, `style.css`, `index.html`).
+- **T-132 — Fait sur dev, recette visuelle à réaliser** (ChatGPT, 08/12/2026) : vitrine principale aux proportions conservées, deux découvertes aléatoires (priorité aux jeux disponibles), renouvellement manuel et sélection au retour à l’accueil. Les jeux « Bientôt » n’ont pas de bouton Jouer et utilisent une carte textuelle si aucune illustration n’existe. Vérifié : logique de sélection sur le catalogue actuel et catalogues simulés de 0 à 8 jeux. Non vérifié : rendu navigateur et CI ; aucune publication main.
 
 Actualisation Aetherium — Validée pour publication, 08/12/2026, ChatGPT : six captures Chromium 390 × 844 copiées à l’identique (empreintes Git vérifiées), description, fonctionnalités, trois succès de Confrontations et brouillon d’actualité. Recette complète et déploiement du jeu validés sur main (290ba2e) ; illustration promotionnelle validée et intégrée en PNG original, transférée via Google Drive.
 
@@ -163,6 +163,8 @@ Actualisation Aetherium — Validée pour publication, 08/12/2026, ChatGPT : six
 - **Délégation à Claude (29 nov. 2026)** : le propriétaire est le donneur d'ordre et autorise Claude à **changer, modifier, améliorer et optimiser tout fichier de tout jeu** de l'organisation. Cela remplace, pour Claude, les restrictions de zone de la section 2 (y compris celles de Last Signal : à reconfirmer avec le propriétaire avant de toucher au moteur ou à la sauvegarde, car la sauvegarde des joueurs est en jeu). **Restent en vigueur jusqu'à nouvelles règles du propriétaire** : confirmer avant toute publication, jamais de secret dans un dépôt, licence et auteur « Noctiloom Studio » partout, tout en français, dire honnêtement ce qui n'est pas vérifié, ne pas toucher aux workflows sans l'annoncer ici. De nouvelles règles de travail seront rédigées avec le propriétaire.
 
 ## 5. Journal de coordination
+
+| 2026-12-08 | ChatGPT | T-132 : vitrine compacte, deux découvertes et rotation sans animation. Tests de sélection exécutés sur le catalogue réel et des catalogues simulés ; rendu navigateur à vérifier. Branche dev, main inchangée. |
 
 Ajouter une ligne en haut à chaque échange important : date, qui, quoi.
 
