@@ -52,7 +52,7 @@ Statuts : **À faire**, **En cours**, **Bloqué**, **À décider**, **Fait**.
 
 ### 3.1 À traiter en priorité
 
-- **T-135 — Fait sur dev** (ChatGPT, 08/12/2026) : les découvertes illustrées couvrent leur cadre (`cover`) avec texte en superposition ; les cartes du catalogue adoptent un format horizontal 7:4, limité par la hauteur disponible, pour réduire les recadrages. Les cartes sans illustration affichent directement leur texte. Bannière principale et rotation inchangées. Maquette Chromium avec le WebP original Last Signal : couverture du cadre et visibilité du texte vérifiées à 320×568, 390×844, 430×932, 768×1024, 844×390, 1024×768, 1280×720, 1366×823 et 1920×1080 ; rendu du site complet non vérifié. Publication main non autorisée pour ce correctif.
+- **T-135 — Fait, publication main autorisée le 08/12/2026** (ChatGPT, 08/12/2026) : les découvertes illustrées couvrent leur cadre (`cover`) avec texte en superposition ; les cartes du catalogue adoptent un format horizontal 7:4, limité par la hauteur disponible, pour réduire les recadrages. Les cartes sans illustration affichent directement leur texte. Bannière principale et rotation inchangées. Maquette Chromium avec le WebP original Last Signal : couverture du cadre et visibilité du texte vérifiées à 320×568, 390×844, 430×932, 768×1024, 844×390, 1024×768, 1280×720, 1366×823 et 1920×1080 ; rendu du site complet non vérifié. Publication main autorisée le 08/12/2026 ; contrôles statiques du cadrage, de la rotation, du cache et de la syntaxe JavaScript réussis. Aucun workflow de test sur dev ; déploiement Pages sur main.
 
 - **T-134 — Fait, publication main autorisée le 08/12/2026** (ChatGPT) : bannière Last Signal originale WebP 1915 × 821, 477 796 octets, `covers/last-signal-banniere.webp`. Empreinte Git identique au fichier fourni (`4684ad5e394b93da961f7a7d89bbb8d929cca2d3`), catalogue JSON vérifié, seul le champ `banner` de Last Signal est modifié. Statut « Bientôt » conservé. Non vérifié : rendu du navigateur ; déploiement Pages sur main.
 
@@ -170,7 +170,7 @@ Actualisation Aetherium — Validée pour publication, 08/12/2026, ChatGPT : six
 
 ## 5. Journal de coordination
 
-| 2026-12-08 | ChatGPT | T-135 : suppression des bandes vides dans les découvertes et limitation du recadrage dans le catalogue. Tests Chromium sur maquette à neuf résolutions avec l’illustration originale de Last Signal. Site complet non vérifié. Dev uniquement. |
+| 2026-12-08 | ChatGPT | T-135 : suppression des bandes vides dans les découvertes et limitation du recadrage dans le catalogue. Tests Chromium sur maquette à neuf résolutions avec l’illustration originale de Last Signal. Site complet non vérifié. Publication main autorisée le 08/12/2026 ; contrôles statiques réussis. |
 
 | 2026-12-08 | ChatGPT | T-134 : bannière originale Last Signal intégrée sans recompression ; transfert intermédiaire privé par Google Drive, empreinte Git identique et catalogue vérifié. Publication dev et main autorisée. Rendu navigateur non vérifié. |
 
