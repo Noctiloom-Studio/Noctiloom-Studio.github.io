@@ -273,7 +273,147 @@
       "onAccent": "#04121a",
       "banner": "covers/last-signal-banniere.webp",
       "poster": "",
-      "screenshots": []
+      "screenshots": [],
+      "succes": [
+        {
+          "id": "premier-scan",
+          "titre": "Un écho dans le vide",
+          "description": "Effectuez votre premier scan.",
+          "secret": false
+        },
+        {
+          "id": "premier-module",
+          "titre": "Les premiers boulons",
+          "description": "Installez un premier module.",
+          "secret": false
+        },
+        {
+          "id": "dix-niveaux",
+          "titre": "Chantier orbital",
+          "description": "Cumulez 10 niveaux de modules en une traversée.",
+          "secret": false
+        },
+        {
+          "id": "cinq-modules",
+          "titre": "Vaisseau polyvalent",
+          "description": "Installez 5 types de modules différents.",
+          "secret": false
+        },
+        {
+          "id": "arche-complete",
+          "titre": "L’ARCHE-09",
+          "description": "Installez les 17 types de modules.",
+          "secret": false
+        },
+        {
+          "id": "premiere-recherche",
+          "titre": "Étincelle de génie",
+          "description": "Terminez une première recherche.",
+          "secret": false
+        },
+        {
+          "id": "dix-recherches",
+          "titre": "Archives du bord",
+          "description": "Terminez 10 recherches.",
+          "secret": false
+        },
+        {
+          "id": "vingt-recherches",
+          "titre": "Ingénierie stellaire",
+          "description": "Terminez 20 recherches.",
+          "secret": false
+        },
+        {
+          "id": "equipage-six",
+          "titre": "Tous à bord",
+          "description": "Atteignez un équipage de 6 membres.",
+          "secret": false
+        },
+        {
+          "id": "premiere-affectation",
+          "titre": "À son poste",
+          "description": "Affectez un membre de l’équipage à un métier.",
+          "secret": false
+        },
+        {
+          "id": "premiere-expedition",
+          "titre": "Au-delà des hublots",
+          "description": "Réussissez votre première expédition.",
+          "secret": false
+        },
+        {
+          "id": "dix-expeditions",
+          "titre": "Explorateur des débris",
+          "description": "Réussissez 10 expéditions.",
+          "secret": false
+        },
+        {
+          "id": "mille-recuperations",
+          "titre": "Mains de l’ARCHE",
+          "description": "Effectuez 1 000 récupérations manuelles de métal ou de glace.",
+          "secret": false
+        },
+        {
+          "id": "premier-saut",
+          "titre": "Un autre horizon",
+          "description": "Effectuez votre premier saut hyperspatial.",
+          "secret": false
+        },
+        {
+          "id": "sixieme-secteur",
+          "titre": "Aux confins du cosmos",
+          "description": "Atteignez le sixième secteur.",
+          "secret": false
+        },
+        {
+          "id": "dix-sauts",
+          "titre": "Voyage sans fin",
+          "description": "Effectuez 10 sauts hyperspatiaux.",
+          "secret": false
+        },
+        {
+          "id": "specimen",
+          "titre": "Le passager inattendu",
+          "description": "Découvrez le Spécimen.",
+          "secret": true
+        },
+        {
+          "id": "nourrir-specimen",
+          "titre": "Symbiose",
+          "description": "Nourrissez le Spécimen pour la première fois.",
+          "secret": true
+        },
+        {
+          "id": "specimen-15",
+          "titre": "Éveil",
+          "description": "Atteignez le niveau 15 du Spécimen.",
+          "secret": true
+        },
+        {
+          "id": "premiere-anomalie",
+          "titre": "Au mépris du vide",
+          "description": "Terminez une anomalie.",
+          "secret": false
+        },
+        {
+          "id": "six-anomalies",
+          "titre": "Le vide apprivoisé",
+          "description": "Terminez les 6 anomalies.",
+          "secret": false
+        },
+        {
+          "id": "premier-signal",
+          "titre": "Quelqu’un écoute",
+          "description": "Émettez un premier Signal.",
+          "secret": false
+        },
+        {
+          "id": "dernier-signal",
+          "titre": "Le Dernier Signal",
+          "description": "Transmettez le Dernier Signal.",
+          "secret": true
+        }
+      ]
     },
     {
       "id": "outer-reach",
