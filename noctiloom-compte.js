@@ -466,6 +466,25 @@
     return { ok: true, existe: true, uid: i.uid, session: i.session, contenu: v.contenu, maj: v.maj };
   }
   partie.identite = identitePartie;
+  // Attendre la restauration de la session Google avant de conclure que le compte est absent.
+  // Lecture seule : ne connecte pas le joueur et n'écrit aucune partie.
+  partie.preparer = async function () {
+    try {
+      var s = await charger();
+      if (!pret) await new Promise(function (resolve, reject) {
+        var stop, fini = false;
+        function terminer(erreur) {
+          fini = true;
+          if (typeof stop === 'function') stop();
+          if (erreur) reject(erreur); else resolve();
+        }
+        stop = s.a.onAuthStateChanged(s.auth, function () { terminer(); }, terminer);
+        if (fini && typeof stop === 'function') stop();
+      });
+      if (!pret) return { ok: false, raison: 'session' };
+      return { ok: true, identite: identitePartie() };
+    } catch (e) { return { ok: false, raison: e.code || 'connexion' }; }
+  };
   partie.lireSure = async function (jeu) {
     var i = identitePartie();
     if (!i || !ID_JEU.test(String(jeu))) return { ok: false, raison: 'non-connecte-ou-jeu' };

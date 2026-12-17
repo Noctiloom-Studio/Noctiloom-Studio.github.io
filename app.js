@@ -300,6 +300,41 @@
     </section>`;
   }
 
+  /* Sauvegarde Last Signal : état privé, lu sur le serveur, jamais déduit du stockage local. */
+  let lectureSauvegarde = 0;
+  function sauvegardeHtml(g) {
+    return g.id === 'last-signal' && !g.soon
+      ? '<div class="box"><h4>Sauvegarde du compte</h4><p id="last-signal-cloud-status" role="status" aria-live="polite">Vérification du compte…</p><p class="dim">Pour lier ou reprendre votre partie : Last Signal, Options → Sauvegarde → Gérer.</p><button class="btn" type="button" data-cloud-refresh>Actualiser</button></div>'
+      : '';
+  }
+  async function rafraichirSauvegarde() {
+    const cible = $('#last-signal-cloud-status');
+    if (!cible) return;
+    const numero = ++lectureSauvegarde;
+    const actuel = () => numero === lectureSauvegarde && cible.isConnected;
+    const afficher = texte => { if (actuel()) cible.textContent = texte; };
+    if (!NC?.partie?.lireSure) { afficher('Service de sauvegarde indisponible.'); return; }
+    const e = NC.etat();
+    if (!e.connecte) {
+      afficher(e.pret ? 'Connectez-vous à Noctiloom pour vérifier votre sauvegarde.' : 'Vérification de la connexion…');
+      return;
+    }
+    const i = NC.partie.identite();
+    if (!i) { afficher('Vérification de la connexion…'); return; }
+    afficher('Vérification de la sauvegarde en ligne…');
+    try {
+      const r = await NC.partie.lireSure('last-signal');
+      const apres = NC.partie.identite();
+      if (!actuel() || !apres || apres.uid !== i.uid || apres.session !== i.session) return;
+      if (!r?.ok) {
+        afficher(r?.raison === 'permission-denied' ? 'Firebase refuse la lecture de cette sauvegarde.' : 'Impossible de vérifier la sauvegarde en ligne. Réessayez.');
+        return;
+      }
+      if (r.uid !== i.uid || r.session !== i.session) return;
+      afficher(r.existe ? 'Sauvegarde présente sur votre compte · dernier enregistrement : ' + new Date(r.maj).toLocaleString('fr-FR') + '.' : 'Aucune sauvegarde en ligne pour ce compte. Liez votre partie dans le jeu.');
+    } catch { afficher('Impossible de vérifier la sauvegarde en ligne. Réessayez.'); }
+  }
+
   /* ---------- Fiche d'un jeu ---------- */
   function viewJeu(id) {
     const g = byId(id);
@@ -344,6 +379,7 @@
           </dl>
           <ul class="feat">${(g.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
           ${tagsHtml(g)}
+          ${sauvegardeHtml(g)}
         </div>
       </div>`;
     }
@@ -361,6 +397,7 @@
     $$('#tabs .tab').forEach((b) => b.addEventListener('click', () => { state.fiche = b.dataset.tab; viewJeu(id); }));
     if ($('#tabs')) clavierOnglets($('#tabs'));
     initGalerie(medias);
+    void rafraichirSauvegarde();
     if (state.fiche === 'actus') monterListe({ panel: $('#panel'), pager: $('#pager'), kind: 'news', items: actus, vide: '<div class="empty">Aucune nouveauté pour ce jeu.</div>' });
   }
 
@@ -457,8 +494,10 @@
           <p class="desc">${esc(g.description)}</p>
           ${tagsHtml(g)}
           ${succes}
+          ${sauvegardeHtml(g)}
         </div>
       </article>`;
+      void rafraichirSauvegarde();
     };
 
     biblioRefresh = montrer;
@@ -500,7 +539,7 @@
         <li><strong>Adresse e-mail Google et identifiant technique</strong> : pour vous reconnaître. Jamais montrés aux autres membres.</li>
         <li><strong>Pseudo, couleur, photo, déclaration d'avoir 16 ans ou plus</strong> : visibles par un membre connecté qui connaît votre pseudo exact. Il n'existe aucune liste publique des membres.</li>
         <li><strong>Succès</strong> : visibles par vous seul, et par vos amis si vous activez « Mes amis peuvent voir mes succès » (désactivé par défaut).</li>
-        <li><strong>Parties de jeu</strong> (facultatif, par exemple la progression d'Aetherium) : le fichier de sauvegarde du jeu est copié dans votre compte pour reprendre votre partie sur un autre appareil. Visible par vous seul, jamais par vos amis ; supprimé avec votre compte.</li>
+        <li><strong>Parties de jeu</strong> (facultatif, par exemple la progression d'Aetherium ou de Last Signal) : le fichier de sauvegarde du jeu est copié dans votre compte pour reprendre votre partie sur un autre appareil. Visible par vous seul, jamais par vos amis ; supprimé avec votre compte.</li>
         <li><strong>Amitiés, demandes et membres bloqués</strong> : visibles par les deux membres concernés (la liste des bloqués : par vous seul).</li>
         <li><strong>Messages</strong> : visibles par les deux amis concernés. Il n'existe pas de salle ouverte à tous. Pour limiter les abus, un compteur privé garde l'heure de votre dernier message et le nombre de messages du jour (2 secondes minimum entre deux messages, 300 par jour). Ces compteurs, qui ne contiennent que des nombres et une heure, ne sont pas supprimés avec le compte : ils restent rattachés à un identifiant qui n'existe plus.</li>
         <li><strong>Demandes d'amis</strong> : de la même façon, un compteur privé limite l'envoi à une demande toutes les 3 secondes et 50 par jour.</li>
@@ -741,6 +780,7 @@
     if (!NC) return;
     majAvatar();
     const e = NC.etat();
+    void rafraichirSauvegarde();
     // Première connexion sans profil ni sur l'appareil ni en ligne : on propose d'en créer un.
     if (e.connecte && e.besoinProfil && !NP.obtenir() && !invitationFaite) {
       invitationFaite = true; state.profil = 'profil'; demandeEdition = true;
@@ -1178,7 +1218,9 @@
   }
 
   /* ---------- Événements globaux ---------- */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void rafraichirSauvegarde(); });
   document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cloud-refresh]')) void rafraichirSauvegarde();
     const play = e.target.closest('[data-play]');
     if (play) pushRecent(play.dataset.play);
 
