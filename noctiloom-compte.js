@@ -36,6 +36,7 @@
 
   var P = global.NoctiloomProfil;
   var sdk = null, utilisateur = null, pret = false;
+  var generationPartie = 0;
   var etat = { connecte: false, synchro: 'inactive', derniere: 0, erreur: '', besoinProfil: false };
   var minuterie = null, enCours = null;
 
@@ -63,6 +64,7 @@
       }
       var r = { a: m[1], f: m[2], auth: m[1].getAuth(app), db: m[2].getFirestore(app) };
       r.a.onAuthStateChanged(r.auth, function (u) {
+        generationPartie++;
         if (u) {
           // Les données locales d'un autre compte ne doivent jamais être envoyées vers celui-ci.
           var prec = lireUid();
@@ -101,7 +103,7 @@
       ? Promise.race([synchroniser(), new Promise(function (r) { setTimeout(r, 6000); })]).catch(function () { /* hors connexion : tant pis */ })
       : Promise.resolve();
     return derniere.then(function () { return charger(); }).then(function (s) { return s.a.signOut(s.auth); }).then(function () {
-      utilisateur = null; etat.connecte = false; etat.synchro = 'inactive'; etat.besoinProfil = false;
+      generationPartie++; utilisateur = null; etat.connecte = false; etat.synchro = 'inactive'; etat.besoinProfil = false;
       marquer(false); ecrireUid(''); cacheProfils = {};
       P.supprimerTout();
       prevenir(); return { ok: true };
@@ -444,6 +446,60 @@
         });
       }).catch(function (e) { return { ok: false, raison: (e && e.code) || 'erreur' }; });
     }
+  };
+
+  // API additive pour Last Signal : lecture serveur et écriture transactionnelle.
+  // Les méthodes historiques lire/ecrire restent inchangées pour les autres jeux.
+  function identitePartie() {
+    return utilisateur ? { uid: utilisateur.uid, session: generationPartie } : null;
+  }
+  function identiteValide(s, attendu) {
+    var i = identitePartie();
+    return !!(attendu && i && i.uid === attendu.uid && i.session === attendu.session &&
+      s.auth.currentUser && s.auth.currentUser.uid === i.uid);
+  }
+  function documentPartie(d, i) {
+    if (!d.exists()) return { ok: true, existe: false, uid: i.uid, session: i.session };
+    var v = d.data();
+    if (!v || typeof v.contenu !== 'string' || !Number.isSafeInteger(v.maj) || v.maj < 0 ||
+        new TextEncoder().encode(v.contenu).length > 850000) throw Error('partie-invalide');
+    return { ok: true, existe: true, uid: i.uid, session: i.session, contenu: v.contenu, maj: v.maj };
+  }
+  partie.identite = identitePartie;
+  partie.lireSure = async function (jeu) {
+    var i = identitePartie();
+    if (!i || !ID_JEU.test(String(jeu))) return { ok: false, raison: 'non-connecte-ou-jeu' };
+    try {
+      var s = await charger();
+      if (!identiteValide(s, i)) return { ok: false, raison: 'compte-change' };
+      var d = await s.f.getDocFromServer(s.f.doc(s.db, 'parties', i.uid, 'jeux', jeu));
+      if (!identiteValide(s, i)) return { ok: false, raison: 'compte-change' };
+      return documentPartie(d, i);
+    } catch (e) { return { ok: false, raison: e.code || e.message || 'erreur' }; }
+  };
+  partie.ecrireSure = async function (jeu, contenu, attendu) {
+    if (!ID_JEU.test(String(jeu)) || typeof contenu !== 'string' || !contenu ||
+        new TextEncoder().encode(contenu).length > 850000 ||
+        !attendu || attendu.ok !== true || typeof attendu.existe !== 'boolean') return { ok: false, raison: 'partie-invalide' };
+    try {
+      var s = await charger();
+      if (!identiteValide(s, attendu)) return { ok: false, raison: 'compte-change' };
+      var ref = s.f.doc(s.db, 'parties', attendu.uid, 'jeux', jeu);
+      var maj = await s.f.runTransaction(s.db, async function (tx) {
+        if (!identiteValide(s, attendu)) throw Error('compte-change');
+        var d = await tx.get(ref);
+        if (!identiteValide(s, attendu)) throw Error('compte-change');
+        var courant = documentPartie(d, attendu);
+        if (courant.existe !== attendu.existe || (courant.existe &&
+            (courant.maj !== attendu.maj || courant.contenu !== attendu.contenu))) throw Error('conflit');
+        var prochaine = Math.max(Date.now(), courant.existe ? courant.maj + 1 : 0);
+        if (!Number.isSafeInteger(prochaine)) throw Error('partie-invalide');
+        tx.set(ref, { contenu: contenu, maj: prochaine });
+        return prochaine;
+      });
+      if (!identiteValide(s, attendu)) return { ok: false, raison: 'compte-change' };
+      return { ok: true, uid: attendu.uid, session: attendu.session, maj: maj };
+    } catch (e) { return { ok: false, raison: e.code || e.message || 'erreur' }; }
   };
 
   // Une modification locale déclenche une synchronisation (si connecté).
