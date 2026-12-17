@@ -254,7 +254,7 @@
       "name": "Last Signal",
       "subtitle": "Un dernier appel dans le vide",
       "tagline": "Gardez l'équipage en vie et envoyez le dernier signal vers la Terre.",
-      "description": "Jeu incrémental de survie spatiale en pixel art. Récupérez des débris, construisez des modules, explorez les secteurs et maintenez l'ARCHE-09 en état de marche.",
+      "description": "À la suite d’un saut, l’ARCHE-09 dérive loin de sa route, dans un espace qui ne répond plus. Prenez les commandes dans ce jeu incrémental de survie spatiale en pixel art : récupérez des débris, gérez les ressources vitales, construisez et améliorez vos modules, développez vos recherches et veillez sur votre équipage. Explorez de nouveaux secteurs et envoyez un dernier signal vers la Terre. Jouez à votre rythme, avec une interface portrait et un plein écran facultatif.",
       "tags": [
         "Incrémental",
         "Survie",
@@ -262,10 +262,13 @@
         "Pixel art"
       ],
       "features": [
-        "100 % gratuit",
-        "Compte facultatif",
+        "Gestion du vaisseau et de l’équipage",
+        "Recherche et exploration spatiale",
         "23 succès",
-        "Sauvegarde locale et cloud facultatif",
+        "Profil Noctiloom partagé",
+        "Sauvegarde locale et cloud après liaison",
+        "Plein écran facultatif",
+        "100 % gratuit · Compte facultatif",
         "Jouable hors-ligne"
       ],
       "status": "Disponible",
@@ -560,6 +563,12 @@
     }
   ],
   "news": [
+    {
+      "date": "2026-12-17",
+      "game": "last-signal",
+      "title": "Last Signal — Votre compte à bord",
+      "text": "Retrouvez votre pseudo et votre photo Noctiloom dans le cockpit, avec un affichage adapté aux noms longs. Le plein écran devient facultatif et la sauvegarde en ligne est proposée dans Options → Sauvegarde → Gérer : liez votre partie à votre compte pour activer la synchronisation, ou continuez de jouer en local. La bibliothèque indique la présence de votre sauvegarde en ligne et la date du dernier enregistrement. L’ARCHE-09 vous attend !"
+    },
     {
       "date": "2026-12-17",
       "game": "last-signal",
