@@ -273,7 +273,32 @@
       "onAccent": "#04121a",
       "banner": "covers/last-signal-banniere.webp",
       "poster": "",
-      "screenshots": [],
+      "screenshots": [
+        {
+          "src": "covers/last-signal-capture-titre.png",
+          "alt": "Last Signal : écran titre EVO et ARCHE-09"
+        },
+        {
+          "src": "covers/last-signal-capture-pont.png",
+          "alt": "Last Signal : poste de commandement, vaisseau et Ceinture d’Hélios"
+        },
+        {
+          "src": "covers/last-signal-capture-modules.png",
+          "alt": "Last Signal : installation et amélioration des modules du vaisseau"
+        },
+        {
+          "src": "covers/last-signal-capture-recherche.png",
+          "alt": "Last Signal : centre de recherche"
+        },
+        {
+          "src": "covers/last-signal-capture-equipage.png",
+          "alt": "Last Signal : gestion de l’équipage de l’ARCHE-09"
+        },
+        {
+          "src": "covers/last-signal-capture-expeditions.png",
+          "alt": "Last Signal : expéditions et exploration des débris"
+        }
+      ],
       "succes": [
         {
           "id": "premier-scan",
