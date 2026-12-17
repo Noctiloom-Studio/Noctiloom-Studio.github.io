@@ -263,12 +263,13 @@
       ],
       "features": [
         "100 % gratuit",
-        "Sans compte",
-        "Sauvegarde automatique",
+        "Compte facultatif",
+        "23 succès",
+        "Sauvegarde automatique locale",
         "Jouable hors-ligne"
       ],
-      "status": "Bientôt",
-      "soon": true,
+      "status": "Disponible",
+      "soon": false,
       "accent": "#46d8ff",
       "onAccent": "#04121a",
       "banner": "covers/last-signal-banniere.webp",
@@ -559,6 +560,12 @@
     }
   ],
   "news": [
+    {
+      "date": "2026-12-17",
+      "game": "last-signal",
+      "title": "Last Signal — Disponible",
+      "text": "Embarquez à bord de l’ARCHE-09 : découvrez la refonte EVO, gérez l’équipage, améliorez vos modules et explorez les secteurs. Six captures et 23 succès rejoignent la bibliothèque. Jouez gratuitement, sans compte obligatoire ; votre sauvegarde locale est conservée."
+    },
     {
       "date": "2026-12-08",
       "game": "aetherium",
